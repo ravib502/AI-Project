@@ -1,50 +1,88 @@
 trigger:
   branches:
     include:
-      - dev  # Change this if your branch is different
+      - main  # Change if your branch is different
 
 pool:
-  vmImage: 'ubuntu-latest'  # Using Ubuntu for better compatibility
+  vmImage: 'ubuntu-latest'
 
 variables:
   nodeVersion: '20'
-  appServiceName: 'evoke-ai-framework-ui-app'  # Change this to your Azure App Service name
-  resourceGroup: 'evoke-ai-framework-rg'  # Change this to your Azure resource group
-  workingDirectory: '$(Build.SourcesDirectory)'  # Default working directory
+  appServiceName: 'evoke-ai-framework-ui-app'  # Change to your Azure App Service name
+  resourceGroup: 'evoke-ai-framework-rg'  # Change to your Azure Resource Group
+  artifactName: 'angular-build'
+  buildOutputFolder: 'dist/bundled-evoke-framework-demo'  # Update with your Angular build folder
 
-steps:
-  - task: UseNode@1
-    displayName: 'Use Node.js $(nodeVersion)'
-    inputs:
-      version: '$(nodeVersion)'
+stages:
+  
+  # 🚀 STAGE 1: BUILD
+  - stage: Build
+    displayName: "Build Angular App"
+    jobs:
+      - job: Build
+        steps:
+          - task: UseNode@1
+            displayName: 'Use Node.js $(nodeVersion)'
+            inputs:
+              version: '$(nodeVersion)'
 
-  - script: |
-      npm install -g @angular/cli
-      npm install
-    displayName: 'Install Dependencies'
+          - script: |
+              npm install -g @angular/cli
+              npm install
+            displayName: 'Install Dependencies'
 
-  - script: |
-      ng build --configuration=production
-    displayName: 'Build Angular App'
+          - script: |
+              ng build --configuration=production
+            displayName: 'Build Angular Application'
 
-  - task: ArchiveFiles@2
-    displayName: 'Archive Build Artifacts'
-    inputs:
-      rootFolderOrFile: 'dist'  # Adjust if your Angular build output folder is different
-      includeRootFolder: false
-      archiveType: 'zip'
-      archiveFile: '$(Build.ArtifactStagingDirectory)/angular-app.zip'
-      replaceExistingArchive: true
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Build Artifacts'
+            inputs:
+              pathToPublish: '$(buildOutputFolder)'
+              artifactName: '$(artifactName)'
 
-  - upload: '$(Build.ArtifactStagingDirectory)/angular-app.zip'
-    artifact: 'drop'
-    displayName: 'Upload Artifact'
+  - stage: Deploy
+    displayName: "Deploy Angular App to Azure"
+    dependsOn: Build
+    jobs:
+      - deployment: Deploy
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadBuildArtifacts@0
+                  displayName: 'Download Build Artifacts'
+                  inputs:
+                    artifactName: '$(artifactName)'
+                    downloadPath: '$(System.ArtifactsDirectory)'
 
-  - task: AzureWebApp@1
-    displayName: 'Deploy to Azure Web App'
-    inputs:
-      azureSubscription: 'evoke-ai-framework-sc'
-      appType: 'webAppLinux'
-      appName: 'evoke-ai-framework-ui-app'
-      package: '$(Build.ArtifactStagingDirectory)/angular-app.zip'
-      runtimeStack: 'NODE:20-lts'
+                - task: ArchiveFiles@2
+                  displayName: 'Archive Build Files'
+                  inputs:
+                    rootFolderOrFile: '$(System.ArtifactsDirectory)/$(artifactName)'
+                    includeRootFolder: false
+                    archiveType: 'zip'
+                    archiveFile: '$(Build.ArtifactStagingDirectory)/bundled-evoke-framework-demo.zip'
+                    replaceExistingArchive: true
+
+                - task: AzureWebApp@1
+                  displayName: 'Deploy to Azure Web App'
+                  inputs:
+                    azureSubscription: 'evoke-ai-framework-sc'
+                    appType: 'webAppLinux'
+                    appName: 'evoke-ai-framework-ui-app'
+                    package: '$(Build.ArtifactStagingDirectory)/bundled-evoke-framework-demo.zip'
+                    runtimeStack: 'NODE:20-lts'
+
+                - task: AzureAppServiceSettings@1
+                  displayName: 'Configure App Service'
+                  inputs:
+                    azureSubscription: 'evoke-ai-framework-sc'
+                    appName: 'evoke-ai-framework-ui-app'
+                    resourceGroupName: 'evoke-ai-framework-rg'
+                    appSettings: |
+                      [
+                        {"name":"WEBSITE_NODE_DEFAULT_VERSION","value":"20","slotSetting":false},
+                        {"name":"SCM_DO_BUILD_DURING_DEPLOYMENT","value":"true","slotSetting":false}
+                      ]
