@@ -1,0 +1,42 @@
+<div class="evoke-ai-login-container" style="border: 1px solid #ccc; padding: 20px; width: 500px; margin: 50px auto 0 auto; text-align: center; height: 570px;">
+  <header class="evoke-ai-header">
+    <h1>Evoke AI  Login</h1>
+    <p>Explore on SDLC Phases</p>
+  </header>
+  <main class="evoke-ai-login-form">
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group" style="margin-bottom: 15px;"></div>
+        <input
+          type="email"
+          id="email"
+          formControlName="email"
+          placeholder="Email address"
+          style="width: 100%; padding: 10px; box-sizing: border-box;"
+        />
+        <small class="error" *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+          Email is required and must be valid.
+        </small>
+      <div class="form-group" style="margin-bottom: 15px;">
+        <input
+          type="password"
+          id="password"
+          formControlName="password"
+          placeholder="Password"
+          style="width: 100%; padding: 10px; box-sizing: border-box;"
+        />
+        <small class="error" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+          Password is required.
+        </small>
+      </div>
+      <button type="submit" [disabled]="loginForm.invalid" style="width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; cursor: pointer;">
+        Log In
+      </button>
+      <p *ngIf="errorMessage" class="error" style="color: red; margin-top: 10px;">{{ errorMessage }}</p>
+    </form>
+    <a [routerLink]="'/forgot-password'" class="forgot-password" style="display: block; margin-top: 15px; color: #007bff;">Forgotten password?</a>
+    <hr style="margin: 20px 0;" />
+    <button class="create-account" [routerLink]="'/register'" style="width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; cursor: pointer;">
+      Create New Account
+    </button>
+  </main>
+</div>
