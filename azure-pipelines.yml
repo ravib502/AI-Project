@@ -1,109 +1,50 @@
-# Docker
-# Build and push an image to Azure Container Registry
-# https://docs.microsoft.com/azure/devops/pipelines/languages/docker
-
 trigger:
-- main
+  branches:
+    include:
+      - dev  # Change this if your branch is different
 
-resources:
-- repo: self
+pool:
+  vmImage: 'ubuntu-latest'  # Using Ubuntu for better compatibility
 
-  # Agent VM image name
+variables:
+  nodeVersion: '20'
+  appServiceName: 'evoke-ai-framework-ui-app'  # Change this to your Azure App Service name
+  resourceGroup: 'evoke-ai-framework-rg'  # Change this to your Azure resource group
+  workingDirectory: '$(Build.SourcesDirectory)'  # Default working directory
 
-stages:
-- stage: Build
-  displayName: Build and push stage
-  jobs:
-  - job: Build
-    displayName: Build
-    pool:
-      vmImage: 'ubuntu-latest'
-    steps:
-   
-    - task: Docker@2
-      inputs:
-        containerRegistry: 'acrpocip'
-        repository: 'akspocui'
-        command: 'buildAndPush'
-        Dockerfile: '**/Dockerfile'
-        tags: $(Build.BuildId)
-    - task: CopyFiles@2
-      inputs:
-        SourceFolder: 'item-manager/src/manifestfiles'
-        Contents: '**'
-        TargetFolder: '$(build.artifactstagingdirectory)'
-    
-    - task: PublishBuildArtifacts@1
-      inputs:
-        PathtoPublish: '$(Build.ArtifactStagingDirectory)'
-        ArtifactName: 'drop'
-        publishLocation: 'Container'
+steps:
+  - task: UseNode@1
+    displayName: 'Use Node.js $(nodeVersion)'
+    inputs:
+      version: '$(nodeVersion)'
 
+  - script: |
+      npm install -g @angular/cli
+      npm install
+    displayName: 'Install Dependencies'
 
-- stage: Deploy
-  displayName: Deploy to AKS
-  jobs:
-  - job: Deploy
-    displayName: Deploy
-    steps:
-    - task: DownloadBuildArtifacts@1
-      inputs:
-        buildType: 'current'
-        downloadType: 'single'
-        artifactName: 'drop'
-        downloadPath: '$(System.ArtifactsDirectory)'
+  - script: |
+      ng build --configuration=production
+    displayName: 'Build Angular App'
 
-    - task: Kubernetes@1
-      inputs:
-        connectionType: 'Azure Resource Manager'
-        azureSubscriptionEndpoint: 'AKS_POC'
-        azureResourceGroup: 'AKS-POC'
-        kubernetesCluster: 'akspoc-IP'
-        namespace: 'aks-poc'
-        command: 'apply'
-        useConfigurationFile: true
-        configurationType: 'inline'
-        inline: |
-          apiVersion: apps/v1
-                    kind: Deployment
-                    metadata:
-                      name: nginx-deployment-1
-                      labels:
-                        app: app
-                    spec:
-                      replicas: 3
-                      selector:
-                        matchLabels:
-                          app: app
-                      template:
-                        metadata:
-                          labels:
-                            app: app
-                        spec:
-                          containers:
-                            - name: ui-pod
-                              image: acrpocip.azurecr.io/akspocui:$(Build.BuildId)
-                              ports:
-                                - containerPort: 80
-                    ---
-                    apiVersion: v1
-                    kind: Service
-                    metadata:
-                      name: nginx-service-1
-                    spec:
-                      selector:
-                        app: app  
-                      ports:
-                        - protocol: TCP
-                          port: 8084  
-                          targetPort: 80  
-                      type: LoadBalancer
-        secretType: 'dockerRegistry'
-        containerRegistryType: 'Azure Container Registry'
-    
+  - task: ArchiveFiles@2
+    displayName: 'Archive Build Artifacts'
+    inputs:
+      rootFolderOrFile: 'dist'  # Adjust if your Angular build output folder is different
+      includeRootFolder: false
+      archiveType: 'zip'
+      archiveFile: '$(Build.ArtifactStagingDirectory)/angular-app.zip'
+      replaceExistingArchive: true
 
+  - upload: '$(Build.ArtifactStagingDirectory)/angular-app.zip'
+    artifact: 'drop'
+    displayName: 'Upload Artifact'
 
-    
-    
-
-    
+  - task: AzureWebApp@1
+    displayName: 'Deploy to Azure Web App'
+    inputs:
+      azureSubscription: 'evoke-ai-framework-sc'
+      appType: 'webAppLinux'
+      appName: 'evoke-ai-framework-ui-app'
+      package: '$(Build.ArtifactStagingDirectory)/angular-app.zip'
+      runtimeStack: 'NODE:20-lts'
