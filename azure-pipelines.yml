@@ -11,7 +11,7 @@ variables:
   appServiceName: 'evoke-ai-framework-ui-app'  # Change to your Azure App Service name
   resourceGroup: 'evoke-ai-framework-rg'  # Change to your Azure Resource Group
   artifactName: 'angular-build'
-  buildOutputFolder: 'dist/bundled-evoke-framework-demo'  # Update with your Angular build folder
+  buildOutputFolder: 'dist/bundled-evoke-framework-demo/browser'  # Update with your Angular build folder
 
 stages:
   
