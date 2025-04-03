@@ -63,7 +63,7 @@ stages:
                     rootFolderOrFile: '$(System.ArtifactsDirectory)/$(artifactName)'
                     includeRootFolder: false
                     archiveType: 'zip'
-                    archiveFile: '$(Build.ArtifactStagingDirectory)/bundled-evoke-framework-demo.zip'
+                    archiveFile: '$(Build.ArtifactStagingDirectory)/$(artifactName).zip'
                     replaceExistingArchive: true
 
                 - task: AzureWebApp@1
@@ -72,7 +72,7 @@ stages:
                     azureSubscription: 'evoke-ai-framework-sc'
                     appType: 'webAppLinux'
                     appName: 'evoke-ai-framework-ui-app'
-                    package: '$(Build.ArtifactStagingDirectory)/bundled-evoke-framework-demo.zip'
+                    package: '$(Build.ArtifactStagingDirectory)/$(artifactName).zip'
                     runtimeStack: 'NODE:20-lts'
 
                 - task: AzureAppServiceSettings@1
