@@ -15,7 +15,7 @@ variables:
 
 stages:
   
-  # 🚀 STAGE 1: BUILD
+
   - stage: Build
     displayName: "Build Angular App"
     jobs:
