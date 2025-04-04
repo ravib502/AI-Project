@@ -72,16 +72,4 @@ stages:
                     appType: 'webAppLinux'
                     appName: 'evoke-ai-framework-ui-app'
                     package: '$(System.ArtifactsDirectory)/$(artifactName)/$(artifactName).zip'
-                    runtimeStack: ''
-
-                - task: AzureAppServiceSettings@1
-                  displayName: 'Configure App Service'
-                  inputs:
-                    azureSubscription: 'evoke-ai-framework-sc'
-                    appName: 'evoke-ai-framework-ui-app'
-                    resourceGroupName: 'evoke-ai-framework-rg'
-                    appSettings: |
-                      [
-                        {"name":"WEBSITE_NODE_DEFAULT_VERSION","value":"20.x","slotSetting":false},
-                        {"name":"SCM_DO_BUILD_DURING_DEPLOYMENT","value":"false","slotSetting":false}
-                      ]
+                    enableCustomDeployment: true
