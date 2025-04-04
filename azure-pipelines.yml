@@ -38,7 +38,7 @@ stages:
           - task: PublishBuildArtifacts@1
             displayName: 'Publish Build Artifacts'
             inputs:
-              pathToPublish: '$(Build.ArtifactStagingDirectory)'
+              pathToPublish: '$(buildOutputFolder)'
               artifactName: '$(artifactName)'
 
   - stage: Deploy
@@ -55,7 +55,7 @@ stages:
                   displayName: 'Download Build Artifacts'
                   inputs:
                     artifactName: '$(artifactName)'
-                    downloadPath: '$(Build.ArtifactStagingDirectory)'
+                    downloadPath: '$(System.ArtifactsDirectory)'
 
                 - task: AzureWebApp@1
                   displayName: 'Deploy to Azure Web App'
