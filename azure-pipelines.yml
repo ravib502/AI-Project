@@ -60,6 +60,8 @@ stages:
                 - task: DownloadBuildArtifacts@0
                   displayName: 'Download Build Artifacts'
                   inputs:
+                    buildType: 'current'
+                    downloadType: 'single'
                     artifactName: '$(artifactName)'
                     downloadPath: '$(Build.ArtifactStagingDirectory)'
 
@@ -69,7 +71,7 @@ stages:
                     azureSubscription: 'evoke-ai-framework-sc'
                     appType: 'webAppLinux'
                     appName: 'evoke-ai-framework-ui-app'
-                    package: '$(Build.ArtifactStagingDirectory)/angular-build.zip'
+                    package: '$(Build.ArtifactStagingDirectory)/$(artifactName)'
                     runtimeStack: 'NODE:20-lts'
 
                 - task: AzureAppServiceSettings@1
