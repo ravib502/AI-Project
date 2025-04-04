@@ -34,11 +34,17 @@ stages:
           - script: |
               ng build --configuration=production
             displayName: 'Build Angular Application'
+            
+          - task: CopyFiles@2
+            displayName: 'Copy Files to Artifact Staging Directory'
+            inputs:
+              SourceFolder: '$(buildOutputFolder)'
+              TargetFolder: '$(Build.ArtifactStagingDirectory)/publish'
 
           - task: PublishBuildArtifacts@1
             displayName: 'Publish Build Artifacts'
             inputs:
-              pathToPublish: '$(buildOutputFolder)'
+              pathToPublish: '$(Build.ArtifactStagingDirectory)/publish'
               artifactName: '$(artifactName)'
 
   - stage: Deploy
@@ -55,7 +61,7 @@ stages:
                   displayName: 'Download Build Artifacts'
                   inputs:
                     artifactName: '$(artifactName)'
-                    downloadPath: '$(System.ArtifactsDirectory)'
+                    downloadPath: '$$(Build.ArtifactStagingDirectory)'
 
                 - task: AzureWebApp@1
                   displayName: 'Deploy to Azure Web App'
@@ -63,7 +69,7 @@ stages:
                     azureSubscription: 'evoke-ai-framework-sc'
                     appType: 'webAppLinux'
                     appName: 'evoke-ai-framework-ui-app'
-                    package: '$(System.ArtifactsDirectory)/$(artifactName)'
+                    package: '$(Build.ArtifactStagingDirectory)/drop'
                     runtimeStack: 'NODE:20-lts'
 
                 - task: AzureAppServiceSettings@1
