@@ -69,7 +69,7 @@ stages:
                     azureSubscription: 'evoke-ai-framework-sc'
                     appType: 'webAppLinux'
                     appName: 'evoke-ai-framework-ui-app'
-                    package: '$(Build.ArtifactStagingDirectory)/drop'
+                    package: '$(Build.ArtifactStagingDirectory)'
                     runtimeStack: 'NODE:20-lts'
 
                 - task: AzureAppServiceSettings@1
