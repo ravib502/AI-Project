@@ -7,7 +7,7 @@ pool:
   vmImage: 'ubuntu-latest'
 
 variables:
-  nodeVersion: '20'
+  nodeVersion: '20.x'
   appServiceName: 'evoke-ai-framework-ui-app'  # Change to your Azure App Service name
   resourceGroup: 'evoke-ai-framework-rg'  # Change to your Azure Resource Group
   artifactName: 'angular-build'
@@ -74,6 +74,6 @@ stages:
                     resourceGroupName: 'evoke-ai-framework-rg'
                     appSettings: |
                       [
-                        {"name":"WEBSITE_NODE_DEFAULT_VERSION","value":"20","slotSetting":false},
+                        {"name":"WEBSITE_NODE_DEFAULT_VERSION","value":"20.x","slotSetting":false},
                         {"name":"SCM_DO_BUILD_DURING_DEPLOYMENT","value":"false","slotSetting":false}
                       ]
