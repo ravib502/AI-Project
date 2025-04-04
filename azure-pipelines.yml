@@ -61,7 +61,7 @@ stages:
                   displayName: 'Download Build Artifacts'
                   inputs:
                     artifactName: '$(artifactName)'
-                    downloadPath: '$$(Build.ArtifactStagingDirectory)'
+                    downloadPath: '$(Build.ArtifactStagingDirectory)'
 
                 - task: AzureWebApp@1
                   displayName: 'Deploy to Azure Web App'
