@@ -32,7 +32,7 @@ stages:
             displayName: 'Install Dependencies'
 
           - script: |
-              ng build --configuration=production
+              ng build
             displayName: 'Build Angular Application'
             
           - task: ArchiveFiles@2
