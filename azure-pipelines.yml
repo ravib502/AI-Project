@@ -38,7 +38,7 @@ stages:
           - task: PublishBuildArtifacts@1
             displayName: 'Publish Build Artifacts'
             inputs:
-              pathToPublish: '$(Build.ArtifactStagingDirectory)/publish'
+              pathToPublish: '$(Build.ArtifactStagingDirectory)'
               artifactName: '$(artifactName)'
 
   - stage: Deploy
