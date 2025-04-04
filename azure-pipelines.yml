@@ -38,7 +38,7 @@ stages:
           - task: PublishBuildArtifacts@1
             displayName: 'Publish Build Artifacts'
             inputs:
-              pathToPublish: '$(buildOutputFolder)'
+              pathToPublish: '$(Build.ArtifactStagingDirectory)/publish'
               artifactName: '$(artifactName)'
 
   - stage: Deploy
@@ -55,16 +55,7 @@ stages:
                   displayName: 'Download Build Artifacts'
                   inputs:
                     artifactName: '$(artifactName)'
-                    downloadPath: '$(System.ArtifactsDirectory)'
-
-                - task: ArchiveFiles@2
-                  displayName: 'Archive Build Files'
-                  inputs:
-                    rootFolderOrFile: '$(System.ArtifactsDirectory)/$(artifactName)'
-                    includeRootFolder: false
-                    archiveType: 'zip'
-                    archiveFile: '$(Build.ArtifactStagingDirectory)/$(artifactName).zip'
-                    replaceExistingArchive: true
+                    downloadPath: '$(Build.ArtifactStagingDirectory)'
 
                 - task: AzureWebApp@1
                   displayName: 'Deploy to Azure Web App'
