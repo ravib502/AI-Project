@@ -75,5 +75,5 @@ stages:
                     appSettings: |
                       [
                         {"name":"WEBSITE_NODE_DEFAULT_VERSION","value":"20","slotSetting":false},
-                        {"name":"SCM_DO_BUILD_DURING_DEPLOYMENT","value":"true","slotSetting":false}
+                        {"name":"SCM_DO_BUILD_DURING_DEPLOYMENT","value":"false","slotSetting":false}
                       ]
