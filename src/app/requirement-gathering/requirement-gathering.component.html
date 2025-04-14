@@ -1,0 +1,82 @@
+<div class="container-fluid mt-4" style="font-family: 'Roboto', sans-serif; margin: 0 auto;">
+  <h2 class="text-center mb-4">Requirement Gathering</h2>
+  <!-- Step Form -->
+  <div class="card mt-4">
+    <div class="card-body">
+
+        <h5>Generate Requirements:</h5>
+        <form #form="ngForm" (ngSubmit)="submitForm()" [ngClass]="{ 'was-validated': form.submitted }">
+
+            <div class="form-group mt-2">
+              <label for="projectName" class="form-label">Project Name:</label>
+              <select
+              id="projectName"
+              class="form-control"
+              [(ngModel)]="requirementData.projectName"
+              name="projectName"
+              >
+              <option value="Project AI">Project AI</option>
+              <option value="Project Timesheet">Project Timesheet</option>
+              </select>
+            </div>
+            <div class="form-group mt-2">
+              <label class="form-label">Select Use Cases:</label>
+                <div class="checkbox-container p-2 d-flex justify-content-between align-items-start">
+                <div>
+                  <div *ngFor="let useCase of useCases" class="form-check">
+                  <input
+                    type="checkbox"
+                    class="form-check-input"
+                    [id]="'useCase-' + useCase"
+                    [value]="useCase"
+                    (change)="onUseCaseChange($event)"
+                  />
+                  <label class="form-check-label" [for]="'useCase-' + useCase">{{ useCase }}</label>
+                  </div>
+                </div>
+                <div class="text-danger ms-3" style="font-size: 0.9rem;">
+                  Note: Currently works for <br /> single use case selection.
+                </div>
+                </div>
+            </div>
+            <div class="form-group mt-2">
+            <label for="manualInput" class="form-label">Provide Input:</label>
+            <div class="input-group">
+              <textarea
+              id="manualInput"
+              class="form-control"
+              [(ngModel)]="requirementData.manualInput"
+              name="manualInput"
+              rows="3"
+              placeholder="Enter your input"
+              ></textarea>
+              <button class="btn btn-outline-secondary" type="button" (click)="startVoiceInput()">
+              <i class="bi bi-mic"></i>
+              </button>
+            </div>
+            </div>
+            <div class="form-group mt-2">
+              <div class="card p-3">
+                <label for="documents" class="form-label">Upload Additional Documents:</label>
+                <input
+                type="file"
+                id="projectDocuments"
+                class="form-control"
+                (change)="onFileSelect($event)"
+                multiple
+                    />
+                <small class="text-muted mt-2">Accepted formats: PDF, DOCX, TXT</small>
+                <div class="mt-3">
+                  <label for="Selectedfiles" class="form-label">Selected Files:</label>
+                  <ul>
+                    <li *ngFor="let file of selectedFiles">{{ file.name }}</li>
+                  </ul>
+                      </div>
+              </div>
+            </div>
+      
+          <button class="btn btn-success mt-3" type="submit">Submit</button>
+        </form>
+      </div>
+    </div>
+  </div>

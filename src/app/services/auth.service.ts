@@ -1,0 +1,73 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { tap } from 'rxjs/operators';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AuthService {
+  private apiUrl = 'https://localhost:7183/api/Auth';
+  private tokenKey = 'authToken';
+
+  private isLoggedInSubject = new BehaviorSubject<boolean>(false);
+  isLoggedIn$ = this.isLoggedInSubject.asObservable();
+  
+  setLoginStatus(status: boolean): void {
+    this.isLoggedInSubject.next(status);
+    }
+
+  private usernameSubject = new BehaviorSubject<string | null>(null);
+  username$ = this.usernameSubject.asObservable();
+
+  private userRoleSubject = new BehaviorSubject<string | null>(null);
+  userRole$ = this.userRoleSubject.asObservable();
+
+  constructor(private http: HttpClient) {}
+
+  // Login Method
+  login(email: string, password: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/login`, { email, password }).pipe(
+      tap((response: any) => {
+        // Store the token in localStorage
+        localStorage.setItem(this.tokenKey, response.token);
+
+        // Extract username and role
+        const { username, role } = response;
+        this.isLoggedInSubject.next(true);
+        this.usernameSubject.next(username);
+        this.userRoleSubject.next(role);
+      })
+    );
+  }
+
+   // Register Method
+   register(username: string, email: string, password: string, roleId: number): Observable<any> {
+    const payload = { username, email, password, roleId }; // Ensure 'role_name' matches the backend expectation
+    console.log('Payloadservice:', { username, email, password, roleId });
+    return this.http.post(`${this.apiUrl}/register`, payload);
+  }
+  // Forgot Password Method
+  forgotPassword(email: string): Observable<any> {
+    return this.http.post(
+      `${this.apiUrl}/forgot-password`,
+      email,
+      {
+        headers: { 'Content-Type': 'application/json' },
+      }
+    );
+  }
+
+  // Logout Method
+  logout(): void {
+    localStorage.removeItem(this.tokenKey);
+    this.isLoggedInSubject.next(false);
+    this.usernameSubject.next(null);
+    this.userRoleSubject.next(null);
+  }
+
+  // Get Token
+  getToken(): string | null {
+    return localStorage.getItem(this.tokenKey);
+  }
+}
