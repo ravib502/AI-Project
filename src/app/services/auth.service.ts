@@ -7,7 +7,7 @@ import { tap } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class AuthService {
-  private apiUrl = 'https://localhost:7183/api/Auth';
+  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Auth';
   private tokenKey = 'authToken';
 
   private isLoggedInSubject = new BehaviorSubject<boolean>(false);
