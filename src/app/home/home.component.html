@@ -1,6 +1,8 @@
-<div class="container" style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 20px; border-radius: 8px; height:620px">
+<div *ngIf="isAdminRole()" class="container" style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 20px; border-radius: 8px; border: 1px solid;margin-top:10px;">
     <div class="row">
         <div class="col-md-4" >
+        </div>
+        <div class="col-md-6" >
             <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
                 <div class="card-body">
                     <h5 class="card-title">Admin Dashboard</h5>
@@ -9,6 +11,12 @@
                 </div>
             </div>
         </div>
+        <div class="col-md-4" >
+        </div>
+    </div>
+</div>
+<div class="container" style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 10px; border-radius: 8px; border: 1px solid ; height:610px;margin-top:10px;margin-bottom: 10px;">
+    <div class="row">
         <div class="col-md-4">
             <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
                 <div class="card-body">
@@ -27,8 +35,6 @@
                 </div>
             </div>
         </div>
-    </div>
-    <div class="row">
         <div class="col-md-4">
             <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
                 <div class="card-body">
@@ -38,12 +44,14 @@
                 </div>
             </div>
         </div>
+    </div>
+    <div class="row">
         <div class="col-md-4">
             <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
                 <div class="card-body">
                     <h5 class="card-title">Development</h5>
                     <p class="card-text">Explore more on Development Phase</p>
-                    <a href="#" class="btn btn-primary">Continue</a>
+                    <button (click)="navigateToDevelopment()" class="btn btn-primary">Continue</button>
                 </div>
             </div>
         </div>
@@ -56,8 +64,6 @@
                 </div>
             </div>
         </div>
-    </div>
-    <div class="row">
         <div class="col-md-4">
             <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
                 <div class="card-body">
@@ -67,6 +73,8 @@
                 </div>
             </div>
         </div>
+    </div>
+    <div class="row">
         <div class="col-md-4">
             <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
                 <div class="card-body">
@@ -87,3 +95,4 @@
         </div>
     </div>
 </div>
+

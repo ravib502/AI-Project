@@ -20,7 +20,12 @@
 .card-body {
   padding: 5px; /* Reduce padding inside the card */
 }
-
+.checkbox-container {
+  border: 1px solid #ccc; /* Add a light gray border */
+  border-radius: 5px; /* Optional: Add rounded corners */
+  padding: 10px; /* Add padding inside the container */
+  /* Optional: Add a light background color */
+}
 /* Form Labels */
 .form-label {
   font-weight: 600; /* Slightly lighter font weight */

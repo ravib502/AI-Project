@@ -112,3 +112,39 @@
     padding: 5px 10px;
   }
 }
+
+/* admin-dashboard.component.css */
+
+/* Modal backdrop styling */
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5); /* Slightly transparent background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+}
+
+/* Modal dialog styling */
+.modal-dialog {
+  background-color: #fff;
+  border-radius: 8px;
+  width: 600px; /* Restrict modal width */
+  max-width: 90%; /* Responsive width */
+}
+
+.modal-header, .modal-body {
+  padding: 20px;
+}
+
+.modal-header h5 {
+  margin: 0;
+}
+
+.modal-content {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); /* Add shadow to modal */
+}

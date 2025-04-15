@@ -53,19 +53,15 @@ export class PreviewDownloadComponent implements OnInit {
     this.requirementService
       .generateRequirements(UsecaseInput, isReq, isTestcase)
       .subscribe({
-      next: (data) => {
-        // Safely extract the `message.content`
-        let message = data?.choices?.[0]?.message?.content || 'No content available.';
-        console.log('Fetched message content before sanitization:', message);
+        next: (data) => {
+          // Safely extract the `message.content`
+          const message = data?.choices?.[0]?.message?.content || 'No content available.';
+          console.log('Fetched message content:', message);
 
-        // Replace `<html>` and `</html>` tags with an empty string
-        message = message.replace('```html', '');
-        console.log('Fetched message content after sanitization:', message);
-
-        this.messageContent = message; // Assign to component property
-        this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(
-        'data:text/html;charset=utf-8,' + encodeURIComponent(message)
-        );
+          this.messageContent = message; // Assign to component property
+          this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(
+            'data:text/html;charset=utf-8,' + encodeURIComponent(message)
+          );
           this.isLoaded = true;
         },
         error: (error) => {

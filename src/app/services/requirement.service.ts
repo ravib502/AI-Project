@@ -13,6 +13,7 @@ export class RequirementService {
   constructor(private http: HttpClient) {}
 
   generateRequirements(content: string, isRequirements: boolean, isTestCases: boolean): Observable<any> {
+    console.log('Generating requirements with content:', content,isRequirements,isTestCases);
     const endpoint = `${this.apiUrl}GenerateRequirements`;
     const params = new HttpParams()
       .set('content', content)

@@ -28,10 +28,17 @@ throw new Error('Method not implemented.');
 manualInput: any;
 
 
-  onUseCaseChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    this.requirementData.selectedUseCase = target.value;
+ 
+onUseCaseChange(event: Event): void {
+  const checkbox = event.target as HTMLInputElement;
+  if (checkbox.checked) {
+    this.requirementData.selectedUseCases.push(checkbox.value);
+  } else {
+    this.requirementData.selectedUseCase = this.requirementData.selectedUseCase.filter(
+      (useCase: string) => useCase !== checkbox.value
+    );
   }
+}
 
 
   onFileSelect(event: Event): void {

@@ -12,4 +12,10 @@ export class ProvisioningComponent {
 
   constructor( private router: Router) {}
 
+  navigateToCategory(category: string): void {
+    // Navigate to the ProvisioningCategoryComponent with the selected category
+    this.router.navigate(['/provisioning-category'], { queryParams: { category } });
+
+  }
+
 }

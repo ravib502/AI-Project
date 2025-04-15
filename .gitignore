@@ -40,5 +40,3 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
-/.vs/Bundled-Evoke-Framework-Demo/FileContentIndex
-/.vs
