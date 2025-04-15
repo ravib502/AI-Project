@@ -1,7 +1,7 @@
 trigger:
   branches:
     include:
-      - main  # Change if your branch is different
+      - dev  # Change if your branch is different
 
 pool:
   vmImage: 'ubuntu-latest'
