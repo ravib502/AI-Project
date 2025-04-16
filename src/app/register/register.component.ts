@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import {
   FormBuilder,
   FormGroup,
@@ -33,7 +34,7 @@ export class RegisterComponent {
   successMessage: string | null = null;
   errorMessage: string | null = null;
 
-  constructor(private fb: FormBuilder, private authService: AuthService) {
+  constructor(private router: Router,private fb: FormBuilder, private authService: AuthService) {
     this.registerForm = this.fb.group(
       {
         username: ['', Validators.required],
@@ -70,5 +71,10 @@ export class RegisterComponent {
       });
     }
   }
+
+  navigateToLogin(): void {
+    this.router.navigate(['/login']);
+  }
+
   
 }
