@@ -85,7 +85,10 @@
     </div>
 
     <button type="submit" class="auth-button" [disabled]="registerForm.invalid">Register</button>
-    <p *ngIf="successMessage" class="form-success">{{ successMessage }}</p>
+    <p *ngIf="successMessage" class="form-success">
+      {{ successMessage }}
+      <a (click)="navigateToLogin()" class="form-link">Redirect to login</a>
+    </p>
     <p *ngIf="errorMessage" class="form-error">{{ errorMessage }}</p>
   </form>
 </div>
