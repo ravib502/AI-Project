@@ -1,47 +1,84 @@
 <div class="container" style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 20px; border-radius: 8px;">
   <h2 class="text-center mb-4">Project Management Dashboard</h2>
+
+  <!-- Metrics Section -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card text-center" style="background-color: #d1ecf1; border-color: #bee5eb;">
+        <div class="card-body">
+          <h5 class="card-title">Active Projects</h5>
+          <p class="card-text">{{ 3 }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center" style="background-color: #fff3cd; border-color: #ffeeba;">
+        <div class="card-body">
+          <h5 class="card-title">Total Team Size</h5>
+          <p class="card-text">{{ 6 }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card text-center" style="background-color: #d4edda; border-color: #c3e6cb;">
+        <div class="card-body">
+          <h5 class="card-title">Completed Projects</h5>
+          <p class="card-text">{{ 1 }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Projects Table -->
   <div class="card mt-4">
     <div class="card-body">
-  <!-- Projects Table -->
-  <div class="mb-5">
-    <h4 class="text-center">Projects</h4>
-    <button class="btn btn-primary mb-3" (click)="openAddProjectDialog()">Add Project</button>
-    <table class="table table-bordered">
-      <thead>
-        <tr>
-          <th>Project ID</th>
-          <th>Project Name</th>
-          <th>Description</th>
-          <th>Start Date</th>
-          <th>End Date</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let project of projects">
-          <td>{{ project.projectId }}</td>
-          <td>{{ project.project_name }}</td>
-          <td>{{ project.description }}</td>
-          <td>{{ project.start_date }}</td>
-          <td>{{ project.end_date }}</td>
-          <td>{{ project.project_status }}</td>
-          <td>{{ project.priority_level }}</td>
-          <td>
-            <button class="btn btn-secondary btn-sm me-2" (click)="openEditProjectDialog(project)" >Edit</button>
-            <button class="btn btn-danger btn-sm" (click)="deleteProject(project.projectId)">Delete</button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+      <h4 class="text-center">Projects</h4>
+      <button class="btn btn-primary mb-3" (click)="openAddProjectDialog()">Add Project</button>
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Project ID</th>
+            <th>Project Name</th>
+            <th>Description</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Team Size</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let project of projects">
+            <td>{{ project.projectId }}</td>
+            <td>{{ project.project_name }}</td>
+            <td>{{ project.description }}</td>
+            <td>{{ project.start_date }}</td>
+            <td>{{ project.end_date }}</td>
+            <td>{{ project.project_status }}</td>
+            <td>{{ project.priority_level }}</td>
+            <td>{{ project.teamSize }}</td>
+            <td>
+              <div class="d-flex flex-column">
+              <button class="btn btn-secondary btn-sm mb-1" (click)="openEditProjectDialog(project)">Edit</button>
+              <button class="btn btn-danger btn-sm mb-1" (click)="deleteProject(project.projectId)">Delete</button>
+              <button class="btn btn-info btn-sm mb-1" (click)="assignUserToProject(project.projectId,project.projectId)">Assign User</button>
+              <button class="btn btn-success btn-sm" (click)="addSDLCPhase(project.projectId,project.projectId)">Add SDLC Phase</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-  <div *ngIf="showProjectDialog" class="modal-backdrop">
-    <div class="modal-dialog">
+
+  <!-- Add/Edit Project Modal -->
+  <div *ngIf="showProjectDialog" class="modal-backdrop" max-height="70vh" style="overflow-y: auto;">
+    <div class="modal-dialog modal-lg">
       <div class="modal-content">
-        <div class="modal-header">
+        <div class="modal-header d-flex justify-content-between">
           <h5 class="modal-title">{{ isEditMode ? 'Edit Project' : 'Add Project' }}</h5>
-          <button type="button" class="btn-close" (click)="closeProjectDialog()"></button>
+          <button type="button" class="btn-close ms-auto" (click)="closeProjectDialog()"></button>
         </div>
         <div class="modal-body">
           <form [formGroup]="projectForm" (ngSubmit)="submitProject()">
@@ -64,7 +101,8 @@
                 required
               ></textarea>
             </div>
-            <div class="mb-3">
+            <div class="row mb-3"></div>
+              <div class="col-md-6">
               <label for="startDate" class="form-label">Start Date</label>
               <input
                 type="date"
@@ -73,14 +111,24 @@
                 formControlName="start_date"
                 required
               />
-            </div>
-            <div class="mb-3">
+              </div>
+              <div class="col-md-6">
               <label for="endDate" class="form-label">End Date</label>
               <input
                 type="date"
                 id="endDate"
                 class="form-control"
                 formControlName="end_date"
+                required
+              />
+              </div>
+            <div class="mb-3">
+              <label for="project_type" class="form-label">Project Type</label>
+              <input
+                type="text"
+                id="status"
+                class="form-control"
+                formControlName="project_type"
                 required
               />
             </div>
@@ -104,16 +152,7 @@
                 required
               />
             </div>
-            <div class="mb-3">
-              <label for="projectType" class="form-label">Project Type</label>
-              <input
-                type="text"
-                id="projectType"
-                class="form-control"
-                formControlName="project_type"
-              />
-            </div>
-            <button type="submit" class="btn btn-primary" [disabled]="projectForm.invalid">
+                    <button type="submit" class="btn btn-primary" [disabled]="projectForm.invalid">
               {{ isEditMode ? 'Save Changes' : 'Save' }}
             </button>
           </form>
@@ -121,6 +160,4 @@
       </div>
     </div>
   </div>
-</div>
-</div>
 </div>

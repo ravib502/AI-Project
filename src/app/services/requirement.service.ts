@@ -6,7 +6,6 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 
-
 export class RequirementService {
   private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Requirement/'; // Update with your actual API URL
 
@@ -20,5 +19,19 @@ export class RequirementService {
       .set('isRequirements', isRequirements.toString())
       .set('isTestCases', isTestCases.toString());
       return this.http.post<any>(endpoint, null, { params, responseType: 'json' });
+  }
+
+  getAzureBlobs(): Observable<any> {
+    return this.http.get(`${this.apiUrl}AzureBlobs`);
+  }
+
+  uploadDocument(file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post(`${this.apiUrl}UploadDocument`, formData);
+  }
+
+  analyzeDocument(blobFileUrl: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}AnalyzeDocumentUsingIntelligence`, { blobFileUrl });
   }
 }

@@ -6,24 +6,24 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class AdminDashboardService {
-  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Projects/'; 
+  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/'; 
 
   constructor(private http: HttpClient) {}
 
   getProjects(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}get`);
+    return this.http.get<any[]>(`${this.apiUrl}Projects/get`);
   }
   
   addProject(project: any): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}add`, project);
+    return this.http.post<any>(`${this.apiUrl}Projects/add`, project);
   }
 
   updateProject(projectId: number, project: any): Observable<any> {
-    return this.http.put<any>(`${this.apiUrl}update/${projectId}`, project);
+    return this.http.put<any>(`${this.apiUrl}Projects/update/${projectId}`, project);
   }
 
   deleteProject(projectId: number): Observable<void> {
-    return this.http.delete<void>(`${this.apiUrl}delete/${projectId}`);
+    return this.http.delete<void>(`${this.apiUrl}Projects/delete/${projectId}`);
   }
 
   getUsers(): Observable<any[]> {

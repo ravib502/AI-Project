@@ -4,15 +4,17 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class RequirementDataService {
-  private data: any;
+  private requirementData: any = {};
 
   setRequirementData(data: any) {
-    this.data = data;
+    this.requirementData = data;
   }
 
   getRequirementData() {
-    return this.data;
+    return this.requirementData;
   }
 
-  
+  clearRequirementData() {
+    this.requirementData = {};
+  }
 }
