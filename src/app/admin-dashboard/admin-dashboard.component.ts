@@ -65,6 +65,7 @@ export class AdminDashboardComponent implements OnInit {
       project_status: ['',Validators.required],
       priority_level: ['', Validators.required],
       project_type: [''],
+      team_size: ['', [Validators.required]]
     });
   }
 
@@ -88,6 +89,7 @@ export class AdminDashboardComponent implements OnInit {
       project_status: project.project_status,
       priority_level: project.priority_level,
       project_type: project.project_type,
+      team_size: project.team_size,
     }); // Populate form with project data
   }
 
@@ -134,6 +136,12 @@ export class AdminDashboardComponent implements OnInit {
       },
     });
   }
-  
+  assignUserToProject(project:number, userId: number): void {
+    //this.adminService.assignUserToProject(project, userId).subscribe((response) => {
+      console.log('Assigned user to project:');
+    //});
+  }
+
+  addSDLCPhase(projectId: number, phaseId: number): void {  }
 
 }
