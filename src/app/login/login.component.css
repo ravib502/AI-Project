@@ -1,0 +1,147 @@
+.login-container {
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f8f9fd;
+}
+
+.login-box {
+  display: flex;
+  width: 440px;
+  padding: 32px;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  border-radius: 16px;
+  background: #FFF;
+}
+
+.gradient-icon svg {
+  width: 40px;
+  height: 40px;
+  aspect-ratio: 1/1;
+  fill: linear-gradient(100deg, #2B59FF 8.1%, #C300FF 83.8%);
+}
+
+.login-title {
+  color: #161616;
+  text-align: center;
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: -0.48px;
+}
+
+.login-subtitle {
+  flex: 1 0 0;
+  color: #676767;
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 160%; /* 22.4px */
+}
+
+.login-form .form-group {
+  text-align: left;
+  margin-bottom: 16px;
+}
+
+.email-input {
+  display: flex;
+  height: 52px;
+  width: 376px;
+  padding: 16px 16px 16px 20px;
+  align-items: center;
+  gap: 10px;
+  align-self: stretch;
+  border-radius: 16px;
+  border: 1px solid #0F8FFF;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  align-self: stretch;
+}
+
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  width:376px;
+  padding: 16px 16px 16px 20px;
+  border-radius: 16px;
+  border: 1px solid #D2DAE6;
+  gap: 10px;
+}
+
+.password-input {
+  flex: 1 0 0;
+  border: none;
+  outline: none;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+}
+
+.eye-icon {
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+}
+
+.forgot-password {
+  color: #2B59FF;
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 160%; /* 22.4px */
+  text-align:center;
+  margin-bottom: 12px;
+}
+
+.forgot-password a {
+  color: #2B59FF;
+  font-family: Inter, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  
+}
+
+.login-button {
+  display: flex;
+  height: 52px;
+  width: 376px;
+  padding: 21px 24px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #2BAEFF 0%, #2B59FF 50%, #6E2BFF 100%);
+  color: #FFF;
+  text-align: center;
+  border:none;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.register-section {
+  color: #676767;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 160%; /* 22.4px */
+}
+
+.register-section a {
+  color: #2B59FF;
+  font-weight: 500;
+  text-decoration: none;
+  margin-left: 4px;
+}

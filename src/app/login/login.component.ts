@@ -15,11 +15,23 @@ export class LoginComponent {
   loginForm: FormGroup;
   errorMessage: string | null = null;
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private router: Router) {
+  // ✅ Password visibility state
+  showPassword = false;
+
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ) {
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required],
     });
+  }
+
+  // ✅ Password toggle handler
+  togglePasswordVisibility(): void {
+    this.showPassword = !this.showPassword;
   }
 
   onSubmit(): void {
@@ -29,13 +41,11 @@ export class LoginComponent {
         next: (response) => {
           console.log('Login successful:', response.message);
           this.errorMessage = null;
-
-          // Update login status in AuthService
-          this.authService.setLoginStatus(true); // Set login status to true
+          this.authService.setLoginStatus(true);
           console.log('Login status set to true in AuthService');
-          this.router.navigate(['/home']); // Navigate to home
+          this.router.navigate(['/home']);
         },
-        error: (error) => {
+        error: (error: any) => {
           console.error('Login failed:', error.error?.message || 'Unexpected error');
           this.errorMessage = error.error?.message || 'Login failed. Please try again.';
         },
