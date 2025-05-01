@@ -3,7 +3,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RequirementService } from '../services/requirement.service';
 import { RequirementDataService } from '../services/requirement-data.service';
 import { firstValueFrom } from 'rxjs';
-import * as docx from 'docx';
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun } from 'docx';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -29,6 +29,7 @@ export class PreviewDownloadComponent implements OnInit {
     private dataService: RequirementDataService
   ) {}
 
+
   ngOnInit() {
     const requirementData = this.dataService.getRequirementData();
     const selectedUseCase = requirementData.selectedUseCase;
@@ -40,7 +41,7 @@ export class PreviewDownloadComponent implements OnInit {
       this.fetchMessageContent(useCaseInput, false, true);
     } else if (selectedUseCase?.includes('Generate Requirements from Project Goal')) {
       this.fetchMessageContent(useCaseInput, true, false);
-    } else if (selectedUseCase?.includes('Generate user stories')) {
+    } else if (selectedUseCase?.includes('Generate User stories')) {
       this.fetchMessageContent(useCaseInput, false, false);
     } else {
       // Files uploaded but not yet analyzed
@@ -58,7 +59,8 @@ export class PreviewDownloadComponent implements OnInit {
     this.isLoaded = false;
     this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
       next: (data) => {
-        const message = data?.choices?.[0]?.message?.content || 'No content available.';
+        const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+        const message = rawMessage.replace(/```html|```/g, '').trim();
         this.messageContent = message;
         this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(
           'data:text/html;charset=utf-8,' + encodeURIComponent(message)
@@ -88,71 +90,117 @@ export class PreviewDownloadComponent implements OnInit {
     }
   }
 
-  downloadDocument() {
+  async downloadDocument() {
     if (!this.messageContent) {
       console.error('No message content available to download.');
       return;
     }
-
+  
     try {
       const tempDiv = document.createElement('div');
       tempDiv.innerHTML = this.messageContent;
-
-      const styleElements = tempDiv.querySelectorAll('style');
-      styleElements.forEach((style) => style.remove());
-      const scriptElements = tempDiv.querySelectorAll('script');
-      scriptElements.forEach((script) => script.remove());
-
-      const formattedContent: docx.Paragraph[] = [];
-      tempDiv.childNodes.forEach((node) => {
+  
+      // Remove <style> and <script> tags
+      tempDiv.querySelectorAll('style, script').forEach(el => el.remove());
+  
+      const formattedContent: Paragraph[] = [];
+  
+      const processNode = (node: ChildNode) => {
         if (node.nodeType === Node.TEXT_NODE) {
-          formattedContent.push(new docx.Paragraph({
-            children: [new docx.TextRun({ text: node.nodeValue?.trim() || '', size: 24 })]
-          }));
-        } else if (node.nodeType === Node.ELEMENT_NODE) {
-          const element = node as HTMLElement;
-          const tagName = element.tagName.toLowerCase();
-          const text = element.innerText?.trim() || '';
-
-          if (tagName === 'b' || tagName === 'strong') {
-            formattedContent.push(new docx.Paragraph({
-              children: [new docx.TextRun({ text, bold: true, size: 24 })]
-            }));
-          } else if (tagName === 'i' || tagName === 'em') {
-            formattedContent.push(new docx.Paragraph({
-              children: [new docx.TextRun({ text, italics: true, size: 24 })]
-            }));
-          } else {
-            formattedContent.push(new docx.Paragraph({
-              children: [new docx.TextRun({ text, size: 24 })]
-            }));
+          const text = node.textContent?.trim();
+          if (text) {
+            formattedContent.push(
+              new Paragraph({
+                children: [new TextRun({ text, size: 24 })],
+              })
+            );
           }
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const el = node as HTMLElement;
+          const tag = el.tagName.toLowerCase();
+          const text = el.innerText.trim();
+  
+          if (!text) return;
+  
+          let paragraph;
+          switch (tag) {
+            case 'h1':
+              paragraph = new Paragraph({ text, heading: HeadingLevel.HEADING_1 });
+              break;
+            case 'h2':
+              paragraph = new Paragraph({ text, heading: HeadingLevel.HEADING_2 });
+              break;
+            case 'h3':
+              paragraph = new Paragraph({ text, heading: HeadingLevel.HEADING_3 });
+              break;
+            case 'ul':
+            case 'ol':
+              el.querySelectorAll('li').forEach(li => {
+                formattedContent.push(
+                  new Paragraph({
+                    text: li.textContent || '',
+                    bullet: { level: 0 },
+                  })
+                );
+              });
+              return;
+            case 'p':
+              paragraph = new Paragraph({ text });
+              break;
+            case 'b':
+            case 'strong':
+              paragraph = new Paragraph({
+                children: [new TextRun({ text, bold: true, size: 24 })],
+              });
+              break;
+            case 'i':
+            case 'em':
+              paragraph = new Paragraph({
+                children: [new TextRun({ text, italics: true, size: 24 })],
+              });
+              break;
+            default:
+              paragraph = new Paragraph({ text });
+          }
+  
+          formattedContent.push(paragraph);
+          node.childNodes.forEach(processNode);
         }
+      };
+  
+      tempDiv.childNodes.forEach(processNode);
+  
+      const doc = new Document({
+        sections: [
+          {
+            properties: {},
+            children: formattedContent,
+            // Removed invalid margins property
+          },
+        ],
       });
-
-      const doc = new docx.Document({
-        sections: [{ properties: {}, children: formattedContent }]
-      });
-
-      docx.Packer.toBlob(doc).then((blob) => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'GeneratedDocument.docx';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        this.documentDownloaded.emit();
-      }).catch((error) => {
-        console.error('Error generating the document:', error);
-      });
-
+  
+      Packer.toBlob(doc)
+        .then(blob => {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'UseCase_Document.docx';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          if (this.documentDownloaded) {
+            this.documentDownloaded.emit();
+          }
+        })
+        .catch(error => {
+          console.error('Error generating the document:', error);
+        });
     } catch (error) {
       console.error('Unexpected error during document creation:', error);
     }
   }
-
   syncToDevOps() {
     // Here you can implement API call to sync to Azure DevOps
     console.log('Syncing document to Azure DevOps...');

@@ -1,12 +1,60 @@
-<div class="container" style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 20px; border-radius: 8px; height:620px">
-    <div class="row">
-    <h2 class="text-center mb-4">Bronze Provisioning</h2>
-    <h4 class="text-center mb-4">Select an action below:</h4>
-    <div class="text-center mt-4">
-      <button class="btn btn-primary me-3" (click)="downloadTerraformScript()">Download Terraform Script</button>
-    </div>
-    <div class="text-center mt-4">
-      <button class="btn btn-success" (click)="provisionToDevOps()">Provision to DevOps</button>
+<div class="container-fluid mt-4" style="font-family: 'Roboto', sans-serif; margin: 0 auto; max-width: 1200px;">
+  <h2 class="text-center mb-4">Bronze Provisioning</h2>
+  <div class="card mt-4">
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="subscriptionId" class="form-label"><strong>Subscription ID:</strong></label>
+          <input type="text" id="subscriptionId" class="form-control" placeholder="Enter Subscription ID">
+        </div>
+        <div class="col-md-6">
+          <label for="tenantId" class="form-label"><strong>Tenant ID:</strong></label>
+          <input type="text" id="tenantId" class="form-control" placeholder="Enter Tenant ID">
+        </div>
+      </div>
+      
+      <div class="mb-3">
+        <label for="previewText" class="form-label"><strong>Provisioning Variables:</strong></label>
+        <textarea id="previewText" class="form-control" rows="15">
+          resource_group_name = "evoke-ai-framework-rg"
+ 
+          acr_name  = "evokeaiframeworkacr"
+       
+          aks_name = "evoke-aiframework-aks"
+       
+          servicebus_name = "evoke-aiframework-servicebus"
+       
+          app_service_name = "evoke-aiframework-appservice"
+       
+          cognitive_search_name = "evoke-aiframework-cognitive-search"
+       
+          cognitive_search_sku = "standard" # Or "basic", "free", etc.
+       
+          cosmosdb_account_name = "cosmosdb-default"
+       
+          cosmosdb_kind = "GlobalDocumentDB"
+       
+          cosmosdb_offer_type = "Standard"
+       
+          monitor_name = "monitor-default"
+       
+          insights_name = "evoke-aiframework-insights-default"
+       
+          redis_name = "evoke-aiframework-redis"
+       
+          capacity = 1 # Or another appropriate default capacity
+       
+          family = "C" 
+       
+          sku_name = "Basic" # Or another appropriate default SKU</textarea>
+      </div>
+      
+      <div class="text-center mt-4">
+        <button class="btn btn-primary me-3" (click)="downloadTerraformScript()">Download Terraform Script</button>
+      </div>
+      <div class="text-center mt-4">
+        <button class="btn btn-success" (click)="provisionToDevOps()">Provision to DevOps</button>
+      </div>
     </div>
   </div>
 </div>
