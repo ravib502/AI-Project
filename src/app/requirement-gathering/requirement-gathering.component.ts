@@ -71,6 +71,7 @@ export class RequirementGatheringComponent {
     this.userStories = []; // Clear user stories when opening the dialog
     this.selectedBoard = null;
     this.selectedUserStory = null;
+    this.requirementData.manualInput = ''; // Clear manual input when opening the dialog
   }
 
   // Close the Azure dialog
@@ -91,11 +92,20 @@ export class RequirementGatheringComponent {
     }
   }
 
+  removeHTMLTagsUsingTextContent(html: string): string {
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = html;
+    return tempDiv.textContent || tempDiv.innerText || '';
+  }
+
   // Confirm the selection
   confirmAzureSelection(): void {
     if (this.selectedBoard && this.selectedUserStory) {
       // Populate the "Provide Input" field with pre-filled text
-      this.requirementData.manualInput = `Generate test cases for login functionality of AI Framework application`;
+      this.boardsService.getUserStoriesfromAzureBoard(this.selectedBoard).subscribe((data) => {
+        var userStory = data.filter((board: { fields: { 'System.Title': any; }; }) => board.fields['System.Title'] === this.selectedUserStory);
+        this.requirementData.manualInput = this.removeHTMLTagsUsingTextContent(userStory.fields['System.Description']);
+      });
     } else if (this.selectedBoard) {
       this.requirementData.manualInput = `Board: ${this.selectedBoard}`;
     } else {
