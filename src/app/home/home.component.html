@@ -1,98 +1,173 @@
-<div *ngIf="isAdminRole()" class="container" style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 20px; border-radius: 8px; border: 1px solid;margin-top:10px;">
-    <div class="row">
-        <div class="col-md-4" >
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="layout-container">
+    <!-- Left Navigation -->
+    <div class="left-nav">
+      <div class="nav-top">
+        <img src="assets/icons/vector logo.png" alt="Logo" class="logo" />
+        <div class="nav-icons">
+          <a routerLink="/subtract" class="nav-icon-sub" title="Subtract">
+            <img src="assets/icons/Subtract.png" alt="Subtract" />
+          </a>
+          <a routerLink="/settings" class="nav-icon" title="Settings">
+            <img src="assets/icons/settings.png" alt="Settings" />
+          </a>
+          <a routerLink="/alerts" class="nav-icon" title="Alerts">
+            <img src="assets/icons/alerts.png" alt="Alerts" />
+          </a>
+          <a routerLink="/copilot" class="nav-icon" title="Copilot">
+            <img src="assets/icons/copilot.png" alt="Copilot" />
+          </a>
         </div>
-        <div class="col-md-6" >
-            <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
-                <div class="card-body">
-                    <h5 class="card-title">Admin Dashboard</h5>
-                    <p class="card-text"> Admin Project Management</p>
-                    <button (click)="navigateToAdminDashboard()"  class="btn btn-primary">Continue</button>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4" >
-        </div>
+      </div>
+      <div class="nav-bottom">
+        <a routerLink="/profile">
+          <img src="assets/icons/user.jpg" alt="User Profile" class="user-profile" />
+        </a>
+      </div>
     </div>
-</div>
-<div class="container" style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 10px; border-radius: 8px; border: 1px solid ; height:610px;margin-top:10px;margin-bottom: 10px;">
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
-                <div class="card-body">
-                    <h5 class="card-title">Requirement Gathering</h5>
-                    <p class="card-text">Explore more on Requirement Gathering Phase</p>
-                    <button (click)="navigateToRequirementGathering()" class="btn btn-primary">Continue</button>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
-                <div class="card-body">
-                    <h5 class="card-title">Analysis & Design</h5>
-                    <p class="card-text">Explore more on Analysis & Design Phase</p>
-                    <a href="#" class="btn btn-primary">Continue</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
-                <div class="card-body">
-                    <h5 class="card-title">Provisioning</h5>
-                    <p class="card-text">Explore more on Provisioning Phase</p>
-                    <button (click)="navigateToProvisioning()" class="btn btn-primary">Continue</button>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
-                <div class="card-body">
-                    <h5 class="card-title">Development</h5>
-                    <p class="card-text">Explore more on Development Phase</p>
-                    <button (click)="navigateToDevelopment()" class="btn btn-primary">Continue</button>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
-                <div class="card-body">
-                    <h5 class="card-title">Testing</h5>
-                    <p class="card-text">Explore more on Testing Phase</p>
-                    <a href="#" class="btn btn-primary">Continue</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
-                <div class="card-body">
-                    <h5 class="card-title">UAT</h5>
-                    <p class="card-text">Explore more on UAT Phase</p>
-                    <a href="#" class="btn btn-primary">Continue</a>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
-                <div class="card-body">
-                    <h5 class="card-title">Release</h5>
-                    <p class="card-text">Explore more on Release Phase</p>
-                    <a href="#" class="btn btn-primary">Continue</a>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="card" style="margin: 10px 0; width: 25rem; height: 160px;">
-                <div class="card-body">
-                    <h5 class="card-title">Support</h5>
-                    <p class="card-text">Explore more on Support Phase</p>
-                    <a href="#" class="btn btn-primary">Continue</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
 
+    <!-- Main Content -->
+    <div class="main-content">
+      <div class="header-title">
+        <span class="title-default">Explore </span>
+        <span class="title-highlight">AI Framework</span>
+      </div>
+      <div class="header-subtitle">
+        Welcome John! Below is the overview of all your projects, updates, and insights.
+      </div>
+      <div class="custom-search-bar">
+        <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" />
+        <input type="text" class="search-input" placeholder="Search" />
+      </div>
+
+      <!-- Overview Section -->
+      <div class="overview-section">
+        <div class="overview-title">Overview</div>
+        <div class="overview-cards">
+          <div class="overview-card">
+            <div class="card-header">
+              <img src="assets/icons/chart-bar.png" alt="Icon" class="card-icon" />
+              <div class="card-title">Projects</div>
+              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+            </div>
+            <div class="card-metrics">
+              <div class="metric"><div class="card-number">68</div><div class="card-label">Total</div></div>
+              <div class="metric"><div class="card-number">45</div><div class="card-label">Active</div></div>
+              <div class="metric"><div class="card-number">23</div><div class="card-label">Passive</div></div>
+            </div>
+          </div>
+          <div class="overview-card">
+            <div class="card-header">
+              <img src="assets/icons/user.png" alt="Icon" class="card-icon" />
+              <div class="card-title">Users</div>
+              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+            </div>
+            <div class="card-metrics">
+              <div class="metric"><div class="card-number">430</div><div class="card-label">Total</div></div>
+              <div class="metric"><div class="card-number">380</div><div class="card-label">Active</div></div>
+              <div class="metric"><div class="card-number">30</div><div class="card-label">In-Active</div></div>
+            </div>
+          </div>
+          <div class="overview-card">
+            <div class="card-header">
+              <img src="assets/icons/chart-pie.png" alt="Icon" class="card-icon" />
+              <div class="card-title">Activities</div>
+              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+            </div>
+            <div class="card-metrics">
+              <div class="metric"><div class="card-number">1392</div><div class="card-label">Total</div></div>
+              <div class="metric"><div class="card-number">961</div><div class="card-label">Requests</div></div>
+              <div class="metric"><div class="card-number">431</div><div class="card-label">Violations</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Catalog Section -->
+      <div class="catalog-container">
+        <div class="catalog-title">Catalog</div>
+        <div class="cards-row">
+          <div class="card">
+            <div class="card-header">
+              <div class="icon yellow-bg"><img src="assets/icons/folder.png"></div>
+              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+            </div>
+            <div class="card-body">
+              <div class="card-title">Requirement Gathering</div>
+              <div class="card-description">Capturing complete requirements to drive successful project outcomes.</div>
+            </div>
+            <div class="card-footer">
+              <div class="continue-text">Continue<img src="assets/icons/arrow-right.png"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="icon pink-bg"><img src="assets/icons/ipod.png"></div>
+              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+            </div>
+            <div class="card-body">
+              <div class="card-title">Provisioning</div>
+              <div class="card-description">Configuring systems and resources to enable smooth operations.</div>
+            </div>
+            <div class="card-footer">
+              <div class="continue-text">Continue<img src="assets/icons/arrow-right.png"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="icon green-bg"><img src="assets/icons/analysis.png"></div>
+              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+            </div>
+            <div class="card-body">
+              <div class="card-title">Analysis & Design</div>
+              <div class="card-description">Define system behavior and designs for effective implementation.</div>
+            </div>
+            <div class="card-footer">
+              <div class="continue-text">Continue<img src="assets/icons/arrow-right.png"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Support -->
+      <div class="contact-support">
+        <h2 class="support-title">Contact Support</h2>
+        <div class="support-options">
+          <div class="support-card">
+            <div class="support-icon"><div class="icon-placeholder"><img src="assets/icons/chat.png"></div></div>
+            <div class="support-content">
+              <div class="support-heading">Live Chat</div>
+              <div class="support-description">Chat with agent for immediate help.</div>
+            </div>
+          </div>
+          <div class="support-card">
+            <div class="support-icon"><div class="icon-placeholder"><img src="assets/icons/mail.png"></div></div>
+            <div class="support-content">
+              <div class="support-heading">Email Support</div>
+              <div class="support-description">Email us and we’ll get back within 24hr.</div>
+            </div>
+          </div>
+          <div class="support-card">
+            <div class="support-icon"><div class="icon-placeholder small"><img src="assets/icons/call.png"></div></div>
+            <div class="support-content">
+              <div class="support-heading">Phone Support</div>
+              <div class="support-description">Call our support team for urgent issues.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
