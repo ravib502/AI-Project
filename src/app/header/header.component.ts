@@ -14,7 +14,7 @@ export class HeaderComponent implements OnInit {
   username: string | null = null; // Username to display
   showHeader: boolean = false; // State for header visibility
   isDropdownOpen: boolean = false;
-
+  showLogout: boolean = false;
   toggleDropdown(): void {
     this.isDropdownOpen = !this.isDropdownOpen;
   }

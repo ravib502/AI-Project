@@ -1,17 +1,18 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../services/auth.service'; 
 import { CommonModule } from '@angular/common'; // Import CommonModule if needed
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,RouterModule],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'] // Corrected property name
 })
 export class HomeComponent {
   role: string | null = null;
+  showLogout: boolean = false;
   constructor(private router: Router,private authService: AuthService) {}
 
   ngOnInit(): void {
@@ -37,5 +38,10 @@ export class HomeComponent {
 
   navigateToDevelopment(): void {
     this.router.navigate(['/developement']);
+  }
+  
+  logout(): void {
+    this.authService.logout(); // Update login state to false
+    this.router.navigate(['/login']); // Navigate to the login page
   }
 }

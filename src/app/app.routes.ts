@@ -11,6 +11,7 @@ import { ForgotPasswordComponent } from './forgot-password/forgot-password.compo
 import { AdminDashboardComponent } from './admin-dashboard/admin-dashboard.component';
 import { DevelopementComponent } from './developement/developement.component';
 import { ProvisioningCategoryComponent } from './provisioning-category/provisioning-category.component';
+import { HeaderComponent } from './header/header.component';
 
 export const routes: Routes = [
     { path: '', component: LoginComponent },
@@ -23,6 +24,7 @@ export const routes: Routes = [
     { path: 'forgot-password', component: ForgotPasswordComponent } ,
     { path: 'admin-dashboard', component: AdminDashboardComponent } ,
     { path: 'provisioning-category', component: ProvisioningCategoryComponent } ,
-    { path: 'developement', component: DevelopementComponent } 
+    { path: 'developement', component: DevelopementComponent } ,
+    {   path: 'header', component: HeaderComponent } ,
 ];
 
