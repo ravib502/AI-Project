@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap } from 'rxjs/operators';
+import { RegisterRequest } from '../Models/register-request.model';
 
 @Injectable({
   providedIn: 'root',
@@ -42,11 +43,16 @@ export class AuthService {
   }
 
    // Register Method
-   register(username: string, email: string, password: string, roleId: number): Observable<any> {
-    const payload = { username, email, password, roleId }; // Ensure 'role_name' matches the backend expectation
-    console.log('Payloadservice:', { username, email, password, roleId });
+  //  register(username: string, email: string, password: string, roleId: number,firstName:string,lastName:string): Observable<any> {
+  //   const payload = { username, email, password, roleId,firstName,lastName }; // Ensure 'role_name' matches the backend expectation
+  //   console.log('Payloadservice:', { username, email, password, roleId,firstName,lastName });
+  //   return this.http.post(`${this.apiUrl}/register`, payload);
+  // }
+  register(payload: RegisterRequest): Observable<any> {
+    console.debug('Register Payload:', payload);
     return this.http.post(`${this.apiUrl}/register`, payload);
   }
+
   // Forgot Password Method
   forgotPassword(email: string): Observable<any> {
     return this.http.post(
