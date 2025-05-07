@@ -104,7 +104,12 @@ export class RequirementGatheringComponent {
       // Populate the "Provide Input" field with pre-filled text
       this.boardsService.getUserStoriesfromAzureBoard(this.selectedBoard).subscribe((data) => {
         var userStory = data.filter((board: { fields: { 'System.Title': any; }; }) => board.fields['System.Title'] === this.selectedUserStory);
-        this.requirementData.manualInput = this.removeHTMLTagsUsingTextContent(userStory.fields['System.Description']);
+        if(userStory[0].fields['System.Description'] == null || userStory[0].fields['System.Description'] == undefined) {
+          this.requirementData.manualInput = '';
+        }
+        else {
+          this.requirementData.manualInput = this.removeHTMLTagsUsingTextContent(userStory[0].fields['System.Description']);
+        }
       });
     } else if (this.selectedBoard) {
       this.requirementData.manualInput = `Board: ${this.selectedBoard}`;
