@@ -1,41 +1,37 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthService } from '../services/auth.service'; 
-import { CommonModule } from '@angular/common'; // Import CommonModule if needed
+import { CommonModule } from '@angular/common';
+import { Router, RouterModule } from '@angular/router';
 
 @Component({
+  standalone: true, // Required for standalone component
   selector: 'app-home',
-  standalone: true,
-  imports: [CommonModule],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css'] // Corrected property name
+  styleUrls: ['./home.component.css'],
+  imports: [CommonModule, RouterModule] // <-- FIX: Import CommonModule for *ngIf, *ngFor
 })
 export class HomeComponent {
-  role: string | null = null;
-  constructor(private router: Router,private authService: AuthService) {}
+  constructor(private router: Router) {}
 
-  ngOnInit(): void {
-    this.authService.userRole$.subscribe((role) => {
-      this.role = role;
-    });
-  }
   isAdminRole(): boolean {
-    return Number(this.role) === 1;
-  }  
-  
-  navigateToRequirementGathering(): void {
-    this.router.navigate(['/requirement-gathering']);
+    // Replace this logic with your actual admin role check
+    return true;
   }
 
-  navigateToProvisioning(): void {
-    this.router.navigate(['/provisioning']);
-  }
-
-  navigateToAdminDashboard(): void {
+  navigateToAdminDashboard() {
     this.router.navigate(['/admin-dashboard']);
   }
 
-  navigateToDevelopment(): void {
-    this.router.navigate(['/developement']);
+  navigateToRequirementGathering() {
+    this.router.navigate(['/requirement-gathering']);
   }
+
+  navigateToProvisioning() {
+    this.router.navigate(['/provisioning']);
+  }
+
+  navigateToDevelopment() {
+    this.router.navigate(['/development']);
+  }
+
+ 
 }

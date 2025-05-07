@@ -1,0 +1,102 @@
+trigger:
+  branches:
+    include:
+      - dev  # Change if your branch is different
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+variables:
+  nodeVersion: '20.x'
+  appServiceName: 'evoke-ai-framework-ui-app'  # Change to your Azure App Service name
+  resourceGroup: 'evoke-ai-framework-rg'  # Change to your Azure Resource Group
+  artifactName: 'angular-build'
+  buildOutputFolder: 'dist/bundled-evoke-framework-demo/browser'  # Update with your Angular build folder
+
+stages:
+  
+
+  - stage: Build
+    displayName: "Build Angular App"
+    jobs:
+      - job: Build
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: '20.x'
+            displayName: 'Install Node.js 20'
+
+          - script: |
+              npm install -g @angular/cli
+              npm install
+            displayName: 'Install Dependencies'
+
+          - script: |
+              ng build
+            displayName: 'Build Angular Application'
+            
+          - task: ArchiveFiles@2
+            displayName: 'Archive Angular dist folder'
+            inputs:
+              rootFolderOrFile: '$(buildOutputFolder)'
+              includeRootFolder: false
+              archiveType: 'zip'
+              archiveFile: '$(Build.ArtifactStagingDirectory)/$(artifactName).zip'
+              replaceExistingArchive: true
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Build Artifacts'
+            inputs:
+              pathToPublish: '$(Build.ArtifactStagingDirectory)'
+              artifactName: '$(artifactName)'
+
+  - stage: Deploy
+    displayName: "Deploy Angular App to Azure"
+    dependsOn: Build
+    jobs:
+      - deployment: Deploy
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadBuildArtifacts@0
+                  displayName: 'Download Build Artifacts'
+                  inputs:
+                    artifactName: '$(artifactName)'
+                    downloadPath: '$(System.ArtifactsDirectory)'
+
+                - task: AzureCLI@2
+                  displayName: 'Set SCM_DO_BUILD_DURING_DEPLOYMENT to false'
+                  inputs:
+                   azureSubscription: 'evoke-ai-framework-sc'
+                   scriptType: 'bash'
+                   scriptLocation: 'inlineScript'
+                   inlineScript: |
+                     az webapp config appsettings set \
+                     --resource-group evoke-ai-framework-rg \
+                     --name evoke-ai-framework-ui-app \
+                     --settings SCM_DO_BUILD_DURING_DEPLOYMENT=false
+
+                - task: AzureAppServiceSettings@1
+                  inputs:
+                     azureSubscription: 'evoke-ai-framework-sc'
+                     appName: 'evoke-ai-framework-ui-app'
+                     resourceGroupName: 'evoke-ai-framework-rg'
+                     appSettings: |
+                      [
+                        {
+                           "name": "SCM_DO_BUILD_DURING_DEPLOYMENT",
+                           "value": "false",
+                           "slotSetting": false
+                        }
+                      ]
+                  displayName: 'Set App Setting to Disable Oryx Build'
+
+        # 🚀 Deploy using zip
+                - task: AzureWebApp@1
+                  displayName: 'Deploy Angular Zip to Azure Web App'
+                  inputs:
+                     azureSubscription: 'evoke-ai-framework-sc'
+                     appType: 'webAppLinux'
+                     appName: 'evoke-ai-framework-ui-app'
+                     package: '$(Pipeline.Workspace)/$(artifactName)/$(artifactName).zip'
