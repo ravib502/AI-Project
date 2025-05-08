@@ -1,17 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Dashboard</title>
-  <link rel="stylesheet" href="../../styles.css" />
-  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600&display=swap" rel="stylesheet">
-</head>
-<body>
+
   <div class="layout-container">
-
- 
-
     <!-- Main Content -->
     <div class="main-content">
       <div class="header-title">
@@ -25,14 +13,25 @@
         <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" />
         <input type="text" class="search-input" placeholder="Search" />
       </div>
-
+ 
+      <!--Tabs-->
+      <div class="tabs">
+        <div class="tab active">Recent</div>
+        <div class="tab">Analysis & Design</div>
+        <div class="tab">Planning</div>
+        <div class="tab">Testing</div>
+        <div class="tab">Research</div>
+        <div class="tab">Provisioning</div>
+      </div>
+     
+ 
       <!-- Overview Section -->
       <div class="overview-section">
         <div class="overview-title">Overview</div>
         <div class="overview-cards">
-            <div class="overview-card" (click)="navigateToAdminDashboard()">
+          <div class="overview-card" (click)="navigateToAdminDashboard()">
             <div class="card-header">
-              <img src="assets/icons/chart-bar.png" alt="Icon" class="card-icon" />
+              <div class="icon gray-bg"><img src="assets/icons/chart-bar.png" alt="Icon" /></div>
               <div class="card-title">Projects</div>
               <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
             </div>
@@ -41,10 +40,10 @@
               <div class="metric"><div class="card-number">45</div><div class="card-label">Active</div></div>
               <div class="metric"><div class="card-number">23</div><div class="card-label">Passive</div></div>
             </div>
-            </div>
+          </div>
           <div class="overview-card">
             <div class="card-header">
-              <img src="assets/icons/user.png" alt="Icon" class="card-icon" />
+              <div class="icon purple-bg"><img src="assets/icons/user.png" alt="Icon" /></div>
               <div class="card-title">Users</div>
               <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
             </div>
@@ -56,7 +55,7 @@
           </div>
           <div class="overview-card">
             <div class="card-header">
-              <img src="assets/icons/chart-pie.png" alt="Icon" class="card-icon" />
+              <div class="icon orange-bg"><img src="assets/icons/chart-pie.png" alt="Icon" /></div>
               <div class="card-title">Activities</div>
               <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
             </div>
@@ -68,55 +67,65 @@
           </div>
         </div>
       </div>
-
+ 
       <!-- Catalog Section -->
       <div class="catalog-container">
-        <div class="catalog-title">Catalog</div>
-        <div class="cards-row">
-          <div class="card">
-            <div class="card-header">
-              <div class="icon yellow-bg"><img src="assets/icons/folder.png"></div>
-              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
-            </div>
-            <div class="card-body">
-              <div class="card-title">Requirement Gathering</div>
-              <div class="card-description">Capturing complete requirements to drive successful project outcomes.</div>
-            </div>
-            <div class="card-footer">
+        <div class="catalog-header">
+          <div class="catalog-title">Catalog</div>
+          <div class="catalog-nav">
+            <img src="assets/icons/arrow-left.png" class="nav-arrow" alt="Previous" />
+            <img src="assets/icons/arrow-right.png" class="nav-arrow" alt="Next" />
+          </div>
+        </div>
+     
+        <div class="cards-row-wrapper">
+          <div class="cards-row" id="cardsRow">
+            <div class="cat-card">
+              <div class="cat-card-header">
+                <div class="icon yellow-bg"><img src="assets/icons/folder.png" /></div>
+                <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+              </div>
+              <div class="cat-card-body">
+                <div class="cat-card-title">Requirement Gathering</div>
+                <div class="cat-card-description">Capturing complete requirements to drive successful project outcomes.</div>
+              </div>
+              <div class="cat-card-footer">
                 <div class="continue-text" (click)="navigateToRequirementGathering()">Continue<img src="assets/icons/arrow-right.png"></div>
+              </div>
             </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="icon pink-bg"><img src="assets/icons/ipod.png"></div>
-              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
-            </div>
-            <div class="card-body">
-              <div class="card-title">Provisioning</div>
-              <div class="card-description">Configuring systems and resources to enable smooth operations.</div>
-            </div>
-            <div class="card-footer">
+     
+            <div class="cat-card">
+              <div class="cat-card-header">
+                <div class="icon pink-bg"><img src="assets/icons/ipod.png" /></div>
+                <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+              </div>
+              <div class="cat-card-body">
+                <div class="cat-card-title">Provisioning</div>
+                <div class="cat-card-description">Configuring systems and resources to enable smooth operations.</div>
+              </div>
+              <div class="cat-card-footer">
                 <div class="continue-text" (click)="navigateToProvisioning()">Continue<img src="assets/icons/arrow-right.png"></div>
+              </div>
             </div>
-          </div>
-
-          <div class="card">
-            <div class="card-header">
-              <div class="icon green-bg"><img src="assets/icons/analysis.png"></div>
-              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
-            </div>
-            <div class="card-body">
-              <div class="card-title">Analysis & Design</div>
-              <div class="card-description">Define system behavior and designs for effective implementation.</div>
-            </div>
-            <div class="card-footer">
-              <div class="continue-text">Continue<img src="assets/icons/arrow-right.png"></div>
-            </div>
+     
+            <div class="cat-card">
+              <div class="cat-card-header">
+                <div class="icon green-bg"><img src="assets/icons/analysis.png" /></div>
+                <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+              </div>
+              <div class="cat-card-body">
+                <div class="cat-card-title">Analysis & Design</div>
+                <div class="cat-card-description">Define system behavior and designs for effective implementation.</div>
+              </div>
+              <div class="cat-card-footer">
+                <div class="continue-text">Continue<img src="assets/icons/arrow-right.png" /></div>
+              </div>
+            </div>  
+            <!-- Add more cards if needed -->
           </div>
         </div>
       </div>
-
+     
       <!-- Contact Support -->
       <div class="contact-support">
         <h2 class="support-title">Contact Support</h2>
@@ -146,5 +155,3 @@
       </div>
     </div>
   </div>
-</body>
-</html>

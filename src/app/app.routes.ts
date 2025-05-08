@@ -12,7 +12,6 @@ import { ProvisioningComponent } from './provisioning/provisioning.component';
 import { AdminDashboardComponent } from './admin-dashboard/admin-dashboard.component';
 import { ProvisioningCategoryComponent } from './provisioning-category/provisioning-category.component';
 import { DevelopementComponent } from './developement/developement.component';
-import { HeaderComponent } from './header/header.component';
 
 export const routes: Routes = [
     // Public routes
@@ -34,7 +33,6 @@ export const routes: Routes = [
             { path: 'admin-dashboard', component: AdminDashboardComponent },
             { path: 'provisioning-category', component: ProvisioningCategoryComponent },
             { path: 'developement', component: DevelopementComponent },
-            { path: 'header', component: HeaderComponent },
         ],
     },
 ];
