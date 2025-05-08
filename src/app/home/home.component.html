@@ -81,8 +81,9 @@
           <div class="cards-row">
             <div class="cat-card" *ngFor="let catalog of visibleCatalogues">
               <div class="cat-card-header">
-                <div class="icon yellow-bg"><img src="assets/icons/folder.png" /></div>
-                <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+                <div class="icon {{ catalog.background }}">    
+                  <img [src]="catalog.image" alt="Card Icon" />
+                </div>    <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
               </div>
               <div class="cat-card-body">
                 <div class="cat-card-title">{{ catalog.title }}</div>

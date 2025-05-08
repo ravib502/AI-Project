@@ -12,19 +12,70 @@ import { CommonModule } from '@angular/common'; // Import CommonModule if needed
 })
 export class HomeComponent {
   catalogues = [
-    { title: 'Requirement Gathering', description: 'Capturing complete requirements to drive successful project outcomes.', action: () => this.navigateToRequirementGathering() },
-    { title: 'Provisioning', description: 'Configuring systems and resources to enable smooth operations.', action: () => this.navigateToProvisioning() },
-    { title: 'Development', description: 'Define system behavior and designs for effective implementation.', action: () => this.navigateToDevelopment() },
-    { title: 'Testing', description: 'Ensure quality and reliability through rigorous testing.', action: () => this.navigateToTesting() },
-    { title: 'Analysis & Design', description: 'Analyze and design systems for optimal performance.', action: () => this.navigateToAnalysis() },
-    { title: 'UAT', description: 'User Acceptance Testing for final validation.', action: () => this.navigateToUAT() },
-    { title: 'Release', description: 'Plan and execute seamless releases.', action: () => this.navigateToRelease() },
-    { title: 'Support', description: 'Provide ongoing support and maintenance.', action: () => this.navigateToSupport() }
+    {
+      title: 'Requirement Gathering',
+      description: 'Capturing complete requirements to drive successful project outcomes.',
+      image: 'assets/icons/folder.png',
+      background: 'yellow-bg',
+      action: () => this.navigateToRequirementGathering()
+    },
+    {
+      title: 'Provisioning',
+      description: 'Configuring systems and resources to enable smooth operations.',
+      image: 'assets/icons/ipod.png',
+      background: 'pink-bg',
+      action: () => this.navigateToProvisioning()
+    },
+    {
+      title: 'Development',
+      description: 'Define system behavior and designs for effective implementation.',
+      image: 'assets/icons/analysis.png',
+      background: 'green-bg',
+      action: () => this.navigateToDevelopment()
+    },
+    {
+      title: 'Testing',
+      description: 'Ensure quality and reliability through rigorous testing.',
+      image: 'assets/icons/folder.png',
+      background: 'yellow-bg',
+      action: () => this.navigateToTesting()
+    },
+    {
+      title: 'Analysis & Design',
+      description: 'Analyze and design systems for optimal performance.',
+      image: 'assets/icons/analysis.png',
+      background: 'green-bg',
+      action: () => this.navigateToAnalysis()
+    },
+    {
+      title: 'UAT',
+      description: 'User Acceptance Testing for final validation.',
+      image: 'assets/icons/ipod.png',
+      background: 'pink-bg',
+      action: () => this.navigateToUAT()
+    },
+    {
+      title: 'Release',
+      description: 'Plan and execute seamless releases.',
+      image: 'assets/icons/folder.png',
+      background: 'yellow-bg',
+      action: () => this.navigateToRelease()
+    },
+    {
+      title: 'Support',
+      description: 'Provide ongoing support and maintenance.',
+      image: 'assets/icons/analysis.png',
+      background: 'green-bg',
+      action: () => this.navigateToSupport()
+    }
   ];
   role: string | null = null;
   showLogout: boolean = false;
   username: string | null = null; // Username to display
-  visibleCatalogues: { title: string; description: string; action: () => void; }[] = [];
+  visibleCatalogues: {
+background: any;
+image: any; title: string; description: string; action: () => void; 
+}[] = [];
   currentIndex = 0;
   visibleCount = 3; 
   constructor(private router: Router,private authService: AuthService) {
