@@ -140,7 +140,7 @@ export class RequirementGatheringComponent {
         for (const file of this.selectedFiles) {
           const res = await firstValueFrom(this.requirementService.uploadDocument(file));
           if (res && res.url) {
-            blobUrls.push(res.url);
+            blobUrls.push(file.name);
           }
         }
         this.requirementData.documents = blobUrls;

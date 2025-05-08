@@ -32,6 +32,7 @@ export class RequirementService {
   }
 
   analyzeDocument(blobFileUrl: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}AnalyzeDocumentUsingIntelligence`, { blobFileUrl });
+    var params = new HttpParams().set('blobFileUrl', blobFileUrl);
+    return this.http.post(`${this.apiUrl}AnalyzeDocumentUsingIntelligence`, null, { params });
   }
 }

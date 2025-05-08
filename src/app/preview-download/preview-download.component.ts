@@ -79,10 +79,10 @@ export class PreviewDownloadComponent implements OnInit {
     try {
       if (this.blobUrls.length > 0) {
         this.isLoaded = false;
-        //const blobUrl = "TestCases (2).docx"; // later Replace with the actual blob URL from your documents array
-        //const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-       // const content = JSON.stringify(analyzed); // Convert analyzed object into string input
-        this.fetchMessageContent("Generate requirements for application security of banking application", true, false); // Now generate requirements from analyzed document
+        const blobUrl = this.blobUrls[0];
+        const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+        const content = JSON.stringify(analyzed); // Convert analyzed object into string input
+        this.fetchMessageContent(content, true, false); // Now generate requirements from analyzed document
       }
     } catch (error) {
       console.error('Error analyzing documents:', error);
