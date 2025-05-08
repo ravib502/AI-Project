@@ -11,10 +11,43 @@ import { CommonModule } from '@angular/common'; // Import CommonModule if needed
   styleUrls: ['./home.component.css'] // Corrected property name
 })
 export class HomeComponent {
+  catalogues = [
+    { title: 'Requirement Gathering', description: 'Capturing complete requirements to drive successful project outcomes.', action: () => this.navigateToRequirementGathering() },
+    { title: 'Provisioning', description: 'Configuring systems and resources to enable smooth operations.', action: () => this.navigateToProvisioning() },
+    { title: 'Development', description: 'Define system behavior and designs for effective implementation.', action: () => this.navigateToDevelopment() },
+    { title: 'Testing', description: 'Ensure quality and reliability through rigorous testing.', action: () => this.navigateToTesting() },
+    { title: 'Analysis & Design', description: 'Analyze and design systems for optimal performance.', action: () => this.navigateToAnalysis() },
+    { title: 'UAT', description: 'User Acceptance Testing for final validation.', action: () => this.navigateToUAT() },
+    { title: 'Release', description: 'Plan and execute seamless releases.', action: () => this.navigateToRelease() },
+    { title: 'Support', description: 'Provide ongoing support and maintenance.', action: () => this.navigateToSupport() }
+  ];
   role: string | null = null;
   showLogout: boolean = false;
   username: string | null = null; // Username to display
-  constructor(private router: Router,private authService: AuthService) {}
+  visibleCatalogues: { title: string; description: string; action: () => void; }[] = [];
+  currentIndex = 0;
+  visibleCount = 3; 
+  constructor(private router: Router,private authService: AuthService) {
+    this.updateVisibleCatalogues();
+  }
+
+  updateVisibleCatalogues(): void {
+    this.visibleCatalogues = this.catalogues.slice(this.currentIndex, this.currentIndex + this.visibleCount);
+  }
+
+  scrollLeft(): void {
+    if (this.currentIndex > 0) {
+      this.currentIndex--;
+      this.updateVisibleCatalogues();
+    }
+  }
+
+  scrollRight(): void {
+    if (this.currentIndex + this.visibleCount < this.catalogues.length) {
+      this.currentIndex++;
+      this.updateVisibleCatalogues();
+    }
+  }
 
   ngOnInit(): void {
     this.authService.userRole$.subscribe((role) => {
@@ -28,7 +61,7 @@ export class HomeComponent {
   isAdminRole(): boolean {
     return Number(this.role) === 1;
   }  
-  
+
   navigateToRequirementGathering(): void {
     this.router.navigate(['/requirement-gathering']);
   }
@@ -43,6 +76,27 @@ export class HomeComponent {
 
   navigateToDevelopment(): void {
     this.router.navigate(['/developement']);
+  }
+
+  
+  navigateToTesting(): void {
+    console.log('Navigate to Testing');
+  }
+
+  navigateToAnalysis(): void {
+    console.log('Navigate to Analysis & Design');
+  }
+
+  navigateToUAT(): void {
+    console.log('Navigate to UAT');
+  }
+
+  navigateToRelease(): void {
+    console.log('Navigate to Release');
+  }
+
+  navigateToSupport(): void {
+    console.log('Navigate to Support');
   }
   
   logout(): void {

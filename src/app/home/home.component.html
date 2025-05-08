@@ -73,55 +73,25 @@
         <div class="catalog-header">
           <div class="catalog-title">Catalog</div>
           <div class="catalog-nav">
-            <img src="assets/icons/arrow-left.png" class="nav-arrow" alt="Previous" />
-            <img src="assets/icons/arrow-right.png" class="nav-arrow" alt="Next" />
+            <img src="assets/icons/arrow-left.png" class="nav-arrow" alt="Previous" (click)="scrollLeft()" />
+            <img src="assets/icons/arrow-right.png" class="nav-arrow" alt="Next" (click)="scrollRight()" />
           </div>
         </div>
-     
         <div class="cards-row-wrapper">
-          <div class="cards-row" id="cardsRow">
-            <div class="cat-card">
+          <div class="cards-row">
+            <div class="cat-card" *ngFor="let catalog of visibleCatalogues">
               <div class="cat-card-header">
                 <div class="icon yellow-bg"><img src="assets/icons/folder.png" /></div>
                 <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
               </div>
               <div class="cat-card-body">
-                <div class="cat-card-title">Requirement Gathering</div>
-                <div class="cat-card-description">Capturing complete requirements to drive successful project outcomes.</div>
+                <div class="cat-card-title">{{ catalog.title }}</div>
+                <div class="cat-card-description">{{ catalog.description }}</div>
               </div>
               <div class="cat-card-footer">
-                <div class="continue-text" (click)="navigateToRequirementGathering()">Continue<img src="assets/icons/arrow-right.png"></div>
+                <div class="continue-text" (click)="catalog.action()">Continue<img src="assets/icons/arrow-right.png" /></div>
               </div>
             </div>
-     
-            <div class="cat-card">
-              <div class="cat-card-header">
-                <div class="icon pink-bg"><img src="assets/icons/ipod.png" /></div>
-                <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
-              </div>
-              <div class="cat-card-body">
-                <div class="cat-card-title">Provisioning</div>
-                <div class="cat-card-description">Configuring systems and resources to enable smooth operations.</div>
-              </div>
-              <div class="cat-card-footer">
-                <div class="continue-text" (click)="navigateToProvisioning()">Continue<img src="assets/icons/arrow-right.png"></div>
-              </div>
-            </div>
-     
-            <div class="cat-card">
-              <div class="cat-card-header">
-                <div class="icon green-bg"><img src="assets/icons/analysis.png" /></div>
-                <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
-              </div>
-              <div class="cat-card-body">
-                <div class="cat-card-title">Analysis & Design</div>
-                <div class="cat-card-description">Define system behavior and designs for effective implementation.</div>
-              </div>
-              <div class="cat-card-footer">
-                <div class="continue-text">Continue<img src="assets/icons/arrow-right.png" /></div>
-              </div>
-            </div>  
-            <!-- Add more cards if needed -->
           </div>
         </div>
       </div>
