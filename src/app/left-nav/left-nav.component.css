@@ -1,0 +1,53 @@
+.left-nav {
+    width: 80px;
+    height: 100vh;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    background: #FFF;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+  }
+   
+    .nav-top .logo {
+      width: 32px;
+      height: 32px;
+    }
+    
+    .nav-icons {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      margin-top: 30px;
+    }
+    
+    .nav-icon img {
+      width: 24px;
+      height: 24px;
+      transition: transform 0.2s ease;
+    }
+    .nav-icon-sub img {
+      width: 18px;
+      height: 20px;
+      transition: transform 0.2s ease;
+    }
+    
+    .nav-icon:hover img {
+      transform: scale(1.2);
+    }
+    
+    .nav-bottom {
+      margin-bottom: 10px;
+    }
+    
+    .user-profile {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+    }
+    
+    .user-profile:hover {
+      transform: scale(1.05);
+    }

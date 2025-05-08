@@ -1,0 +1,14 @@
+.layout-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+    font-family: 'Urbanist', sans-serif;
+  }
+
+   /* Main Content */
+   .main-content {
+    flex: 1;
+    padding: 0px,5px,5px,5px;   
+    overflow-y: auto;
+    background-color: #F9FAFC;
+  }

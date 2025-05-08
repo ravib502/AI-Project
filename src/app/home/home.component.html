@@ -10,36 +10,7 @@
 <body>
   <div class="layout-container">
 
-      <!-- Left Navigation -->
-  <div class="left-nav">
-    <div class="nav-top">
-      <img src="assets/icons/vector logo.png" alt="Logo" class="logo" />
-      <div class="nav-icons">
-        <a routerLink="/subtract" class="nav-icon-sub" title="Subtract">
-          <img src="assets/icons/Subtract.png" alt="Subtract" />
-        </a>
-        <a routerLink="/settings" class="nav-icon" title="Settings">
-          <img src="assets/icons/settings.png" alt="Settings" />
-        </a>
-        <a routerLink="/alerts" class="nav-icon" title="Alerts">
-          <img src="assets/icons/alerts.png" alt="Alerts" />
-        </a>
-        <a routerLink="/copilot" class="nav-icon" title="Copilot">
-          <img src="assets/icons/copilot.png" alt="Copilot" />
-        </a>
-      </div>
-    </div>
-    <div class="nav-bottom">
-      <div class="user-profile-container" (mouseenter)="showLogout = true" (mouseleave)="showLogout = false">
-        <a routerLink="/profile">
-          <img src="assets/icons/user.jpg" alt="User Profile" class="user-profile" />
-        </a>
-        <div *ngIf="showLogout" class="logout-tooltip" (click)="logout()">
-          Logout
-        </div>
-      </div>
-    </div>
-  </div>
+ 
 
     <!-- Main Content -->
     <div class="main-content">
@@ -48,7 +19,7 @@
         <span class="title-highlight">AI Framework</span>
       </div>
       <div class="header-subtitle">
-        Welcome Admin! Below is the overview of all your projects, updates, and insights.
+        Welcome {{ username }}! Below is the overview of all your projects, updates, and insights.
       </div>
       <div class="custom-search-bar">
         <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" />

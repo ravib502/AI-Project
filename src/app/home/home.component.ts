@@ -13,11 +13,16 @@ import { CommonModule } from '@angular/common'; // Import CommonModule if needed
 export class HomeComponent {
   role: string | null = null;
   showLogout: boolean = false;
+  username: string | null = null; // Username to display
   constructor(private router: Router,private authService: AuthService) {}
 
   ngOnInit(): void {
     this.authService.userRole$.subscribe((role) => {
       this.role = role;
+    });
+
+    this.authService.username$.subscribe((username) => {
+      this.username = username;
     });
   }
   isAdminRole(): boolean {
