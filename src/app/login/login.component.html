@@ -22,6 +22,10 @@
       <div class="form-group">
         <label>Email address</label>
         <input type="email" formControlName="email" class="email-input" />
+         <div *ngIf=" f['email'].touched && f['email'].errors" class="error-message">
+            <div *ngIf="f['email'].errors['required']">Email is required</div>
+            <div *ngIf="f['email'].errors['email']">Enter a valid email</div>
+          </div>
       </div>
 
       <!-- Password -->
@@ -35,6 +39,9 @@
             class="eye-icon"
             (click)="togglePasswordVisibility()" />
         </div>
+         <div *ngIf="f['password'].touched && f['password'].errors" class="error-message">
+            <div *ngIf="f['password'].errors['required']">Password is required</div>
+         </div>
       </div>
 
       <!-- Forgot password -->
@@ -44,7 +51,7 @@
 
       <!-- Login Button -->
       <button type="submit" class="login-button">Login</button>
-      <p *ngIf="errorMessage" class="form-error">{{ errorMessage }}</p>
+      <p *ngIf="errorMessage" class="error-message">{{ errorMessage }}</p>
     </form>
 
     <!-- Register Link -->

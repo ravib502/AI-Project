@@ -111,7 +111,7 @@
   
 }
 
-.forgot-button {
+.login-button {
   display: flex;
   height: 52px;
   width: 376px;
@@ -146,9 +146,13 @@
   margin-left: 4px;
 }
 
-.form-error {
+.error-message {
   color: #e63946;
   font-size: 12px;
   margin-top: 4px;
   display: block;
+}
+
+.email-input.ng-touched.ng-invalid {
+  border: 1px solid red;
 }
