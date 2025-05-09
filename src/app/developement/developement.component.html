@@ -1,9 +1,60 @@
-<div class="container" style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 20px; border-radius: 8px; height:620px">
-    <div class="row">
-    <h2 class="text-center mb-4">Development</h2>
-    <h4 class="text-center mb-4">Sample Prompt Library:</h4>
-    <div class="text-center mt-4">
-      <button class="btn btn-primary me-3" (click)="downloadPromptLibrary()">Download Sample Library</button>
-    </div>
+  <div class="layout-container">
+    <!-- Main Content -->
+    <div class="main-content">
+          <div class="header-title">
+        <span class="title-highlight">Development</span></div>
+
+              <div class="header-subtitle" style="margin-top: 10px; font-size: 20px;">
+        What are you trying to build ?
+      </div>
+              <div class="custom-search-bar">
+        <input type="text" class="search-input" placeholder="Generate a CRUD API" />
+  </div>
+        <div style="margin-left: auto; margin-right: auto; width: fit-content; margin-top: 10px;">
+        <button type="submit" class="login-button">Generate Code</button>
+      </div>
+      <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+        <div style="flex: 1; margin-right: 10px;">
+          <label for="prompt" style="font-size: 16px;">Prompt</label>
+          <textarea id="prompt" class="text-area" rows="5" style="width: 100%; margin-top: 5px;"></textarea>
+        </div>
+        <div style="flex: 1; margin-left: 10px;">
+          <label for="improved-prompt" style="font-size: 16px;">Improved Prompt</label>
+          <textarea id="improved-prompt" class="text-area" rows="5" style="width: 100%; margin-top: 5px;"></textarea>
+  </div>
+  </div>
+
+  <div style="margin-top: 20px;">
+    <table style="width: 100%; border-collapse: collapse;">
+      <thead>
+        <tr>
+          <th style="border: 1px solid #ddd; padding: 8px;">Sample Library</th>
+          <th style="border: 1px solid #ddd; padding: 8px;">Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 8px;">Sample Library 1</td>
+            <td style="border: 1px solid #ddd; padding: 8px;">
+          <button class="download-button" style="background: none; border: none; cursor: pointer;" (click)="downloadPromptLibrary()">
+            <img src="assets/pdf-icon.png" style="width: 20px; height: 20px;" />
+          </button></td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 8px;">Sample Library 2</td>
+                    <td style="border: 1px solid #ddd; padding: 8px;">
+            <button class="download-button" style="background: none; border: none; cursor: pointer;">
+              <img src="assets/pdf-icon.png" style="width: 20px; height: 20px;" />
+            </button></td>
+        </tr>
+        <tr>
+          <td style="border: 1px solid #ddd; padding: 8px;">Sample Library 3</td>
+                    <td style="border: 1px solid #ddd; padding: 8px;">
+            <button class="download-button" style="background: none; border: none; cursor: pointer;">
+              <img src="assets/pdf-icon.png" style="width: 20px; height: 20px;" />
+            </button></td>
+        </tr>
+      </tbody>
+    </table>
   </div>
   </div>
