@@ -27,8 +27,7 @@ export class PreviewDownloadComponent implements OnInit {
     private sanitizer: DomSanitizer,
     private requirementService: RequirementService,
     private dataService: RequirementDataService
-  ) {}
-
+  ) { }
 
   ngOnInit() {
     const requirementData = this.dataService.getRequirementData();
@@ -46,7 +45,7 @@ export class PreviewDownloadComponent implements OnInit {
     } else {
       // Files uploaded but not yet analyzed
       this.isLoaded = true;
-      console.log('isDocumentsPreview:', this.blobUrls, this.isDocumentsPreview );
+      console.log('isDocumentsPreview:', this.blobUrls, this.isDocumentsPreview);
     }
   }
 
@@ -75,16 +74,54 @@ export class PreviewDownloadComponent implements OnInit {
     });
   }
 
-  async analyzeDocuments() {
+  generateRequirementForDocuments(input: string, isRequirements: boolean, isTestCases: boolean) {
+    this.isLoaded = false;
+    this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
+      next: (data) => {
+        const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+        const message = rawMessage.replace(/```html|```/g, '').trim();
+        this.messageContent += message;
+        this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(
+          'data:text/html;charset=utf-8,' + encodeURIComponent(this.messageContent)
+        );
+        this.isDocumentsPreview = false; // Now we are showing preview
+        this.isLoaded = true;
+      },
+      error: (error) => {
+        console.error('Error fetching requirements:', error);
+        this.isLoaded = true;
+      }
+    });
+  }
+
+  async analyzeAllDocuments() {
     try {
       if (this.blobUrls.length > 0) {
         this.isLoaded = false;
-        const blobUrl = this.blobUrls[0];
+        this.blobUrls.forEach(async element => {
+          const blobUrl = element;
+          const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+          const content = JSON.stringify(analyzed); // Convert analyzed object into string input
+          this.generateRequirementForDocuments(content, true, false);
+        });
+      }
+    }
+    catch (error) {
+      console.error('Error analyzing documents:', error);
+      this.isLoaded = true;
+    }
+  }
+
+  async analyzeSingleDocument(blobUrl: string) {
+    try {
+      if (blobUrl) {
+        this.isLoaded = false;
         const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
         const content = JSON.stringify(analyzed); // Convert analyzed object into string input
-        this.fetchMessageContent(content, true, false); // Now generate requirements from analyzed document
+        this.generateRequirementForDocuments(content, true, false);
       }
-    } catch (error) {
+    }
+    catch (error) {
       console.error('Error analyzing documents:', error);
       this.isLoaded = true;
     }
@@ -95,16 +132,16 @@ export class PreviewDownloadComponent implements OnInit {
       console.error('No message content available to download.');
       return;
     }
-  
+
     try {
       const tempDiv = document.createElement('div');
       tempDiv.innerHTML = this.messageContent;
-  
+
       // Remove <style> and <script> tags
       tempDiv.querySelectorAll('style, script').forEach(el => el.remove());
-  
+
       const formattedContent: Paragraph[] = [];
-  
+
       const processNode = (node: ChildNode) => {
         if (node.nodeType === Node.TEXT_NODE) {
           const text = node.textContent?.trim();
@@ -119,9 +156,9 @@ export class PreviewDownloadComponent implements OnInit {
           const el = node as HTMLElement;
           const tag = el.tagName.toLowerCase();
           const text = el.innerText.trim();
-  
+
           if (!text) return;
-  
+
           let paragraph;
           switch (tag) {
             case 'h1':
@@ -162,14 +199,14 @@ export class PreviewDownloadComponent implements OnInit {
             default:
               paragraph = new Paragraph({ text });
           }
-  
+
           formattedContent.push(paragraph);
           node.childNodes.forEach(processNode);
         }
       };
-  
+
       tempDiv.childNodes.forEach(processNode);
-  
+
       const doc = new Document({
         sections: [
           {
@@ -179,7 +216,7 @@ export class PreviewDownloadComponent implements OnInit {
           },
         ],
       });
-  
+
       Packer.toBlob(doc)
         .then(blob => {
           const url = URL.createObjectURL(blob);
@@ -201,6 +238,7 @@ export class PreviewDownloadComponent implements OnInit {
       console.error('Unexpected error during document creation:', error);
     }
   }
+
   syncToDevOps() {
     // Here you can implement API call to sync to Azure DevOps
     console.log('Syncing document to Azure DevOps...');
