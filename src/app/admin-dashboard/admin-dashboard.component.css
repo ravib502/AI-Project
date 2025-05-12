@@ -277,7 +277,7 @@
   word-wrap: break-word;
 }
 .onGoingProjectSubDiv{
-  width: 600px; 
+  width: 80%; 
   background: white; 
   justify-content: space-between; 
   align-items: center; 
@@ -416,10 +416,11 @@ overflow: hidden;
   border-radius: 8px; 
   flex-direction: column; 
   justify-content: flex-start; 
-  align-items: flex-start; 
+  align-items: flex-start;
+  width: 100%; 
 }
 .projectTableHeaderDiv{
-  width: 1160px; 
+  width: 100%; 
   background: #F2F2F4; 
   overflow: hidden; 
   border-radius: 8px; 
