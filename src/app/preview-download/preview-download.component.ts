@@ -74,18 +74,20 @@ export class PreviewDownloadComponent implements OnInit {
     });
   }
 
-  generateRequirementForDocuments(input: string, isRequirements: boolean, isTestCases: boolean) {
+  generateRequirementForMultipleDocuments(input: string, isRequirements: boolean, isTestCases: boolean, pendingDocuments: number) {
     this.isLoaded = false;
     this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
       next: (data) => {
         const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
         const message = rawMessage.replace(/```html|```/g, '').trim();
-        this.messageContent += message;
-        this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(
-          'data:text/html;charset=utf-8,' + encodeURIComponent(this.messageContent)
-        );
-        this.isDocumentsPreview = false; // Now we are showing preview
-        this.isLoaded = true;
+        this.messageContent += message; // Append the message content
+        if (pendingDocuments == 0) {
+          this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(
+            'data:text/html;charset=utf-8,' + encodeURIComponent(this.messageContent)
+          );
+          this.isDocumentsPreview = false; // Now we are showing preview
+          this.isLoaded = true;
+        }
       },
       error: (error) => {
         console.error('Error fetching requirements:', error);
@@ -97,12 +99,14 @@ export class PreviewDownloadComponent implements OnInit {
   async analyzeAllDocuments() {
     try {
       if (this.blobUrls.length > 0) {
+        var pendingDocuments = this.blobUrls.length;
         this.isLoaded = false;
         this.blobUrls.forEach(async element => {
           const blobUrl = element;
           const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
           const content = JSON.stringify(analyzed); // Convert analyzed object into string input
-          this.generateRequirementForDocuments(content, true, false);
+          pendingDocuments = pendingDocuments - 1;
+          this.generateRequirementForMultipleDocuments(content, true, false, pendingDocuments);
         });
       }
     }
@@ -118,7 +122,7 @@ export class PreviewDownloadComponent implements OnInit {
         this.isLoaded = false;
         const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
         const content = JSON.stringify(analyzed); // Convert analyzed object into string input
-        this.generateRequirementForDocuments(content, true, false);
+        this.fetchMessageContent(content, true, false);
       }
     }
     catch (error) {
