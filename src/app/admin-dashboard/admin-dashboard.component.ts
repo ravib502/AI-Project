@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { AdminDashboardService } from '../services/admin-dashboard.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -18,6 +18,7 @@ export class AdminDashboardComponent implements OnInit {
   isEditMode = false; // Flag to differentiate between Add and Edit mode
   projectForm!: FormGroup; // Shared form for both Add and Edit
   editingProjectId!: number; // ID of the project being edited (used for updates)
+  isDropdownVisible = false;
 
   sdlcPhases = [
     { id: 1, phase: 'Requirements Gathering' },
@@ -40,7 +41,20 @@ export class AdminDashboardComponent implements OnInit {
     this.initializeForm();
 
   }
-
+  toggleDropdown(event: MouseEvent) {
+    console.log("toggleDropdown");
+    //event.stopPropagation(); // Prevent closing immediately
+    this.isDropdownVisible = !this.isDropdownVisible;
+  }
+  onOptionClick(option: string, event: MouseEvent) {
+    event.stopPropagation(); // Prevent closing immediately
+    alert(`${option} clicked`);
+    this.isDropdownVisible = false;
+  }
+  @HostListener('document:click')
+  closeDropdown() {
+    this.isDropdownVisible = false;
+  }
   // Projects
   loadProjects(userId: number = 0): void {
     this.adminService.getProjects().subscribe((response:any) => {
