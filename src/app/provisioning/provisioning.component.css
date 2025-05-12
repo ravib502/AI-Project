@@ -1,0 +1,120 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to bottom right, #ffffff, #f3f4f6, #ede9fe);
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  padding: 40px 20px;
+  max-width: 1200px;
+  margin: auto;
+  text-align: center;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: bold;
+  color: #333;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 40px;
+}
+
+.card-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: center;
+}
+
+.card {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  padding: 24px;
+  flex: 1 1 300px;
+  max-width: 360px;
+  text-align: left;
+}
+
+.card h2 {
+  font-size: 22px;
+  margin-bottom: 4px;
+}
+
+.price {
+  color: #666;
+  margin-bottom: 16px;
+}
+
+.price span {
+  font-size: 14px;
+}
+
+.card h3 {
+  font-size: 16px;
+  margin: 12px 0 8px;
+}
+
+.description {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 16px;
+}
+
+.card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+}
+
+.card li {
+  margin: 8px 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.card li::before {
+  content: "✔ ";
+  color: green;
+  margin-right: 4px;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button.disabled {
+  background: #ccc;
+  color: #666;
+}
+
+.btn-brown {
+  background: linear-gradient(to right, #fbbf24, #f59e0b);
+  color: white;
+}
+
+.btn-blue {
+  background: linear-gradient(to right, #d5f17a, #dcf96a);
+  color: white;
+}
+
+.bronze {
+  border: 2px solid #f59e0b;
+}
+
+
+
+.gold {
+  border: 2px solid #fde68a;
+}

@@ -104,7 +104,7 @@
         {{ successMessage }}
         <a (click)="navigateToLogin()" class="form-link">Redirect to login</a>
       </p>
-      <p *ngIf="errorMessage" class="form-error">{{ errorMessage }}</p>
+      <p *ngIf="errorMessage" class="error-message">{{ errorMessage }}</p>
     </form>
 
     <div class="register-section" *ngIf="!successMessage">
