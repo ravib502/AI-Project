@@ -154,7 +154,8 @@
   width: 1200px; 
   justify-content: space-between; 
   align-items: flex-end; 
-  display: inline-flex
+  display: inline-flex;
+  padding-left: 20px;
 }
 
 .projectSummary {
@@ -217,7 +218,6 @@
   background: white; 
   overflow: hidden; 
   border-radius: 8px; 
-  flex-direction: column; 
   justify-content: flex-start; 
   align-items: flex-start; 
   gap: 16px; 
@@ -231,6 +231,7 @@
   font-weight: 500; 
   letter-spacing: 0.64px; 
   word-wrap: break-word;
+  padding-top: 6px;
 }
 
 .statusImg{
@@ -264,6 +265,7 @@
    align-items: flex-start; 
    gap: 12px; 
    display: flex;
+   padding-left: 20px;
 }
 .onGoingProjectDiv{
   color: #161618; 
@@ -275,11 +277,12 @@
   word-wrap: break-word;
 }
 .onGoingProjectSubDiv{
-  width: 1160px; 
+  width: 600px; 
   background: white; 
   justify-content: space-between; 
   align-items: center; 
   display: inline-flex;
+  padding-left: 20px;
 }
 .onGoingProjectSpaceDiv{
   width: 300px; 
@@ -352,7 +355,7 @@ word-wrap: break-word;
   justify-content: center; 
   align-items: center; 
   gap: 12px; 
-  display: flex"
+  display: flex;
 }
 .filterSpace{
 width: 20px; 
@@ -414,7 +417,6 @@ overflow: hidden;
   flex-direction: column; 
   justify-content: flex-start; 
   align-items: flex-start; 
-  display: flex;
 }
 .projectTableHeaderDiv{
   width: 1160px; 
@@ -423,19 +425,15 @@ overflow: hidden;
   border-radius: 8px; 
   justify-content: flex-start; 
   align-items: flex-start; 
-  display: inline-flex;
 }
 .projectTableHeaderColDiv{
-  width: 120px; 
   height: 44px; 
   padding-top: 12px; 
   padding-bottom: 12px; 
-  padding-left: 20px; 
   padding-right: 12px; 
   justify-content: flex-start; 
   align-items: center; 
   gap: 7px;
-  display: flex;
 }
 .projectTableHeaderColText{
   color: rgba(22, 22, 22, 0.60); 
@@ -445,6 +443,18 @@ overflow: hidden;
   line-height: 21px; 
   letter-spacing: 0.56px; 
   word-wrap: break-word;
+  padding: 12px;
 }
+
+.projectTableDataColText{
+  color: #161616;
+   font-size: 14px;
+   font-family: Urbanist;
+   font-weight: 400;
+   line-height: 22.40px;
+   letter-spacing: 0.56px;
+   word-wrap: break-word;
+   padding: 12px;
+  }
 
 /*New Screen css ended*/

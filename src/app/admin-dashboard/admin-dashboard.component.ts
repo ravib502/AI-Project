@@ -43,8 +43,8 @@ export class AdminDashboardComponent implements OnInit {
 
   // Projects
   loadProjects(userId: number = 0): void {
-    this.adminService.getProjects().subscribe((data) => {
-      this.projects = data;  
+    this.adminService.getProjects().subscribe((response:any) => {
+      this.projects = response.data;  
       console.log('Fetched projects:', this.projects);
     });
   }
@@ -62,10 +62,10 @@ export class AdminDashboardComponent implements OnInit {
       description: ['', Validators.required],
       start_date: ['', Validators.required],
       end_date: ['', Validators.required],
-      project_status: ['',Validators.required],
-      priority_level: ['', Validators.required],
-      project_type: [''],
-      team_size: ['', [Validators.required]]
+      //project_status: ['',Validators.required],
+      //priority_level: ['', Validators.required],
+     // project_type: [''],
+      //team_size: ['', [Validators.required]]
     });
   }
 
@@ -86,10 +86,10 @@ export class AdminDashboardComponent implements OnInit {
       description: project.description,
       start_date: project.start_date,
       end_date: project.end_date,
-      project_status: project.project_status,
-      priority_level: project.priority_level,
-      project_type: project.project_type,
-      team_size: project.team_size,
+      //project_status: project.project_status,
+      //priority_level: project.priority_level,
+      //project_type: project.project_type,
+      //team_size: project.team_size,
     }); // Populate form with project data
   }
 
@@ -100,6 +100,7 @@ export class AdminDashboardComponent implements OnInit {
 
   // Submit form (handle both Add and Edit)
   submitProject(): void {
+    debugger;
     if (this.projectForm.valid) {
       const projectData = this.projectForm.value;
 
