@@ -108,3 +108,10 @@ ul li {
     padding: 6px 12px;
   }
 }
+
+.error-message {
+  color: #e63946;
+  font-size: 14px;
+  margin-top: 4px;
+  display: block;
+}
