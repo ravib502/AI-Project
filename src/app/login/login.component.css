@@ -145,3 +145,14 @@
   text-decoration: none;
   margin-left: 4px;
 }
+
+.error-message {
+  color: #e63946;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+}
+
+.email-input.ng-touched.ng-invalid {
+  border: 1px solid red;
+}

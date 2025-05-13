@@ -1,7 +1,17 @@
 <div class="container-fluid mt-4" style="font-family: 'Roboto', sans-serif; margin: 0 auto; max-width: 1200px;">
-  <h2 class="text-center mb-4">Bronze Provisioning</h2>
+  <h3 class="text-center mb-4">Bronze Provisioning</h3>
   <div class="card mt-4">
     <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="ProjectName" class="form-label"><strong>Project Name:</strong></label>
+          <input type="text" id="subscriptionId" class="form-control" placeholder="Enter Project Name">
+        </div>
+        <div class="col-md-6">
+          <label for="Organisation" class="form-label"><strong>Organisation:</strong></label>
+          <input type="text" id="tenantId" class="form-control" placeholder="Enter Organisation">
+        </div>
+      </div>
       <div class="row mb-3">
         <div class="col-md-6">
           <label for="subscriptionId" class="form-label"><strong>Subscription ID:</strong></label>
@@ -12,12 +22,19 @@
           <input type="text" id="tenantId" class="form-control" placeholder="Enter Tenant ID">
         </div>
       </div>
-      
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label for="Environment" class="form-label"><strong>Environment:</strong></label>
+          <input type="text" id="subscriptionId" class="form-control" placeholder="Enter Environment">
+        </div>
+        <div class="col-md-6">
+          <label for="ResourceGroup" class="form-label"><strong>Resource Group Name:</strong></label>
+          <input type="text" id="tenantId" class="form-control" placeholder="Enter Resource Group Name">
+        </div>
+      </div>
       <div class="mb-3">
         <label for="previewText" class="form-label"><strong>Provisioning Variables:</strong></label>
-        <textarea id="previewText" class="form-control" rows="15">
-          resource_group_name = "evoke-ai-framework-rg"
- 
+        <textarea id="previewText" class="form-control" rows="10">
           acr_name  = "evokeaiframeworkacr"
        
           aks_name = "evoke-aiframework-aks"

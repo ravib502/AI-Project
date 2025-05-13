@@ -2,13 +2,14 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../services/auth.service';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 @Component({
   standalone: true,
   selector: 'app-forgot-password',
   templateUrl: './forgot-password.component.html',
   styleUrls: ['./forgot-password.component.css'],
-  imports: [ReactiveFormsModule,CommonModule],
+  imports: [ReactiveFormsModule,CommonModule ,RouterLink ],
   providers: [ AuthService]
 })
 export class ForgotPasswordComponent {
@@ -36,4 +37,8 @@ export class ForgotPasswordComponent {
       });
     }
   }
+  get f() {
+    return this.forgotPasswordForm.controls;
+  }
+
 }
