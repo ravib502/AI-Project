@@ -22,6 +22,9 @@ public showUserMenu: boolean = false;
     this.authService.logout(); // Update login state to false
     this.router.navigate(['/login']); // Navigate to the login page
   }
+  resetPassword(): void { 
+    this.router.navigate(['/reset-password']); // Navigate to the reset password page
+  }
 
 }
 
