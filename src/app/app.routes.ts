@@ -29,7 +29,7 @@ export const routes: Routes = [
         children: [
             { path: '', redirectTo: 'home', pathMatch: 'full' },
             { path: 'home', component: HomeComponent },
-            { path: 'requirement-gathering', component: RequirementGatheringComponent },
+            { path: 'requirements', component: RequirementGatheringComponent },
             { path: 'preview-download', component: PreviewDownloadComponent },
             { path: 'provisioning', component: ProvisioningComponent },
             { path: 'admin-dashboard', component: AdminDashboardComponent },

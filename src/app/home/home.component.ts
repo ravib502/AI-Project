@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common'; // Import CommonModule if needed
 export class HomeComponent {
   catalogues = [
     {
-      title: 'Requirement Gathering',
+      title: 'Requirements',
       description: 'Capturing complete requirements to drive successful project outcomes.',
       image: 'assets/icons/folder.png',
       background: 'yellow-bg',
@@ -114,7 +114,7 @@ image: any; title: string; description: string; action: () => void;
   }  
 
   navigateToRequirementGathering(): void {
-    this.router.navigate(['/requirement-gathering']);
+    this.router.navigate(['/requirements']);
   }
 
   navigateToProvisioning(): void {
