@@ -187,7 +187,7 @@
 }
 
 .card-number {
-  display: flex;
+  padding-left: 45px;
   height: 40px;
   justify-content: center;
   align-self: stretch;
@@ -195,11 +195,11 @@
   font-size: 20px;
   font-weight: 500;
   line-height: normal;
-  font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+ font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .card-label {
-  display: flex;
+    padding-left: 45px;
   height: 40px;
   justify-content: center;
   align-self: stretch;
@@ -394,6 +394,7 @@
   letter-spacing: 0.64px;
   margin-left: 0px;
   margin-top: 5px;
+  padding-left: 10px;
 }
 
 .card-description {
@@ -418,6 +419,7 @@
   /* 22.4px */
   margin-left: 0px;
   margin-top: 5px;
+  padding-left: 10px;
 }
 
 .card-footer {
@@ -441,6 +443,7 @@
   line-height: 160%;
   /* 25.6px */
   letter-spacing: 0.64px;
+  padding-left: 10px;
 }
 
 .catalog-header {

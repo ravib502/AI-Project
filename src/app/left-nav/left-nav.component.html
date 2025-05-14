@@ -14,18 +14,19 @@
             </a>
           </div>
         </div>
-        <div class="nav-bottom">
-          <div class="nav-icons nav-padding-buttom" >
-            <a routerLink="/livechat" class="nav-icon" title="Live Chat">
-              <img src="assets/icons/chat.png" alt="Live Chat" />
-            </a>
-            <a routerLink="/emailsupport" class="nav-icon" title="Email Support">
-              <img src="assets/icons/mail.png" alt="Email Support" />
-            </a>
-           <a routerLink="/phonesupport" class="nav-icon" title="Phone Support">
-              <img src="assets/icons/call.png" alt="Phone Support" />
-            </a>
-         </div>
+ 
+ <div class="nav-bottom">
+              <div class="nav-icons nav-padding-buttom" style="margin-bottom: 16px;">
+              <a routerLink="/settings" class="nav-icon-sub" title="Live chat">
+                <img src="assets/icons/chat.png" alt="Settings" />
+              </a>
+        <!--             <a routerLink="/alerts" class="nav-icon" title="Alerts">
+                <img src="assets/icons/mail.png" alt="Alerts" />
+              </a> --> 
+               <a routerLink="/copilot" class="nav-icon-sub" title="Contact support">
+                <img src="assets/icons/call.png" alt="Copilot" />
+              </a>
+             </div>     <div class="user-profile-container" style="position: relative;"></div>
           <div class="user-profile-container" style="position: relative;">
             <a routerLink="/profile" (click)="toggleUserMenu($event)">
               <img src="assets/icons/user.jpg" alt="User Profile" class="user-profile" />

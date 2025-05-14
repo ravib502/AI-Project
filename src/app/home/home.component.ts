@@ -88,14 +88,14 @@ image: any; title: string; description: string; action: () => void;
 
   scrollLeft(): void {
     if (this.currentIndex > 0) {
-      this.currentIndex--;
+      this.currentIndex = Math.max(0, this.currentIndex - this.visibleCount);
       this.updateVisibleCatalogues();
     }
   }
-
+ 
   scrollRight(): void {
     if (this.currentIndex + this.visibleCount < this.catalogues.length) {
-      this.currentIndex++;
+      this.currentIndex = Math.min(this.catalogues.length - this.visibleCount, this.currentIndex + this.visibleCount);
       this.updateVisibleCatalogues();
     }
   }
