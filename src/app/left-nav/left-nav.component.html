@@ -3,9 +3,6 @@
         <div class="nav-top">
           <img src="assets/icons/vector logo.png" alt="Logo" class="logo" />
           <div class="nav-icons">
-            <a routerLink="/subtract" class="nav-icon-sub" title="Subtract">
-              <img src="assets/icons/Subtract.png" alt="Subtract" />
-            </a>
             <a routerLink="/settings" class="nav-icon" title="Settings">
               <img src="assets/icons/settings.png" alt="Settings" />
             </a>
@@ -18,13 +15,20 @@
           </div>
         </div>
         <div class="nav-bottom">
-          <div class="user-profile-container" (mouseenter)="showLogout = true" (mouseleave)="showLogout = false">
-            <a routerLink="/profile">
+          <div class="user-profile-container" style="position: relative;">
+            <a routerLink="/profile" (click)="toggleUserMenu($event)">
               <img src="assets/icons/user.jpg" alt="User Profile" class="user-profile" />
             </a>
-            <div *ngIf="showLogout" class="logout-tooltip" (click)="logout()">
-              Logout
-            </div>
+            <table
+              *ngIf="showUserMenu"
+              class="user-menu-table">
+              <tr><td>Profile</td></tr>
+              <tr><td>Settings</td></tr>
+              <tr>
+              <td (click)="logout()">
+                  Logout
+              </td>
+              </tr>
+            </table>
           </div>
         </div>
-      </div>
