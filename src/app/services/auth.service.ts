@@ -8,7 +8,7 @@ import { RegisterRequest } from '../Models/register-request.model';
   providedIn: 'root',
 })
 export class AuthService {
-  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Auth';
+ private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Auth';
   private tokenKey = 'authToken';
 
   private isLoggedInSubject = new BehaviorSubject<boolean>(false);
@@ -57,7 +57,7 @@ export class AuthService {
   forgotPassword(email: string): Observable<any> {
     return this.http.post(
       `${this.apiUrl}/forgot-password`,
-      email,
+      JSON.stringify(email),
       {
         headers: { 'Content-Type': 'application/json' },
       }
@@ -75,5 +75,13 @@ export class AuthService {
   // Get Token
   getToken(): string | null {
     return localStorage.getItem(this.tokenKey);
+  }
+   resetPassword(token: string, newPassword: string): Observable<any> {
+      const body = {
+      token:token,
+      newPassword: newPassword
+    };
+
+    return this.http.post(`${this.apiUrl}/forgot-password`, body);
   }
 }

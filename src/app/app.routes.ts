@@ -12,6 +12,7 @@ import { ProvisioningComponent } from './provisioning/provisioning.component';
 import { AdminDashboardComponent } from './admin-dashboard/admin-dashboard.component';
 import { ProvisioningCategoryComponent } from './provisioning-category/provisioning-category.component';
 import { DevelopementComponent } from './developement/developement.component';
+import { ResetPasswordComponent } from './reset-password/reset-password.component';
 
 export const routes: Routes = [
     // Public routes
@@ -19,6 +20,7 @@ export const routes: Routes = [
     { path: 'login', component: LoginComponent },
     { path: 'register', component: RegisterComponent },
     { path: 'forgot-password', component: ForgotPasswordComponent },
+    { path: 'reset-password', component: ResetPasswordComponent },
 
     // Protected routes under MainLayout
     {
