@@ -10,8 +10,12 @@ import { AuthService } from '../services/auth.service';
   styleUrl: './left-nav.component.css'
 })
 export class LeftNavComponent {
+toggleUserMenu($event: MouseEvent): void {
+  $event.stopPropagation();
+  this.showUserMenu = !this.showUserMenu;
+}
 
-  showLogout: boolean = false;
+public showUserMenu: boolean = false;
   constructor(private router: Router,private authService: AuthService) {}
 
   logout(): void {

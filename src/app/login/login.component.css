@@ -3,7 +3,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background: #f8f9fd;
+  background: linear-gradient(to bottom right, #dbe8f6, #fee9fd);
 }
 
 .login-box {
@@ -32,6 +32,7 @@
   font-weight: 600;
   line-height: normal;
   letter-spacing: -0.48px;
+  
 }
 
 .login-subtitle {

@@ -18,7 +18,7 @@ export class RequirementGatheringComponent {
   startVoiceInput() {
     throw new Error('Method not implemented.');
   }
-
+  displayProvideInputTextBox = true;
   constructor(private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
 
   selectedFiles: File[] = [];
@@ -44,10 +44,16 @@ export class RequirementGatheringComponent {
     const checkbox = event.target as HTMLInputElement;
     if (checkbox.checked) {
       this.requirementData.selectedUseCase.push(checkbox.value);
+      if (this.requirementData.selectedUseCase.length == 1 && checkbox.value == 'Generate Requirements from Documents') {
+        this.displayProvideInputTextBox = false;
+      }
     } else {
       this.requirementData.selectedUseCase = this.requirementData.selectedUseCase.filter(
         (useCase: string) => useCase !== checkbox.value
       );
+      if (checkbox.value == 'Generate Requirements from Documents') {
+        this.displayProvideInputTextBox = true;
+      }
     }
   }
 
@@ -104,7 +110,7 @@ export class RequirementGatheringComponent {
       // Populate the "Provide Input" field with pre-filled text
       this.boardsService.getUserStoriesfromAzureBoard(this.selectedBoard).subscribe((data) => {
         var userStory = data.filter((board: { fields: { 'System.Title': any; }; }) => board.fields['System.Title'] === this.selectedUserStory);
-        if(userStory[0].fields['System.Description'] == null || userStory[0].fields['System.Description'] == undefined) {
+        if (userStory[0].fields['System.Description'] == null || userStory[0].fields['System.Description'] == undefined) {
           this.requirementData.manualInput = '';
         }
         else {
@@ -126,11 +132,7 @@ export class RequirementGatheringComponent {
   async submitForm() {
     console.log('Form submitted:', this.requirementData);
     if (!this.requirementData.selectedUseCase.includes('Generate Requirements from Documents')) {
-      if (this.requirementData.integrationTool === 'Azure DevOps') {
-        this.requirementData.manualInput = 'Generate Test cases for Azure DevOps integration'; // Default value for Azure DevOps
-      } else {
-        this.requirementData.manualInput = 'Generate Test cases for Login functionality of AI Framework application'; // Default value for other tools
-      }
+
       this.dataService.setRequirementData(this.requirementData);
       this.router.navigate(['/preview-download']);
     }
