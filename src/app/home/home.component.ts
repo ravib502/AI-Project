@@ -131,7 +131,7 @@ image: any; title: string; description: string; action: () => void;
 
   
   navigateToTesting(): void {
-    console.log('Navigate to Testing');
+      this.router.navigate(['/testing']);
   }
 
   navigateToAnalysis(): void {

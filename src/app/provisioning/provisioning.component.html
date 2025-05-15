@@ -16,9 +16,9 @@
         <li>Basic Firewall, RBAC</li>
         <li>Azure Monitor (Basic Tier)</li>
         <br>
-        <br>
+         <br>
       </ul>
-      <button class="btn-brown"  (click)="navigateToCategory('Bronze')">Continue</button>
+      <button class="btn-blue"  (click)="navigateToCategory('Bronze')">Continue</button>
     </div>
 
     <!-- Silver Plan -->
@@ -34,12 +34,13 @@
         <li>Azure Cognitive Search, Azure AI Hub, Azure ML</li>
         <li>Azure Service Mesh (Istio/OSM)</li>
         <li>Azure Monitor (Enhanced), Log Analytics</li>
+                 <br>
       </ul>
-      <button class="disabled" (click)="navigateToCategory('Silver')">Continue</button>
+      <button class="btn-blue" (click)="navigateToCategory('Silver')">Continue</button>
     </div>
 
     <!-- Gold Plan -->
-    <div class="card gold">
+    <div class="card">
       <h2>Gold</h2>
       <p class="price">$30.00<span>/month</span></p>
       <h3>Key Offerings:</h3>
@@ -48,8 +49,10 @@
         <li>Include All Silver Services</li>
         <li>Azure Private Endpoint, ExpressRoute</li>
         <li>Azure Firewall Zone</li>
-        <li>Azure Monitor (Premium), Prometheus & Grafana (Managed)</li>
-        <li>Compute Upgrade: Azure App Service (Premium Tier)</li>
+        <li>Azure Monitor (Premium), Prometheus & Grafana</li>
+        <li>Azure App Service (Premium Tier)</li>
+        <br>
+             <br>
       </ul>
       <button class="btn-blue" (click)="navigateToCategory('Gold')">Continue</button>
     </div>

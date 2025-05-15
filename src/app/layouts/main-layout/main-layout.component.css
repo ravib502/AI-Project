@@ -16,4 +16,19 @@
     background: linear-gradient(to bottom right, #dbe8f6, #fee9fd);
   }
 
+  .header-title {
+  text-align: center;
+  font-size: 24px;
+  font-weight: 600;
+  color: #2b59ff;
+  margin-bottom: 16px;
+}
+
+.header-subtitle {
+  text-align: center;
+  font-size: 16px;
+  color: #676767;
+  margin-bottom: 24px;
+}
+
   

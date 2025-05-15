@@ -1,113 +1,144 @@
-/* Container Styling */
-.container-fluid {
-  max-width: 1100px; /* Reduce the container width */
-  margin: 0 auto; /* Center the container */
-  padding: 15px;
-  background-color: #f8f9fa; /* Light background */
-  border-radius: 10px; /* Rounded corners */
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* Subtle shadow */
-}
-
-/* Card Styling */
-.card {
-  border: 1px solid #ddd; /* Light border */
-  border-radius: 8px; /* Rounded corners */
-  padding: 5px; /* Reduce padding */
-  background-color: #ffffff; /* White background */
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); /* Subtle shadow */
-}
-
-.card-body {
-  padding: 5px; /* Reduce padding inside the card */
-}
-.checkbox-container {
-  border: 1px solid #ccc; /* Add a light gray border */
-  border-radius: 5px; /* Optional: Add rounded corners */
-  padding: 10px; /* Add padding inside the container */
-  /* Optional: Add a light background color */
-}
-/* Form Labels */
-.form-label {
-  font-weight: 600; /* Slightly lighter font weight */
-  color: #495057; /* Neutral dark color */
-  font-size: 13px; /* Smaller font size */
-  margin-bottom: 5px;
-}
-
-/* Input Fields */
-.form-control {
-  border: 1px solid #ced4da; /* Light border */
-  border-radius: 6px; /* Slightly rounded corners */
-  padding: 8px 12px; /* Compact padding */
-  font-size: 13px; /* Smaller font size */
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-.form-control:focus {
-  border-color: #007bff; /* Blue border on focus */
-  box-shadow: 0 0 5px rgba(0, 123, 255, 0.3); /* Subtle glow effect */
-  outline: none;
-}
-
-/* Buttons */
-button {
-  font-size: 13px; /* Smaller font size */
-  padding: 8px 15px; /* Compact padding */
-  border-radius: 6px; /* Slightly rounded corners */
-  border: none;
-  transition: background-color 0.3s ease, transform 0.2s ease;
-}
-
-button.btn-success {
-  background-color: #28a745;
-  color: #fff;
-}
-
-button.btn-success:hover {
-  background-color: #218838;
-  transform: scale(1.03); /* Slight zoom effect */
-}
-
-/* File Upload Section */
-#projectDocuments {
-  border: 1px dashed #ced4da; /* Dashed border for file input */
-  padding: 8px; /* Compact padding */
-  border-radius: 6px; /* Slightly rounded corners */
-  background-color: #fff;
-  transition: border-color 0.3s ease;
-}
-
-#projectDocuments:hover {
-  border-color: #007bff; /* Highlight border on hover */
-}
-
-/* Selected Files List */
-ul {
-  list-style-type: none;
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: linear-gradient(to bottom right, #f9fafb, #f3f4f6, #ede9fe);
+  margin: 0;
   padding: 0;
 }
 
-ul li {
-  font-size: 13px; /* Smaller font size */
-  color: #555;
-  margin-bottom: 5px;
+.container {
+  margin: auto;
+  text-align: center;
+}
+.title {
+  margin-top: 30px;
+  font-size: 32px;
+  font-weight: bold;
+  color: #111827;
 }
 
-/* Responsive Design */
-@media (max-width: 768px) {
-  .container-fluid {
-    padding: 10px;
-  }
-
-  .form-control {
-    font-size: 12px;
-  }
-
-  button {
-    font-size: 12px;
-    padding: 6px 12px;
-  }
+.subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  margin-bottom: 40px;
 }
+
+.form-card {
+  background: white;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  text-align: left;
+  min-height: 550px;
+}
+
+.form-card h2 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+label {
+  font-weight: 500;
+  display: block;
+  margin-top: 20px;
+  margin-bottom: 6px;
+  color: #374151;
+}
+
+input[type="text"],
+select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+select {
+  background-color: #fff;
+}
+
+.note {
+  font-size: 12px;
+  color: #f97316;
+  margin-top: 4px;
+}
+
+.input-with-icon {
+  position: relative;
+}
+
+.input-with-icon input {
+  padding-right: 32px;
+}
+
+.mic-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  color: #6b7280;
+  cursor: pointer;
+}
+
+.upload-box {
+  border: 2px dashed #d1d5db;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  margin-top: 10px;
+  background-color: #f9fafb;
+}
+
+.upload-content .upload-icon {
+  font-size: 24px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.upload-content p {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.upload-content a {
+  color: #3b82f6;
+  text-decoration: none;
+}
+
+.upload-content small {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.button-group {
+  margin-top: 30px;
+  text-align: right;
+}
+
+.btn-cancel,
+.btn-submit {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.btn-cancel {
+  background-color: transparent;
+  color: #6b7280;
+}
+
+.btn-submit {
+  background: linear-gradient(to right, #6366f1, #3b82f6);
+  color: white;
+}
+
 
 .error-message {
   color: #e63946;

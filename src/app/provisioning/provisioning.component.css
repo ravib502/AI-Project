@@ -105,16 +105,24 @@ button.disabled {
 }
 
 .btn-blue {
-  background: linear-gradient(to right, #d5f17a, #dcf96a);
-  color: white;
+  display: flex;
+  height: 40px;
+  width: 300px;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #2BAEFF 0%, #2B59FF 50%, #6E2BFF 100%);
+  color: #FFF;
+  text-align: center;
+  border:none;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
 }
 
-.bronze {
-  border: 2px solid #f59e0b;
+.blue {
+  border: 2px solid blue;
 }
 
-
-
-.gold {
-  border: 2px solid #fde68a;
-}

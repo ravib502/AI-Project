@@ -13,6 +13,7 @@ import { AdminDashboardComponent } from './admin-dashboard/admin-dashboard.compo
 import { ProvisioningCategoryComponent } from './provisioning-category/provisioning-category.component';
 import { DevelopementComponent } from './developement/developement.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
+import { TestingComponent } from './testing/testing.component';
 
 export const routes: Routes = [
     // Public routes
@@ -35,6 +36,7 @@ export const routes: Routes = [
             { path: 'admin-dashboard', component: AdminDashboardComponent },
             { path: 'provisioning-category', component: ProvisioningCategoryComponent },
             { path: 'developement', component: DevelopementComponent },
+            { path: 'testing', component: TestingComponent }
         ],
     },
 ];

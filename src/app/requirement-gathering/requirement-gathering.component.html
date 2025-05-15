@@ -1,12 +1,15 @@
-<div class="container-fluid mt-4" style="font-family: 'Roboto', sans-serif; margin: 0 auto;">
-  <h2 class="text-center mb-4">Requirement Gathering</h2>
+<div class="container">
+<h1 class="title">Requirements</h1>
+  <p class="subtitle">Please provide detailed inputs to help us accurately assess your requirements.</p>
+
   <!-- Step Form -->
-  <div class="card mt-4">
-    <div class="card-body">
+  <div class="main-layout">
+    <div class ="form-card">
+          <h2>Add Details</h2>
         <form #form="ngForm" (ngSubmit)="submitForm()" [ngClass]="{ 'was-validated': form.submitted }">
 
             <div class="form-group mt-2">
-              <label for="projectName" class="form-label">Project Name:</label>
+              <label for="projectName" class="form-label">Project Name</label>
               <select
               id="projectName"
               class="form-control"
@@ -18,63 +21,25 @@
               </select>
             </div>
             <div class="form-group mt-2">
-              <label class="form-label">Select Use Cases:</label>
-              <div class="checkbox-container p-2 d-flex justify-content-between align-items-start">
-              <div>
-                <div *ngFor="let useCase of useCases" class="form-check">
-                <input
-                type="checkbox"
-                class="form-check-input"
-                [id]="'useCase-' + useCase"
-                [value]="useCase"
+              <label class="form-label">Select Source</label>
+              <select
+                class="form-control"
+                [(ngModel)]="requirementData.selectedUseCase"
+                name="selectedUseCase"
                 (change)="onUseCaseChange($event)"
-                />
-                <label class="form-check-label" [for]="'useCase-' + useCase">{{ useCase }}</label>
-                </div>
-              </div>
-              <div class="text-danger ms-3" style="font-size: 0.9rem;">
-                Note: Currently works for <br /> single use case selection.
-              </div>
-              </div>
-            </div>
-            <div *ngIf="requirementData.selectedUseCase.includes('Generate Test Cases for Use Case')" class="form-group mt-2">
-              <label class="form-label">Select Integration Tool:</label>
-              <div class="d-flex border p-3 rounded">
-                <div class="form-check me-4">
-                <input
-                type="radio"
-                id="azureDevops"
-                name="integrationTool"
-                class="form-check-input"
-                [(ngModel)]="requirementData.integrationTool"
-                (change)="openAzureDialog()"
-                value="Azure Devops"
-                />
-                <label class="form-check-label fw-bold" for="azureDevops" style="font-weight: bold;">Azure Devops</label>
-              </div>
-              <div class="form-check me-4">
-                <input
-                type="radio"
-                id="jira"
-                name="integrationTool"
-                class="form-check-input"
-                [(ngModel)]="requirementData.integrationTool"
-                (change)="onIntegrationToolChange('JIRA')"
-                value="JIRA"
-                />
-                <label class="form-check-label fw-bold" for="jira" style="font-weight: bold;">JIRA</label>
-              </div>
-              </div>
+              >
+                <option *ngFor="let useCase of useCases" [value]="useCase">{{ useCase }}</option>
+              </select>
             </div>
             <div *ngIf="displayProvideInputTextBox" class="form-group mt-2">
-            <label for="manualInput" class="form-label">Provide Input:</label>
+            <label for="manualInput" class="form-label">Write Context</label>
             <div class="input-group">
               <textarea
               id="manualInput"
               class="form-control"
               [(ngModel)]="requirementData.manualInput"
               name="manualInput"
-              rows="3"
+              rows="5"
               placeholder="Enter your input"
               required #manualInputTextareaControl="ngModel"></textarea>
               <button class="btn btn-outline-secondary" type="button" (click)="startVoiceInput()">
@@ -87,7 +52,7 @@
               </div>
             </div>
             </div>
-            <div class="form-group mt-2">
+            <div *ngIf="displayDocuments"  class="form-group mt-2">
               <div class="card p-3">
                 <label for="documents" class="form-label">Upload Additional Documents:</label>
                 <input
@@ -107,60 +72,12 @@
               </div>
             </div>
 
-            <!-- Modal for Azure DevOps -->
-<!-- Modal for Azure DevOps -->
-<div
-  class="modal fade show d-block"
-  tabindex="-1"
-  *ngIf="isAzureDialogOpen"
-  style="background-color: rgba(0,0,0,0.5);"
->
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Azure DevOps Integration</h5>
-        <button
-          type="button"
-          class="btn-close"
-          aria-label="Close"
-          (click)="closeAzureDialog()"
-        ></button>
+        <!-- <button class="btn btn-success mt-3" [disabled]="form.invalid" type="submit">Submit</button> -->
+              <div class="button-group">
+        <button type="button" class="btn-cancel">Cancel</button>
+        <button type="submit" [disabled]="form.invalid" class="btn-submit">Submit</button>
       </div>
-      <div class="modal-body">
-        <div class="form-group">
-          <label for="boardsDropdown" class="form-label">Select Board:</label>
-          <select
-            id="boardsDropdown"
-            class="form-control"
-            [ngModelOptions]="{standalone: true}"
-            [(ngModel)]="selectedBoard"
-            (change)="onBoardChange()"
-          >
-            <option *ngFor="let board of boards" [value]="board">{{ board }}</option>
-          </select>
-        </div>
-        <div class="form-group mt-3">
-          <label for="userStoriesDropdown" class="form-label">Select User Story:</label>
-          <select
-            id="userStoriesDropdown"
-            class="form-control"
-            [ngModelOptions]="{standalone: true}"
-            [(ngModel)]="selectedUserStory"
-          >
-            <option *ngFor="let story of userStories" [value]="story">{{ story }}</option>
-          </select>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-primary" type="button" (click)="confirmAzureSelection()">Confirm</button>
-        <button class="btn btn-secondary" type="button" (click)="closeAzureDialog()">Cancel</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-        <button class="btn btn-success mt-3" [disabled]="form.invalid" type="submit">Submit</button>
       </form>
-    </div>
+      </div>
   </div>
 </div>
