@@ -9,12 +9,17 @@
     </div>
 
     <div class="custom-search-bar">
-      <input type="text" class="search-input" placeholder="Generate a CRUD API" />
+      <input type="text" class="search-input"  />
+      
+    <div class="button-wrapper">
+      <button type="submit" class="login-button">Improve Prompt</button>
+    </div>
     </div>
 
-    <div class="button-wrapper">
-      <button type="submit" class="login-button">Generate Code</button>
+        <div style="margin-top: 10px; display: flex; justify-content: center;">
+      <button type="button" class="login-button" (click)="generateSolution()">Generate Solution</button>
     </div>
+
 
     <!-- <div style="display: flex; justify-content: space-between; margin-top: 20px;">
       <div style="flex: 1; margin-right: 10px;">
@@ -22,22 +27,17 @@
         <textarea id="prompt" class="text-area" rows="5" [(ngModel)]="promptText"></textarea>
       </div>
     </div> -->
-    <div style="margin-top: 20px;">
-      <label for="prompt" style="font-size: 16px; font-weight: 500; display: block; margin-bottom: 5px;">
-        Prompt
-      </label>
+    <div>
       <textarea 
         id="prompt" 
         class="text-area" 
-        rows="5" 
+        rows="10" 
         [value]="promptText" 
         (input)="onPromptInput($event)">
       </textarea>
     </div>
     
-    <div style="margin-top: 10px; display: flex; justify-content: center;">
-      <button type="button" class="login-button" (click)="generateSolution()">Generate Solution</button>
-    </div>
+
 
     <div style="margin-top: 20px;">
       <table class="table-custom">
@@ -51,34 +51,34 @@
         </thead>
         <tbody>
           <tr>
-            <td>Prompt Library 1</td>
+            <td>Library 1</td>
             <td>C#, .NET, .NET Core, Angular</td>
             <td>
-              <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 1')">
+              <button class="download-button" (click)="downloadPromptLibrary1()">
                 <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
               </button>
             </td>
-            <td>Version 1</td>
+            <td>V1</td>
           </tr>
           <tr>
-            <td>Prompt Library 2</td>
+            <td>Library 2</td>
             <td>Azure</td>
             <td>
               <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 2')">
                 <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
               </button>
             </td>
-            <td>Version 2</td>
+            <td>V1</td>
           </tr>
           <tr>
-            <td>Prompt Library 3</td>
+            <td>Library 3</td>
             <td>SQL</td>
             <td>
               <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 3')">
                 <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
               </button>
             </td>
-            <td>Version 3</td>
+            <td>V1</td>
           </tr>
         </tbody>
       </table>

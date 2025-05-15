@@ -21,12 +21,10 @@
 
 .title-default,
 .title-highlight {
-  font-size: 26px;
-  font-family: 'Urbanist', sans-serif;
-  font-weight: 600;
-  line-height: 43.2px;
-  letter-spacing: 0.72px;
-  word-wrap: break-word;
+  margin-top: 30px;
+  font-size: 32px;
+  font-weight: bold;
+  color: #111827;
 }
 
 .title-default {
@@ -34,7 +32,7 @@
 }
 
 .title-highlight {
-  color: #2B59FF;
+  color: #161616;
 
 }
 
