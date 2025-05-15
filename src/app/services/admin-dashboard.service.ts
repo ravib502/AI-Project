@@ -6,7 +6,8 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class AdminDashboardService {
-  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/'; 
+  //private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/'; 
+  private apiUrl = 'https://localhost:44361/api/';
 
   constructor(private http: HttpClient) {}
 
@@ -40,5 +41,8 @@ export class AdminDashboardService {
 
   deleteUser(userId: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/users/${userId}`);
+  }
+  getProjectDetailsById(projectId: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}Projects/edit/${projectId}`);
   }
 }
