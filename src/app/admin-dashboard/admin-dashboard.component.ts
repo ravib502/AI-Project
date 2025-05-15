@@ -38,6 +38,12 @@ export class AdminDashboardComponent implements OnInit {
   teamSizes: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   project: any;
+  projectStatusOptions = [
+    { value: 'not_started', label: 'Not Started' },
+    { value: 'in_progress', label: 'In Progress' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'on_hold', label: 'On Hold' },
+  ];
   constructor(private adminService: AdminDashboardService,private formBuilder: FormBuilder  ) {}
 
   ngOnInit(): void {
@@ -102,13 +108,13 @@ export class AdminDashboardComponent implements OnInit {
       description: ['', Validators.required],
       start_date: ['', Validators.required],
       end_date: ['', Validators.required],
-      project_status: ['',Validators.required],
-      onSite_teamSize: [''],
-      offShore_teamSize: [''],
-      project_manager: ['',Validators.required],
-      delivery_manager: ['',Validators.required],
-      client_name: ['',Validators.required],
-      client_location: ['',Validators.required]
+       project_status: [this.project?.project_status || '', Validators.required],
+       onSite_teamSize: [''],
+       offShore_teamSize: [''],
+       project_manager: ['',Validators.required],
+       delivery_manager: ['',Validators.required],
+       client_name: ['',Validators.required],
+       client_location: ['',Validators.required]
     });
   }
 
@@ -131,13 +137,14 @@ export class AdminDashboardComponent implements OnInit {
         description: this.project.description,
         start_date: this.formatDate(this.project.start_date),
         end_date: this.formatDate(this.project.end_date),
+        project_status: this.project.project_status,
         onSite_teamSize: this.project.onSite_teamSize,
         offShore_teamSize: this.project.offShore_teamSize,
         project_manager: this.project.project_manager,
         delivery_manager: this.project.delivery_manager,
         client_name: this.project.client_name,
         client_location: this.project. client_location
-       }); // Populate form with project data
+        }); // Populate form with project data
     });    
   }
   formatDate(dateString: string): string {

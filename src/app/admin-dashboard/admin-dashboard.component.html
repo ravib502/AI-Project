@@ -105,7 +105,7 @@
                   required
                 ></textarea>
               </div>
-                <div class="row mb-3">
+                 <div class="row mb-3">
                     <div class="col-sm-6">
                         <label for="startDate" class="form-label">Start Date</label>
                         <input type="date" id="startDate" class="form-control" formControlName="start_date" required/>
@@ -115,29 +115,26 @@
                         <input type="date" id="endDate" class="form-control" formControlName="end_date" required/>
                     </div>
                </div> 
-               <!-- <div class="row mb-3">
-                    <div class="col-sm-6">
-                        <label for="onSiteTeamSize" class="form-label">OnSiteTeamSize</label>
-                        <select id="onSiteTeamSize" class="form-control" formControlName="onSite_teamSize">
-                          <option value="">Select team size</option>
-                          <option *ngFor="let size of teamSizes" [value]="size">{{ size }}</option>
-                        </select>
-                    </div>
-                    <div class="col-sm-6">
-                      <label for="offShoreTeamSize" class="form-label">OffShoreTeamSize</label>
-                      <select id="offShoreTeamSize" class="form-control" formControlName="offShore_teamSize">
-                        <option value="">Select team size</option>
-                        <option *ngFor="let size of teamSizes" [value]="size">{{ size }}</option>
-                      </select>
-                    </div>
-               </div>  -->
+               <div>
+                <label for="projectStatus" class="form-label">Project Status</label>
+                <select
+                id="projectStatus"
+                class="form-control"
+                formControlName="project_status"
+                required>
+                <option value="" disabled>Select status</option>
+                <option *ngFor="let status of projectStatusOptions" [value]="status.label">
+                  {{ status.label }}
+                </option>
+              </select>
+              </div>              
                  <div class="row mb-3">
                     <div class="col-sm-6">
-                        <label for="onSiteTeamSize" class="form-label">OnSiteTeamSize</label>
+                        <label for="onSiteTeamSize" class="form-label">On Site TeamSize</label>
                         <input type="text" id="onSiteTeamSize" class="form-control" formControlName="onSite_teamSize"/>
                     </div>
                     <div class="col-sm-6">
-                        <label for="offShoreTeamSize" class="form-label">OffShoreTeamSize</label>
+                        <label for="offShoreTeamSize" class="form-label">Off Shore TeamSize</label>
                         <input type="text" id="offShoreTeamSize" class="form-control" formControlName="offShore_teamSize"/>
                     </div>
                 </div>
@@ -177,9 +174,9 @@
               </div>
               <div class="mb-3">
                <button type="submit" class="btn btn-primary" [disabled]="projectForm.invalid">
-                 {{ isEditMode ? 'Save Changes' : 'Save' }}
+                 Save
                </button>
-               <button class="cancel" >
+               <button type="submit" class="btn btn-primary ms-2" (click)="closeProjectDialog()" >
                 Cancel
               </button>
             </div>
@@ -206,21 +203,26 @@
 </div>
   <div class="projectStatusMainDiv">
       <div class="projectStatusDiv">
-          <div class="statusImg" style="background: rgba(26, 188, 254, 0.10);"></div>
+        <div class="statusImg" style="background: rgba(26, 188, 254, 0.10);">
+          <img src="assets/icons/chart-pie.png" alt="Icon" /></div>
+         
           <div class="statusLabel">Upcoming</div>
-          <div class="statusCount">1,392</div>
+          <div class="statusCount" style="padding-left: 160px;">1,392</div>
       </div>
       <div class="projectStatusDiv">
             <div class="statusImg" style="background: rgba(255, 141, 41, 0.10);">
+              <img src="assets/icons/admin-user.png" alt="Icon" />
                 <div style="width: 16px; height: 16px; background: #FF8D29"></div>
             </div>
             <div class="statusLabel">In Progress</div>
-            <div class="statusCount">430</div>
+            <div class="statusCount" style="padding-left: 160px;">430</div>
       </div>
       <div class="projectStatusDiv">
-          <div class="statusImg" style="background: rgba(0, 178, 82, 0.10);"></div>
+          <div class="statusImg" style="background: rgba(0, 178, 82, 0.10);">
+            <img src="assets/icons/admin-chart-bar.png" alt="Icon" />
+          </div>
           <div class="statusLabel">Completed</div>
-          <div class="statusCount">68</div>
+          <div class="statusCount" style="padding-left: 160px;">68</div>
       </div>
   </div>
 
@@ -229,23 +231,23 @@
        <div class="onGoingProjectSubDiv">
               <div class="onGoingProjectSpaceDiv">
                   <div style="width: 20px; height: 20px; position: relative">
-                      <div class="onGoingProjectSpaceeDiv"></div>
-                      <div class="onGoingProjectSpaceeeDiv"></div>
-                      <div class="onGoingProjectSpaceeeeDiv"></div>
+                      <!-- <div class="onGoingProjectSpaceeDiv"></div> -->
+                      <!-- <div class="onGoingProjectSpaceeeDiv"></div>
+                      <div class="onGoingProjectSpaceeeeDiv"></div> -->
+                      <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" />
                   </div>
-                  <div class="searchDiv">search</div>
+                  <div> </div>
               </div>
               <div class="searchSpaceDiv">
                   <div class="filterSpaceDiv">
                       <div class="filterSpace">
-                          <div class="extraDiv"></div>
-                          <div class="extraSpaceDiv"></div>
+                          <img src="assets/icons/filters.png" alt="filters" class="search-icon" />
                       </div>
                       <div class="filterExportWordDiv">Filter</div>
                   </div>
                   <div class="filterSpaceDiv">
                       <div class="exportDiv">
-                          <div class="exportSpaceDiv"></div>
+                          <img src="assets/icons/export.png" alt="export" class="search-icon" />
                       </div>
                       <div class="filterExportWordDiv">Export</div>
                   </div>

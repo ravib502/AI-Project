@@ -6,8 +6,8 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class AdminDashboardService {
-  //private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/'; 
-  private apiUrl = 'https://localhost:44361/api/';
+  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/'; 
+  
 
   constructor(private http: HttpClient) {}
 
