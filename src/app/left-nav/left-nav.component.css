@@ -54,11 +54,11 @@
 
     .user-menu-table {
       width: 100%;
-      background: #FFF;
+     background: linear-gradient(to bottom right, #dbe8f6, #fee9fd);
       position: absolute;
       z-index: 1000;
       min-width: 125px;
-      left: 60px;
+      left: 64px;
       bottom: 0;
       border-radius: 12px;
       border: none;
@@ -75,12 +75,6 @@
     background: #FFF;
     }
 
-    /* .user-menu-table td {
-      padding: 2px 0;
-      text-align: center;
-      border: none;
-    } */
-
     .user-menu-table span {
       font-size: 14px;
       color: #333;
@@ -89,5 +83,35 @@
     .nav-padding-buttom{
       padding-bottom: 10px;
     }
+
+
+    .styled-user-menu {
+  width: max-content;
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+  background-color: #ffffff;
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.styled-user-menu td {
+  padding: 10px 14px;
+  border-bottom: 1px solid #f0f0f0;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.styled-user-menu tr:last-child td {
+  border-bottom: none;
+}
+
+.styled-user-menu td:hover {
+  background-color: #f8f9fa;
+}
+
+.styled-user-menu svg {
+  vertical-align: middle;
+}
 
   
