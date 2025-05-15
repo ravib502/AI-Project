@@ -139,4 +139,8 @@ export class TestingComponent {
       }
     }
   }
+  
+  redirectToHome() {
+    this.router.navigate(['/home']);
+  }
 }

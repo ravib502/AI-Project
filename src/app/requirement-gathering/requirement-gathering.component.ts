@@ -86,4 +86,8 @@ export class RequirementGatheringComponent {
       }
     }
   }
+
+    redirectToHome() {
+    this.router.navigate(['/home']);
+  }
 }
