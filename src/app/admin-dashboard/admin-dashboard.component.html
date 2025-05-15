@@ -105,7 +105,7 @@
                   required
                 ></textarea>
               </div>
-               <div class="row mb-3">
+                <div class="row mb-3">
                     <div class="col-sm-6">
                         <label for="startDate" class="form-label">Start Date</label>
                         <input type="date" id="startDate" class="form-control" formControlName="start_date" required/>
@@ -114,15 +114,31 @@
                         <label for="endDate" class="form-label">End Date</label>
                         <input type="date" id="endDate" class="form-control" formControlName="end_date" required/>
                     </div>
-                </div> 
-                <div class="row mb-3">
+               </div> 
+               <!-- <div class="row mb-3">
+                    <div class="col-sm-6">
+                        <label for="onSiteTeamSize" class="form-label">OnSiteTeamSize</label>
+                        <select id="onSiteTeamSize" class="form-control" formControlName="onSite_teamSize">
+                          <option value="">Select team size</option>
+                          <option *ngFor="let size of teamSizes" [value]="size">{{ size }}</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                      <label for="offShoreTeamSize" class="form-label">OffShoreTeamSize</label>
+                      <select id="offShoreTeamSize" class="form-control" formControlName="offShore_teamSize">
+                        <option value="">Select team size</option>
+                        <option *ngFor="let size of teamSizes" [value]="size">{{ size }}</option>
+                      </select>
+                    </div>
+               </div>  -->
+                 <div class="row mb-3">
                     <div class="col-sm-6">
                         <label for="onSiteTeamSize" class="form-label">OnSiteTeamSize</label>
                         <input type="text" id="onSiteTeamSize" class="form-control" formControlName="onSite_teamSize"/>
                     </div>
                     <div class="col-sm-6">
                         <label for="offShoreTeamSize" class="form-label">OffShoreTeamSize</label>
-                        <input type="text" id="offShoreTeamSize" class="form-control" formControlName="off_teamSize"/>
+                        <input type="text" id="offShoreTeamSize" class="form-control" formControlName="offShore_teamSize"/>
                     </div>
                 </div>
 
@@ -132,7 +148,7 @@
                   type="text"
                   id="ProjectManager"
                   class="form-control"
-                  formControlName="Project_Manager"/>
+                  formControlName="project_manager"/>
               </div>
               <div class="mb-3">
                 <label for="deliveryManager" class="form-label">Delivery Manager</label>
@@ -140,7 +156,7 @@
                   type="text"
                   id="deliveryManager"
                   class="form-control"
-                  formControlName="delivery_Manager"/>
+                  formControlName="delivery_manager"/>
               </div>
               <div class="mb-3">
                 <label for="clientName" class="form-label">Client Name</label>
@@ -148,7 +164,7 @@
                   type="text"
                   id="clientName"
                   class="form-control"
-                  formControlName="client_Name"/>
+                  formControlName="client_name"/>
               </div>
 
               <div class="mb-3">
@@ -157,7 +173,7 @@
                   type="text"
                   id="clientLocation"
                   class="form-control"
-                  formControlName="client_Location"/>
+                  formControlName="client_location"/>
               </div>
               <div class="mb-3">
                <button type="submit" class="btn btn-primary" [disabled]="projectForm.invalid">
@@ -252,7 +268,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let project of projects">
+                        <tr *ngFor="let project of projects; let i = index">
                             <td class="projectTableDataColText">{{ project.projectId }}</td>
                             <td class="projectTableDataColText">{{ project.project_name }}</td>
                             <td class="projectTableDataColText">{{ project.description }}</td>
@@ -260,15 +276,14 @@
                             <td class="projectTableDataColText">{{ project.end_date | date:'dd MMMM yyyy' }}</td>
                             <td class="projectTableDataColText">{{ project.project_status }}</td>
                             <td class="projectTableDataColText">
-                                <div class="icon-container" (click)="toggleDropdown($event)">
-                                    <i class="fas fa-ellipsis-v"></i>
-
-                                    <div class="dropdown-menu" >
-                                      <a href="#" (click)="onOptionClick('Option 1', $event)">Option 1</a>
-                                      <a href="#" (click)="onOptionClick('Option 2', $event)">Option 2</a>
-                                      <a href="#" (click)="onOptionClick('Option 3', $event)">Option 3</a>
-                                    </div>
-                                  </div>
+                              <div class="tooltip-wrapper" (click)="toggleTooltip(i, $event)" #iconRef>
+                                <i class="fas fa-ellipsis-v" [ngClass]="{ 'active-icon': dropdownVisibleIndex === i }"></i>
+                                <div class="dropdown-tooltip" *ngIf="dropdownVisibleIndex === i" #tooltipRef [ngStyle]="tooltipStyles">
+                                  <a (click)="openEditProjectDialog(project.projectId); $event.stopPropagation()">Edit</a>
+                                  <a (click)="deleteProject(project.projectId); $event.stopPropagation()">Delete</a>
+                                  <a (click)="assignUserToProject(project.projectId, project.projectId); $event.stopPropagation()">Assign User</a>
+                                </div>
+                              </div>
                             </td>
                         </tr>
                     </tbody>

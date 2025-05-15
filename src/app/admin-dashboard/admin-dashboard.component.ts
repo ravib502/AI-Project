@@ -1,7 +1,8 @@
-import { Component, HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, ViewChild,QueryList, ViewChildren,HostListener, OnInit } from '@angular/core';
 import { AdminDashboardService } from '../services/admin-dashboard.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+
 
 
 @Component({
@@ -15,11 +16,14 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 export class AdminDashboardComponent implements OnInit {
   projects: any[] = [];
   showProjectDialog = false; // Flag for popup visibility
-  isEditMode = false; // Flag to differentiate between Add and Edit mode
+  isEditMode: boolean = false; // Flag to differentiate between Add and Edit mode
   projectForm!: FormGroup; // Shared form for both Add and Edit
   editingProjectId!: number; // ID of the project being edited (used for updates)
   isDropdownVisible = false;
-
+  dropdownVisibleIndex: number | null = null;
+  tooltipStyles: { [key: string]: string } = {};
+  @ViewChildren('tooltipRef') tooltipRefs!: QueryList<ElementRef>;
+  @ViewChildren('iconRef') iconRefs!: QueryList<ElementRef>;
   sdlcPhases = [
     { id: 1, phase: 'Requirements Gathering' },
     { id: 2, phase: 'Analysis & Design' },
@@ -31,9 +35,9 @@ export class AdminDashboardComponent implements OnInit {
     { id: 8, phase: 'Support' },
   ];
   selectedPhases: { [userId: number]: number[] } = {};
+  teamSizes: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-
-
+  project: any;
   constructor(private adminService: AdminDashboardService,private formBuilder: FormBuilder  ) {}
 
   ngOnInit(): void {
@@ -41,20 +45,42 @@ export class AdminDashboardComponent implements OnInit {
     this.initializeForm();
 
   }
-  toggleDropdown(event: MouseEvent) {
-    console.log("toggleDropdown");
-    //event.stopPropagation(); // Prevent closing immediately
-    this.isDropdownVisible = !this.isDropdownVisible;
+  toggleDropdown(event: Event, index: number): void {
+    event.stopPropagation();
+    this.dropdownVisibleIndex = this.dropdownVisibleIndex === index ? null : index;
   }
-  onOptionClick(option: string, event: MouseEvent) {
-    event.stopPropagation(); // Prevent closing immediately
-    alert(`${option} clicked`);
-    this.isDropdownVisible = false;
+  toggleTooltip(index: number, event: MouseEvent): void {
+    event.stopPropagation();
+  
+    // Toggle
+    if (this.dropdownVisibleIndex === index) {
+      this.dropdownVisibleIndex = null;
+      return;
+    }
+  
+    this.dropdownVisibleIndex = index;
+  
+    // Wait for Angular to render the tooltip
+    setTimeout(() => this.positionTooltip(index), 0);
   }
+  
+  positionTooltip(index: number): void {
+    const tooltipEl = this.tooltipRefs.toArray()[index]?.nativeElement;
+    const iconEl = this.iconRefs.toArray()[index]?.nativeElement;
+  
+    if (!tooltipEl || !iconEl) return;
+    this.tooltipStyles = {
+      position: 'fixed',
+      zIndex: '1000'
+    };
+  }
+
   @HostListener('document:click')
-  closeDropdown() {
-    this.isDropdownVisible = false;
+    closeTooltip(): void {
+    this.dropdownVisibleIndex = null;
   }
+  
+  
   // Projects
   loadProjects(userId: number = 0): void {
     this.adminService.getProjects().subscribe((response:any) => {
@@ -76,10 +102,13 @@ export class AdminDashboardComponent implements OnInit {
       description: ['', Validators.required],
       start_date: ['', Validators.required],
       end_date: ['', Validators.required],
-      //project_status: ['',Validators.required],
-      //priority_level: ['', Validators.required],
-     // project_type: [''],
-      //team_size: ['', [Validators.required]]
+      project_status: ['',Validators.required],
+      onSite_teamSize: [''],
+      offShore_teamSize: [''],
+      project_manager: ['',Validators.required],
+      delivery_manager: ['',Validators.required],
+      client_name: ['',Validators.required],
+      client_location: ['',Validators.required]
     });
   }
 
@@ -91,22 +120,36 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   // Open dialog for editing a project
-  openEditProjectDialog(project: any): void {
+  openEditProjectDialog(projectId: any): void {
     this.showProjectDialog = true;
     this.isEditMode = true; // Set mode to Edit
-    this.editingProjectId = project.projectId; // Store project ID
-    this.projectForm.patchValue({
-      project_name: project.project_name,
-      description: project.description,
-      start_date: project.start_date,
-      end_date: project.end_date,
-      //project_status: project.project_status,
-      //priority_level: project.priority_level,
-      //project_type: project.project_type,
-      //team_size: project.team_size,
-    }); // Populate form with project data
+    this.editingProjectId = projectId; // Store project ID   
+     this.adminService.getProjectDetailsById(this.editingProjectId).subscribe((response:any) => {
+      this.project = response; 
+      this.projectForm.patchValue({
+        project_name: this.project.project_name,
+        description: this.project.description,
+        start_date: this.formatDate(this.project.start_date),
+        end_date: this.formatDate(this.project.end_date),
+        onSite_teamSize: this.project.onSite_teamSize,
+        offShore_teamSize: this.project.offShore_teamSize,
+        project_manager: this.project.project_manager,
+        delivery_manager: this.project.delivery_manager,
+        client_name: this.project.client_name,
+        client_location: this.project. client_location
+       }); // Populate form with project data
+    });    
   }
-
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    if (isNaN(date.getTime())) {
+      return '';
+    }
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`; // returns yyyy-MM-dd
+  }
   // Close dialog
   closeProjectDialog(): void {
     this.showProjectDialog = false;
