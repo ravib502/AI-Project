@@ -18,7 +18,7 @@
 }
 
 .table th {
-  background-color: #f8f9fa;
+  background-color: #f8f9fa;  
   font-weight: bold;
   color: #495057;
   text-transform: uppercase;
@@ -151,11 +151,12 @@
 
 /*New Screen css started*/
 .projectSummaryDiv {
-  width: 80%; 
+  width: 100%; 
   justify-content: space-between; 
   align-items: flex-end; 
   display: inline-flex;
   padding-left: 20px;
+  padding-right: 20px;
 }
 
 .projectSummary {
@@ -205,9 +206,10 @@
 }
 
 .projectStatusMainDiv{
-  width: 81%; 
+  width: 100%; 
   display: inline-flex;
   padding-left: 20px;
+  margin-top:15px;
 }
 
 .projectStatusDiv { 
@@ -221,7 +223,7 @@
   border-radius: 8px; 
   justify-content: flex-start; 
   align-items: flex-start; 
-  gap: 16px; 
+  gap: 20px; 
   display: inline-flex;
   margin-right: 20px;
 }
@@ -268,6 +270,7 @@
    gap: 12px; 
    display: flex;
    padding-left: 20px;
+   width: 100%;
    
 }
 .onGoingProjectDiv{
@@ -278,9 +281,10 @@
   line-height: 38.40px; 
   letter-spacing: 0.48px; 
   word-wrap: break-word;
+  margin-top: 10px;
 }
 .onGoingProjectSubDiv{
-  width: 80%; 
+  width: 100%; 
   background: white; 
   justify-content: space-between; 
   align-items: center; 
