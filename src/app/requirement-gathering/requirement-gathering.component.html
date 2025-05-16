@@ -20,6 +20,39 @@
               <option value="Project Timesheet">Project Timesheet</option>
               </select>
             </div>
+              <div style="margin-top: 20px;">
+     <table class="table-custom" *ngIf="documents.length > 0">
+  <thead>
+    <tr>
+      <th>Document</th>
+      <th>Created by</th>
+      <th>Created date</th>
+      <th>Modified by</th>
+      <th>Modified date</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let doc of documents">
+      <td>
+        <button class="download-button" type ="button" (click)="downloadDocument(doc)">
+          <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
+        </button>
+      </td>
+      <td>{{ doc.createdBy }}</td>
+      <td>{{ doc.createdDate | date: 'dd/MM/yyyy' }}</td>
+      <td>{{ doc.modifiedBy }}</td>
+      <td>{{ doc.modifiedDate | date: 'dd/MM/yyyy' }}</td>
+      <td>
+        <button class="delete-button" title="delete" type="button" (click)="deleteDocument(doc)">
+          🗑️
+        </button>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+    </div>
             <div class="form-group mt-2">
               <label class="form-label">Select Source</label>
               <select

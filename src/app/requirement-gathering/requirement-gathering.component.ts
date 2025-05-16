@@ -90,4 +90,85 @@ export class RequirementGatheringComponent {
     redirectToHome() {
     this.router.navigate(['/home']);
   }
+
+ documents = [
+    {
+      name: 'file1.pdf',
+      createdBy: 'test1',
+      createdDate: new Date('2025-05-16'),
+      modifiedBy: 'test1',
+      modifiedDate: new Date('2025-05-16'),
+      url: 'assets/evoke_ai_prompts_library.pdf'
+    },
+    {
+      name: 'file2.pdf',
+      createdBy: 'user2',
+      createdDate: new Date('2025-05-10'),
+      modifiedBy: 'user2',
+      modifiedDate: new Date('2025-05-12'),
+      url: '/path/to/file2.pdf'
+    }
+  ];
+
+  downloadDocument(doc: any) {
+    // Use FileSaver or simple anchor download
+    const link = document.createElement('a');
+    link.href = doc.url;
+    link.download = doc.name;
+    link.click();
+    fetch(doc.url)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Failed to fetch the file: ${response.statusText}`);
+        }
+        return response.blob(); // Convert the response to a Blob
+      })
+      .then(blob => {
+        // Create a temporary anchor element to trigger the download
+        const anchor = document.createElement('a');
+        const objectUrl = URL.createObjectURL(blob);
+        anchor.href = objectUrl;
+        anchor.download = 'evoke_ai_prompts_library.pdf'; // Name the file
+        anchor.click();
+        URL.revokeObjectURL(objectUrl); // Cleanup after download
+      })
+      .catch(error => {
+        console.error('Error downloading the file:', error);
+      });
+
+  }
+
+  deleteDocument(doc: any) {
+    const confirmed = confirm(`Are you sure you want to delete "${doc.name}"?`);
+    if (confirmed) {
+      this.documents = this.documents.filter(d => d !== doc);
+      // Optionally call backend to delete the file as well
+    }
+  }
+
+
+  // downloadPromptLibrary(): void {
+  //   const fileUrl = 'assets/evoke_ai_prompts_library.pdf'; // Path to the PDF file
+  
+  //   // Fetch the file using Fetch API
+  //   fetch(fileUrl)
+  //     .then(response => {
+  //       if (!response.ok) {
+  //         throw new Error(`Failed to fetch the file: ${response.statusText}`);
+  //       }
+  //       return response.blob(); // Convert the response to a Blob
+  //     })
+  //     .then(blob => {
+  //       // Create a temporary anchor element to trigger the download
+  //       const anchor = document.createElement('a');
+  //       const objectUrl = URL.createObjectURL(blob);
+  //       anchor.href = objectUrl;
+  //       anchor.download = 'evoke_ai_prompts_library.pdf'; // Name the file
+  //       anchor.click();
+  //       URL.revokeObjectURL(objectUrl); // Cleanup after download
+  //     })
+  //     .catch(error => {
+  //       console.error('Error downloading the file:', error);
+  //     });
+  // }
 }
