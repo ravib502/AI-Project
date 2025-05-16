@@ -1,76 +1,113 @@
-<!-- <div class="container" style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 20px; border-radius: 8px;">
-  <h2 class="text-center mb-4">Project Management Dashboard</h2>
 
-  <!-- Metrics Section -->
-  <!-- <div class="row mb-4">
-    <div class="col-md-4">
-      <div class="card text-center" style="background-color: #d1ecf1; border-color: #bee5eb;">
-        <div class="card-body">
-          <h5 class="card-title">Active Projects</h5>
-          <p class="card-text">{{ 3 }}</p>
-        </div>
-      </div>
+<div class="layout-container">
+  <div class="main-content">
+  <div class="projectSummaryDiv">
+    <div>
+        <div class="projectSummary">Projects Summary</div>
+        <div class="projectSummarySub">Comprehensive overview of key insights, timelines, and milestones.</div>
     </div>
-    <div class="col-md-4">
-      <div class="card text-center" style="background-color: #fff3cd; border-color: #ffeeba;">
-        <div class="card-body">
-          <h5 class="card-title">Total Team Size</h5>
-          <p class="card-text">{{ 6 }}</p>
-        </div>
-      </div>
-    </div>
-    <div class="col-md-4">
-      <div class="card text-center" style="background-color: #d4edda; border-color: #c3e6cb;">
-        <div class="card-body">
-          <h5 class="card-title">Completed Projects</h5>
-          <p class="card-text">{{ 1 }}</p>
-        </div>
-      </div>
-    </div>
-  </div> -->
+    <div class="">
+        <!-- <div class="addProjectBtn">Add Project</div> -->
+        <button class="addProjectDiv" (click)="openAddProjectDialog()">Add Project</button>
 
-  <!-- Projects Table -->
-  <!-- <div class="card mt-4">
-    <div class="card-body">
-      <h4 class="text-center">Projects</h4>
-      <button class="btn btn-primary mb-3" (click)="openAddProjectDialog()">Add Project</button>
-      <table class="table table-bordered">
-        <thead>
-          <tr>
-            <th>Project ID</th>
-            <th>Project Name</th>
-            <th>Description</th>
-            <th>Start Date</th>
-            <th>End Date</th>
-            <th>Status</th>
-            <th>Priority</th>
-            <th>Team Size</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let project of projects">
-            <td>{{ project.projectId }}</td>
-            <td>{{ project.project_name }}</td>
-            <td>{{ project.description }}</td>
-            <td>{{ project.start_date }}</td>
-            <td>{{ project.end_date }}</td>
-            <td>{{ project.project_status }}</td>
-            <td>{{ project.priority_level }}</td>
-            <td>{{ project.teamSize }}</td>
-            <td>
-              <div class="d-flex flex-column">
-              <button class="btn btn-secondary btn-sm mb-1" (click)="openEditProjectDialog(project)">Edit</button>
-              <button class="btn btn-danger btn-sm mb-1" (click)="deleteProject(project.projectId)">Delete</button>
-              <button class="btn btn-info btn-sm mb-1" (click)="assignUserToProject(project.projectId,project.projectId)">Assign User</button>
-              <button class="btn btn-success btn-sm" (click)="addSDLCPhase(project.projectId,project.projectId)">Add SDLC Phase</button>
+    </div>
+</div>
+  <div class="projectStatusMainDiv">
+      <div class="projectStatusDiv">
+        <div class="statusImg" style="background: rgba(26, 188, 254, 0.10);">
+          <img src="assets/icons/chart-pie.png" alt="Icon" /></div>
+         
+          <div class="statusLabel">Upcoming</div>
+          <div class="statusCount" style="padding-left: 160px;">1,392</div>
+      </div>
+      <div class="projectStatusDiv">
+            <div class="statusImg" style="background: rgba(255, 141, 41, 0.10);">
+              <img src="assets/icons/admin-user.png" alt="Icon" />
+                <div style="width: 16px; height: 16px; background: #FF8D29"></div>
+            </div>
+            <div class="statusLabel">In Progress</div>
+            <div class="statusCount" style="padding-left: 160px;">430</div>
+      </div>
+      <div class="projectStatusDiv">
+          <div class="statusImg" style="background: rgba(0, 178, 82, 0.10);">
+            <img src="assets/icons/admin-chart-bar.png" alt="Icon" />
+          </div>
+          <div class="statusLabel">Completed</div>
+          <div class="statusCount" style="padding-left: 160px;">68</div>
+      </div>
+  </div>
+
+  <div class="onGoingProjectMainDiv">
+      <div class="onGoingProjectDiv">Ongoing Projects</div>
+       <div class="onGoingProjectSubDiv">
+              <div class="onGoingProjectSpaceDiv">
+                  <div style="width: 20px; height: 20px; position: relative">
+                      <!-- <div class="onGoingProjectSpaceeDiv"></div> -->
+                      <!-- <div class="onGoingProjectSpaceeeDiv"></div>
+                      <div class="onGoingProjectSpaceeeeDiv"></div> -->
+                      <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" />
+                  </div>
+                  <div> </div>
               </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div> -->
+              <div class="searchSpaceDiv">
+                  <div class="filterSpaceDiv">
+                      <div class="filterSpace">
+                          <img src="assets/icons/filters.png" alt="filters" class="search-icon" />
+                      </div>
+                      <div class="filterExportWordDiv">Filter</div>
+                  </div>
+                  <div class="filterSpaceDiv">
+                      <div class="exportDiv">
+                          <img src="assets/icons/export.png" alt="export" class="search-icon" />
+                      </div>
+                      <div class="filterExportWordDiv">Export</div>
+                  </div>
+              </div>
+          </div>
+
+
+              <div style="width: 100%;">
+
+                <table class="projectTable">
+                    <thead class="projectTableHeaderDiv">
+                        <tr class="projectTableHeaderColDiv">
+                            <th class="projectTableHeaderColText">Project ID</th>
+                            <th class="projectTableHeaderColText">Project Name</th>
+                            <th class="projectTableHeaderColText">Description</th>
+                            <th class="projectTableHeaderColText">Start Date</th>
+                            <th class="projectTableHeaderColText">End Date</th>
+                            <th class="projectTableHeaderColText">Status</th>
+                            <th class="projectTableHeaderColText"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let project of projects; let i = index">
+                            <td class="projectTableDataColText">{{ project.projectId }}</td>
+                            <td class="projectTableDataColText">{{ project.project_name }}</td>
+                            <td class="projectTableDataColText">{{ project.description }}</td>
+                            <td class="projectTableDataColText">{{ project.start_date | date:'dd MMMM yyyy' }}</td>
+                            <td class="projectTableDataColText">{{ project.end_date | date:'dd MMMM yyyy' }}</td>
+                            <td class="projectTableDataColText">{{ project.project_status }}</td>
+                            <td class="projectTableDataColText">
+                              <div class="tooltip-wrapper" (click)="toggleTooltip(i, $event)" #iconRef>
+                                <i class="fas fa-ellipsis-v" [ngClass]="{ 'active-icon': dropdownVisibleIndex === i }"></i>
+                                <div class="dropdown-tooltip" *ngIf="dropdownVisibleIndex === i" #tooltipRef [ngStyle]="tooltipStyles">
+                                  <a (click)="openEditProjectDialog(project.projectId); $event.stopPropagation()">Edit</a>
+                                  <a (click)="deleteProject(project.projectId); $event.stopPropagation()">Delete</a>
+                                  <a (click)="assignUserToProject(project.projectId, project.projectId); $event.stopPropagation()">Assign User</a>
+                                </div>
+                              </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+              </div>
+          </div>
+
+          </div>
+
+</div>
+
 
   <!-- Add/Edit Project Modal -->
    <div *ngIf="showProjectDialog" class="modal-backdrop" max-height="90vh" style="overflow-y: auto;">
@@ -185,112 +222,3 @@
       </div>
     </div>
   </div>
-
-<div style="width: 100%; height: 100%; padding-top: 40px; padding-bottom: 40px; flex-direction: column; justify-content: flex-start; align-items: flex-start; gap: 32px; display: inline-flex">
-  <!-- <div style="justify-content: flex-start; align-items: center; gap: 8px; display: inline-flex">
-      <div style="color: #2B59FF; font-size: 16px; font-family: Urbanist; font-weight: 500; line-height: 25.60px; letter-spacing: 0.64px; word-wrap: break-word">Home</div>
-  </div> -->
-  <div class="projectSummaryDiv">
-    <div>
-        <div class="projectSummary">Projects Summary</div>
-        <div class="projectSummarySub">Comprehensive overview of key insights, timelines, and milestones.</div>
-    </div>
-    <div class="">
-        <!-- <div class="addProjectBtn">Add Project</div> -->
-        <button class="addProjectDiv" (click)="openAddProjectDialog()">Add Project</button>
-
-    </div>
-</div>
-  <div class="projectStatusMainDiv">
-      <div class="projectStatusDiv">
-        <div class="statusImg" style="background: rgba(26, 188, 254, 0.10);">
-          <img src="assets/icons/chart-pie.png" alt="Icon" /></div>
-         
-          <div class="statusLabel">Upcoming</div>
-          <div class="statusCount" style="padding-left: 160px;">1,392</div>
-      </div>
-      <div class="projectStatusDiv">
-            <div class="statusImg" style="background: rgba(255, 141, 41, 0.10);">
-              <img src="assets/icons/admin-user.png" alt="Icon" />
-                <div style="width: 16px; height: 16px; background: #FF8D29"></div>
-            </div>
-            <div class="statusLabel">In Progress</div>
-            <div class="statusCount" style="padding-left: 160px;">430</div>
-      </div>
-      <div class="projectStatusDiv">
-          <div class="statusImg" style="background: rgba(0, 178, 82, 0.10);">
-            <img src="assets/icons/admin-chart-bar.png" alt="Icon" />
-          </div>
-          <div class="statusLabel">Completed</div>
-          <div class="statusCount" style="padding-left: 160px;">68</div>
-      </div>
-  </div>
-
-  <div class="onGoingProjectMainDiv">
-      <div class="onGoingProjectDiv">Ongoing Projects</div>
-       <div class="onGoingProjectSubDiv">
-              <div class="onGoingProjectSpaceDiv">
-                  <div style="width: 20px; height: 20px; position: relative">
-                      <!-- <div class="onGoingProjectSpaceeDiv"></div> -->
-                      <!-- <div class="onGoingProjectSpaceeeDiv"></div>
-                      <div class="onGoingProjectSpaceeeeDiv"></div> -->
-                      <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" />
-                  </div>
-                  <div> </div>
-              </div>
-              <div class="searchSpaceDiv">
-                  <div class="filterSpaceDiv">
-                      <div class="filterSpace">
-                          <img src="assets/icons/filters.png" alt="filters" class="search-icon" />
-                      </div>
-                      <div class="filterExportWordDiv">Filter</div>
-                  </div>
-                  <div class="filterSpaceDiv">
-                      <div class="exportDiv">
-                          <img src="assets/icons/export.png" alt="export" class="search-icon" />
-                      </div>
-                      <div class="filterExportWordDiv">Export</div>
-                  </div>
-              </div>
-          </div>
-
-
-              <div style="width: 80%;">
-
-                <table class="projectTable">
-                    <thead class="projectTableHeaderDiv">
-                        <tr class="projectTableHeaderColDiv">
-                            <th class="projectTableHeaderColText">Project ID</th>
-                            <th class="projectTableHeaderColText">Project Name</th>
-                            <th class="projectTableHeaderColText">Description</th>
-                            <th class="projectTableHeaderColText">Start Date</th>
-                            <th class="projectTableHeaderColText">End Date</th>
-                            <th class="projectTableHeaderColText">Status</th>
-                            <th class="projectTableHeaderColText"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let project of projects; let i = index">
-                            <td class="projectTableDataColText">{{ project.projectId }}</td>
-                            <td class="projectTableDataColText">{{ project.project_name }}</td>
-                            <td class="projectTableDataColText">{{ project.description }}</td>
-                            <td class="projectTableDataColText">{{ project.start_date | date:'dd MMMM yyyy' }}</td>
-                            <td class="projectTableDataColText">{{ project.end_date | date:'dd MMMM yyyy' }}</td>
-                            <td class="projectTableDataColText">{{ project.project_status }}</td>
-                            <td class="projectTableDataColText">
-                              <div class="tooltip-wrapper" (click)="toggleTooltip(i, $event)" #iconRef>
-                                <i class="fas fa-ellipsis-v" [ngClass]="{ 'active-icon': dropdownVisibleIndex === i }"></i>
-                                <div class="dropdown-tooltip" *ngIf="dropdownVisibleIndex === i" #tooltipRef [ngStyle]="tooltipStyles">
-                                  <a (click)="openEditProjectDialog(project.projectId); $event.stopPropagation()">Edit</a>
-                                  <a (click)="deleteProject(project.projectId); $event.stopPropagation()">Delete</a>
-                                  <a (click)="assignUserToProject(project.projectId, project.projectId); $event.stopPropagation()">Assign User</a>
-                                </div>
-                              </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-              </div>
-          </div>
-
-          </div>
