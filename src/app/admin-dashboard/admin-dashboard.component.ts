@@ -2,13 +2,14 @@ import { Component, ElementRef, ViewChild,QueryList, ViewChildren,HostListener, 
 import { AdminDashboardService } from '../services/admin-dashboard.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-
-
-
+import { FormsModule } from '@angular/forms';
+import * as XLSX from 'xlsx';
+import * as FileSaver from 'file-saver';
+//import { ToastrService } from 'ngx-toastr';
 @Component({
   selector: 'app-admin-dashboard',
   templateUrl: './admin-dashboard.component.html',
-  imports: [CommonModule,ReactiveFormsModule],
+  imports: [CommonModule,ReactiveFormsModule,FormsModule],
   styleUrls: ['./admin-dashboard.component.css'],
 })
 
@@ -22,6 +23,8 @@ export class AdminDashboardComponent implements OnInit {
   isDropdownVisible = false;
   dropdownVisibleIndex: number | null = null;
   tooltipStyles: { [key: string]: string } = {};
+  currentPage = 1;
+  itemsPerPage = 2;
   @ViewChildren('tooltipRef') tooltipRefs!: QueryList<ElementRef>;
   @ViewChildren('iconRef') iconRefs!: QueryList<ElementRef>;
   sdlcPhases = [
@@ -45,7 +48,7 @@ export class AdminDashboardComponent implements OnInit {
     { value: 'on_hold', label: 'On Hold' },
   ];
   constructor(private adminService: AdminDashboardService,private formBuilder: FormBuilder  ) {}
-
+  searchText: string = '';
   ngOnInit(): void {
     this.loadProjects();
     this.initializeForm();
@@ -94,6 +97,35 @@ export class AdminDashboardComponent implements OnInit {
       console.log('Fetched projects:', this.projects);
     });
   }
+  get filteredProjects() {
+    return this.projects.filter(project =>
+      project.project_name.toLowerCase().includes(this.searchText) ||
+      project.description.toLowerCase().includes(this.searchText) ||
+      project.project_status.toLowerCase().includes(this.searchText)
+    );
+  }
+  exportTableToExcel(tableId: string): void {
+  const element = document.getElementById(tableId);
+  const worksheet: XLSX.WorkSheet = XLSX.utils.table_to_sheet(element);
+  const workbook: XLSX.WorkBook = {
+    Sheets: { 'Sheet1': worksheet },
+    SheetNames: ['Projects']
+  };
+
+  const excelBuffer: any = XLSX.write(workbook, {
+    bookType: 'xlsx',
+    type: 'array'
+  });
+
+  this.saveAsExcelFile(excelBuffer, 'Projects');
+}
+saveAsExcelFile(buffer: any, fileName: string): void {
+    const data: Blob = new Blob([buffer], {
+      type:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8'
+    });
+    FileSaver.saveAs(data, `${fileName}_export_${new Date().getTime()}.xlsx`);
+  }
 
   addProject(): void {
     this.adminService.addProject(this.projectForm).subscribe((project) => {
@@ -137,7 +169,7 @@ export class AdminDashboardComponent implements OnInit {
         description: this.project.description,
         start_date: this.formatDate(this.project.start_date),
         end_date: this.formatDate(this.project.end_date),
-        project_status: this.project.project_status,
+        project_status: this.getSelectedLabel(this.project.project_status),
         onSite_teamSize: this.project.onSite_teamSize,
         offShore_teamSize: this.project.offShore_teamSize,
         project_manager: this.project.project_manager,
@@ -145,7 +177,8 @@ export class AdminDashboardComponent implements OnInit {
         client_name: this.project.client_name,
         client_location: this.project. client_location
         }); // Populate form with project data
-    });    
+    });  
+    this.loadProjects();  
   }
   formatDate(dateString: string): string {
     const date = new Date(dateString);
@@ -156,6 +189,11 @@ export class AdminDashboardComponent implements OnInit {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`; // returns yyyy-MM-dd
+  }
+  getSelectedLabel(project_status: string) {
+    debugger;
+    const option = this.projectStatusOptions.find(opt => opt.value === project_status);
+    return option?.label || '';
   }
   // Close dialog
   closeProjectDialog(): void {
@@ -178,8 +216,8 @@ export class AdminDashboardComponent implements OnInit {
       } else {
         // Add new project
         this.adminService.addProject(projectData).subscribe((response) => {
-          this.loadProjects(); // Reload projects
           this.closeProjectDialog(); // Close popup
+          this.loadProjects(); // Reload projects
           console.log('Added project:', response);
         });
       }
@@ -208,5 +246,18 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   addSDLCPhase(projectId: number, phaseId: number): void {  }
+
+  get paginatedProjects() {
+    const start = (this.currentPage - 1) * this.itemsPerPage;
+    return this.filteredProjects.slice(start, start + this.itemsPerPage);
+  }
+  
+  get totalPages() {
+    return Math.ceil(this.filteredProjects.length / this.itemsPerPage);
+  }
+  
+  goToPage(page: number) {
+    this.currentPage = page;
+  }
 
 }

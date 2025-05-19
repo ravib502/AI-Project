@@ -40,12 +40,14 @@
   <div class="onGoingProjectMainDiv">
       <div class="onGoingProjectDiv">Ongoing Projects</div>
        <div class="onGoingProjectSubDiv">
-              <div class="onGoingProjectSpaceDiv">
-                  <div style="width: 20px; height: 20px; position: relative">
+              <div class="">
+                  <div>
                       <!-- <div class="onGoingProjectSpaceeDiv"></div> -->
                       <!-- <div class="onGoingProjectSpaceeeDiv"></div>
                       <div class="onGoingProjectSpaceeeeDiv"></div> -->
-                      <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" />
+                      <!-- <input type="text"/>
+                      <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" /> -->
+                      <input type="text" [(ngModel)]="searchText" placeholder="Search projects..." class="form-control onGoingProjectSpaceDiv" />
                   </div>
                   <div> </div>
               </div>
@@ -60,7 +62,8 @@
                       <div class="exportDiv">
                           <img src="assets/icons/export.png" alt="export" class="search-icon" />
                       </div>
-                      <div class="filterExportWordDiv">Export</div>
+                      <!-- <div class="filterExportWordDiv">Export</div> -->
+                       <button (click)="exportTableToExcel('myTable')">Export</button>
                   </div>
               </div>
           </div>
@@ -68,7 +71,7 @@
 
               <div style="width: 100%;">
 
-                <table class="projectTable">
+                <table class="projectTable" id="myTable">
                     <thead class="projectTableHeaderDiv">
                         <tr class="projectTableHeaderColDiv">
                             <th class="projectTableHeaderColText">Project ID</th>
@@ -81,7 +84,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr *ngFor="let project of projects; let i = index">
+                        <tr *ngFor="let project of paginatedProjects; let i = index">
                             <td class="projectTableDataColText">{{ project.projectId }}</td>
                             <td class="projectTableDataColText">{{ project.project_name }}</td>
                             <td class="projectTableDataColText">{{ project.description }}</td>
@@ -99,8 +102,17 @@
                               </div>
                             </td>
                         </tr>
+                       
                     </tbody>
                 </table>
+              </div>
+
+              <div class="pagination-container">
+                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Previous</button>
+                <span *ngFor="let page of [].constructor(totalPages); let i = index">
+                  <button (click)="goToPage(i + 1)" [disabled]="currentPage === i + 1">{{ i + 1 }}</button>
+                </span>
+                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
               </div>
           </div>
 
