@@ -1,116 +1,127 @@
 <div class="container">
-<h1 class="title">Requirements</h1>
+  <h1 class="title">Requirements</h1>
   <p class="subtitle">Please provide detailed inputs to help us accurately assess your requirements.</p>
 
   <!-- Step Form -->
   <div class="main-layout">
-    <div class ="form-card">
-          <h2>Add Details</h2>
-        <form #form="ngForm" (ngSubmit)="submitForm()" [ngClass]="{ 'was-validated': form.submitted }">
+    <div class="form-card">
+      <h2>Add Details</h2>
+      <form #form="ngForm" (ngSubmit)="submitForm()" [ngClass]="{ 'was-validated': form.submitted }">
 
-            <div class="form-group mt-2">
-              <label for="projectName" class="form-label">Project Name</label>
-              <select
-              id="projectName"
-              class="form-control"
-              [(ngModel)]="requirementData.projectName"
-              name="projectName"
-              >
-              <option value="Project AI">Project AI</option>
-              <option value="Project Timesheet">Project Timesheet</option>
-              </select>
-            </div>
-              <div style="margin-top: 20px;">
-     <table class="table-custom" *ngIf="documents.length > 0">
-  <thead>
-    <tr>
-      <th>Document</th>
-      <th>Created by</th>
-      <th>Created date</th>
-      <th>Modified by</th>
-      <th>Modified date</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr *ngFor="let doc of documents">
-      <td>
-        <button class="download-button" type ="button" (click)="downloadDocument(doc)">
-          <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
-        </button>
-      </td>
-      <td>{{ doc.createdBy }}</td>
-      <td>{{ doc.createdDate | date: 'dd/MM/yyyy' }}</td>
-      <td>{{ doc.modifiedBy }}</td>
-      <td>{{ doc.modifiedDate | date: 'dd/MM/yyyy' }}</td>
-      <td>
-        <button class="delete-button" title="delete" type="button" (click)="deleteDocument(doc)">
-          🗑️
-        </button>
-      </td>
-    </tr>
-  </tbody>
-</table>
+        <div class="form-group mt-2">
+          <label for="projectName" class="form-label">Project Name</label>
+          <select id="projectName" class="form-control" [(ngModel)]="requirementData.projectName" name="projectName">
+            <option value="Project AI">Project AI</option>
+            <option value="Project Timesheet">Project Timesheet</option>
+          </select>
+        </div>
 
-    </div>
-            <div class="form-group mt-2">
-              <label class="form-label">Select Source</label>
-              <select
-                class="form-control"
-                [(ngModel)]="requirementData.selectedUseCase"
-                name="selectedUseCase"
-                (change)="onUseCaseChange($event)"
-              >
-                <option *ngFor="let useCase of useCases" [value]="useCase">{{ useCase }}</option>
-              </select>
+           <div class="form-group">
+          <label class="label">Type of Data</label>
+          <div class="radio-group">
+            <label class="radio-option">
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Documents" />
+              <span class="custom-radio"></span>
+              Documents
+            </label>
+
+            <label class="radio-option">
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Audio" />
+              <span class="custom-radio"></span>
+              Audio
+            </label>
+
+            <label class="radio-option">
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Text" />
+              <span class="custom-radio"></span>
+              Text
+            </label>
+                <label class="radio-option">
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Others" />
+              <span class="custom-radio"></span>
+              Others
+            </label>
+          </div>
+        </div>
+     
+        <div style="margin-top: 20px;" *ngIf="selectedType === 'Documents'">
+          <div class="document-list-wrapper" *ngIf="documents.length > 0">
+            <div class="document-item" *ngFor="let doc of documents">
+              <input type="checkbox" checked="doc.isActive" />
+              <a (click)="downloadDocument(doc)" class="document-link">
+                {{ doc.fileName }}
+              </a>
             </div>
-            <div *ngIf="displayProvideInputTextBox" class="form-group mt-2">
-            <label for="manualInput" class="form-label">Write Context</label>
-            <div class="input-group">
-              <textarea
-              id="manualInput"
-              class="form-control"
-              [(ngModel)]="requirementData.manualInput"
-              name="manualInput"
-              rows="5"
-              placeholder="Enter your input"
-              required #manualInputTextareaControl="ngModel"></textarea>
-              <button class="btn btn-outline-secondary" type="button" (click)="startVoiceInput()">
+
+            <div class="document-item upload-more" (click)="uploadInput.click()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
+                <path
+                  d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
+                  stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Upload documents</span>
+            </div>
+          </div>
+          <!-- Hidden file input -->
+          <input type="file" #uploadInput style="display: none" (change)="onUploadSelected($event)" multiple />
+
+
+        </div>
+
+         <div style="margin-top: 20px;"  *ngIf="selectedType === 'Audio'" >
+          <div class="document-list-wrapper" *ngIf="audios.length > 0">
+            <div class="document-item" *ngFor="let audio of audios" >
+              <input type="checkbox" checked="doc.isActive" />
+              <a (click)="downloadDocument(audio)" class="document-link">
+                {{ audio.fileName  }}
+              </a>
+            </div>
+
+            <div class="document-item upload-more" (click)="uploadAudio.click()">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
+                <path
+                  d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
+                  stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Upload Audio</span>
+            </div>
+          </div>
+          <!-- Hidden file input -->
+    <input type="file" #uploadAudio (change)="onUploadAudio($event)" accept="audio/*" hidden multiple />
+
+
+        </div>
+        
+        <div *ngIf="selectedType === 'Text'" class="form-group mt-2">
+        <div class="form-group mt-2">
+          <label class="form-label">Select Source</label>
+          <select class="form-control" [(ngModel)]="requirementData.selectedUseCase" name="selectedUseCase"
+            (change)="onUseCaseChange($event)">
+            <option *ngFor="let useCase of useCases" [value]="useCase">{{ useCase }}</option>
+          </select>
+        </div>
+        <div *ngIf="displayProvideInputTextBox" class="form-group mt-2">
+          <label for="manualInput" class="form-label">Write Context</label>
+          <div class="input-group">
+            <textarea id="manualInput" class="form-control" [(ngModel)]="requirementData.manualInput" name="manualInput"
+              rows="5" placeholder="Enter your input" required #manualInputTextareaControl="ngModel"></textarea>
+            <button class="btn btn-outline-secondary" type="button" (click)="startVoiceInput()">
               <i class="bi bi-mic"></i>
-              </button>
+            </button>
+          </div>
+          <div
+            *ngIf="manualInputTextareaControl.invalid && (manualInputTextareaControl.dirty || manualInputTextareaControl.touched)">
+            <div *ngIf="manualInputTextareaControl.errors?.['required']" class="error-message">
+              Provide input value is required.
             </div>
-            <div *ngIf="manualInputTextareaControl.invalid && (manualInputTextareaControl.dirty || manualInputTextareaControl.touched)">
-              <div *ngIf="manualInputTextareaControl.errors?.['required']"  class="error-message">
-                Provide input value is required.
-              </div>
-            </div>
-            </div>
-            <div *ngIf="displayDocuments"  class="form-group mt-2">
-              <div class="card p-3">
-                <label for="documents" class="form-label">Upload Additional Documents:</label>
-                <input
-                type="file"
-                id="projectDocuments"
-                class="form-control"
-                (change)="onFileSelect($event)"
-                multiple
-                    />
-                <small class="text-muted mt-2">Accepted formats: PDF, DOCX, TXT</small>
-                <div class="mt-3">
-                  <label for="Selectedfiles" class="form-label">Selected Files:</label>
-                  <ul>
-                    <li *ngFor="let file of selectedFiles">{{ file.name }}</li>
-                  </ul>
-                      </div>
-              </div>
-            </div>
-
-        <!-- <button class="btn btn-success mt-3" [disabled]="form.invalid" type="submit">Submit</button> -->
-              <div class="button-group">
-        <button type="button" class="btn-cancel" (click)="redirectToHome()">Cancel</button>
-        <button type="submit" [disabled]="form.invalid" class="btn-submit">Submit</button>
-      </div>
+          </div>
+        </div>
+        </div>
+        <div class="button-group">
+          <button type="button" class="btn-cancel" (click)="redirectToHome()">Cancel</button>
+          <button type="submit" [disabled]="form.invalid" class="btn-submit">Submit</button>
+        </div>
       </form>
-      </div>
+    </div>
   </div>
 </div>

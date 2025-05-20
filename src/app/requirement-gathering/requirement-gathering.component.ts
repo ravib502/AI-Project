@@ -18,11 +18,11 @@ export class RequirementGatheringComponent {
   startVoiceInput() {
     throw new Error('Method not implemented.');
   }
-  displayProvideInputTextBox = true;
+  displayProvideInputTextBox = false;
   displayDocuments= false;
   constructor(private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
 
-  selectedFiles: File[] = [];
+  selectedFiles: { file: File; name: string; size: number; progress: number }[] = [];
   isAzureDialogOpen = false; // State to control modal visibility
   boards: string[] = []; // List of boards
   userStories: string[] = []; // List of user stories based on selected board
@@ -33,26 +33,26 @@ export class RequirementGatheringComponent {
     manualInput: '',
     selectedUseCase: [] as string[],
   };
-  useCases: string[] = ['Generate Requirements from Project Goal', 'Generate Requirements from Documents', 'Generate User stories'];
+  isDragOver = false;
+  selectedType: string = 'Documents';
+  useCases: string[] = ['Generate Requirements from Project Goal', 'Generate User stories'];
+  audios : { fileName: string; url: string; isActive: boolean; file: File | null }[] =  [ 
+  { fileName: 'audio1.mp3', url: 'assets/audio1.mp3', isActive: true,file: null },
+];
 
 
   onUseCaseChange(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
     const selectedValue = (event.target as HTMLSelectElement).value;
     this.requirementData.selectedUseCase = [selectedValue];
-    if (selectedValue === 'Generate Requirements from Documents') {
-      this.displayProvideInputTextBox = false;
-      this.displayDocuments= true;
-    } else {
-      this.displayProvideInputTextBox = true;
-           this.displayDocuments= false;
-    }
-  }
+    if (selectedValue !== 'Generate Requirements from Documents') {
 
-  onFileSelect(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files) {
-      this.selectedFiles = Array.from(input.files); // Convert FileList to an array
+       this.displayProvideInputTextBox = true;
+           this.displayDocuments= false;
+
+    } else {
+           this.displayProvideInputTextBox = false;
+      this.displayDocuments= true;
     }
   }
 
@@ -62,53 +62,88 @@ export class RequirementGatheringComponent {
     return tempDiv.textContent || tempDiv.innerText || '';
   }
 
+documents: { fileName: string; url: string; isActive: boolean; file: File | null }[] = [
+  {
+    fileName: 'file1.pdf',
+    url: 'assets/evoke_ai_prompts_library.pdf',
+    isActive: true,
+    file: null // Placeholder for the actual file reference
+  },
+  {
+    fileName: 'file2.pdf',
+    url: '/path/to/file2.pdf',
+    isActive: true,
+    file: null // Placeholder for the actual file reference
+  }
+];
 
-  async submitForm() {
-    console.log('Form submitted:', this.requirementData);
-    if (!this.requirementData.selectedUseCase.includes('Generate Requirements from Documents')) {
+onUploadSelected(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  if (!input.files?.length) return;
 
-      this.dataService.setRequirementData(this.requirementData);
-      this.router.navigate(['/preview-download']);
+  const selectedFiles = Array.from(input.files);
+  selectedFiles.forEach(file => {
+    const url = URL.createObjectURL(file);
+    this.documents.push({
+      fileName: file.name,
+      url,
+      isActive: true,
+      file // Added actual file reference for upload
+    });
+  });
+}
+
+async submitForm(): Promise<void> {
+  console.log('Form submitted:', this.requirementData);
+
+  if (this.selectedType !== 'Documents') {
+    this.dataService.setRequirementData(this.requirementData);
+    this.router.navigate(['/preview-download']);
+    return;
+  }
+
+  if (this.documents.length === 0) return;
+
+  const uploadedUrls: string[] = [];
+
+  for (const doc of this.documents) {
+    if (!doc.file) 
+    {
+        uploadedUrls.push(doc.fileName);
+       continue;
     }
-    else {
-      if (this.selectedFiles.length > 0) {
-        const blobUrls: string[] = [];
-        for (const file of this.selectedFiles) {
-          const res = await firstValueFrom(this.requirementService.uploadDocument(file));
-          if (res && res.url) {
-            blobUrls.push(file.name);
-          }
-        }
-        this.requirementData.documents = blobUrls;
-        this.requirementData.isDocumentsPreview = true;
-        this.dataService.setRequirementData(this.requirementData);
-        this.router.navigate(['/preview-download']);
+      
+
+
+    try {
+      const res = await firstValueFrom(this.requirementService.uploadDocument(doc.file));
+      if (res?.url) {
+        uploadedUrls.push(doc.fileName);
       }
+    } catch (error) {
+      console.error(`Upload failed for ${doc.fileName}:`, error);
     }
   }
+
+  this.requirementData.documents = uploadedUrls;
+  this.requirementData.isDocumentsPreview = true;
+
+  this.dataService.setRequirementData(this.requirementData);
+  this.router.navigate(['/preview-download']);
+}
 
     redirectToHome() {
     this.router.navigate(['/home']);
   }
 
- documents = [
-    {
-      name: 'file1.pdf',
-      createdBy: 'test1',
-      createdDate: new Date('2025-05-16'),
-      modifiedBy: 'test1',
-      modifiedDate: new Date('2025-05-16'),
-      url: 'assets/evoke_ai_prompts_library.pdf'
-    },
-    {
-      name: 'file2.pdf',
-      createdBy: 'user2',
-      createdDate: new Date('2025-05-10'),
-      modifiedBy: 'user2',
-      modifiedDate: new Date('2025-05-12'),
-      url: '/path/to/file2.pdf'
-    }
-  ];
+
+
+download(doc: { url: string; fileName: string }) {
+  const link = document.createElement('a');
+  link.href = doc.url;
+  link.download = doc.fileName;
+  link.click();
+}
 
   downloadDocument(doc: any) {
     // Use FileSaver or simple anchor download
@@ -137,38 +172,13 @@ export class RequirementGatheringComponent {
       });
 
   }
+  onUploadAudio(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  if (!input.files) return;
 
-  deleteDocument(doc: any) {
-    const confirmed = confirm(`Are you sure you want to delete "${doc.name}"?`);
-    if (confirmed) {
-      this.documents = this.documents.filter(d => d !== doc);
-      // Optionally call backend to delete the file as well
-    }
-  }
-
-
-  // downloadPromptLibrary(): void {
-  //   const fileUrl = 'assets/evoke_ai_prompts_library.pdf'; // Path to the PDF file
-  
-  //   // Fetch the file using Fetch API
-  //   fetch(fileUrl)
-  //     .then(response => {
-  //       if (!response.ok) {
-  //         throw new Error(`Failed to fetch the file: ${response.statusText}`);
-  //       }
-  //       return response.blob(); // Convert the response to a Blob
-  //     })
-  //     .then(blob => {
-  //       // Create a temporary anchor element to trigger the download
-  //       const anchor = document.createElement('a');
-  //       const objectUrl = URL.createObjectURL(blob);
-  //       anchor.href = objectUrl;
-  //       anchor.download = 'evoke_ai_prompts_library.pdf'; // Name the file
-  //       anchor.click();
-  //       URL.revokeObjectURL(objectUrl); // Cleanup after download
-  //     })
-  //     .catch(error => {
-  //       console.error('Error downloading the file:', error);
-  //     });
-  // }
+  Array.from(input.files).forEach(file => {
+    const url = URL.createObjectURL(file);
+    this.audios.push({ fileName: file.name, url, isActive: true, file });
+  });
+}
 }
