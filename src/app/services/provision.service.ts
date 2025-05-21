@@ -6,8 +6,8 @@ import { Observable } from 'rxjs';
   providedIn: 'root'
 })
 export class ProvisionService {
-
-  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Requirement/'; // Update with your actual API URL
+  
+    private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Terraform/'; // Update with your actual API URL
 
   constructor(private http: HttpClient) { }
 
