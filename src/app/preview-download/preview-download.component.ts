@@ -38,7 +38,7 @@ export class PreviewDownloadComponent implements OnInit {
 
     if (selectedUseCase?.includes('Generate Test Cases for Use Case')) {
       this.fetchMessageContent(useCaseInput, false, true);
-    } else if (selectedUseCase?.includes('Generate Requirements from Project Goal')) {
+    } else if (selectedUseCase?.includes('Generate Requirement Document')) {
       this.fetchMessageContent(useCaseInput, true, false);
     } else if (selectedUseCase?.includes('Generate User stories')) {
       this.fetchMessageContent(useCaseInput, false, false);

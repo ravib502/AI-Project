@@ -28,7 +28,7 @@ body {
   padding: 24px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   text-align: left;
-  min-height: 550px;
+  min-height: auto;
 }
 
 .form-card h2 {

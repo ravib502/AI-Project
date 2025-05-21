@@ -17,12 +17,12 @@
         </div>
 
            <div class="form-group">
-          <label class="label">Type of Data</label>
+          <label class="label">Content Type</label>
           <div class="radio-group">
             <label class="radio-option">
-              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Documents" />
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Text" />
               <span class="custom-radio"></span>
-              Documents
+              Text
             </label>
 
             <label class="radio-option">
@@ -32,9 +32,9 @@
             </label>
 
             <label class="radio-option">
-              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Text" />
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Documents" />
               <span class="custom-radio"></span>
-              Text
+              Documents
             </label>
                 <label class="radio-option">
               <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Others" />
@@ -44,7 +44,7 @@
           </div>
         </div>
      
-        <div style="margin-top: 20px;" *ngIf="selectedType === 'Documents'">
+        <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedType === 'Documents'">
           <div class="document-list-wrapper" *ngIf="documents.length > 0">
             <div class="document-item" *ngFor="let doc of documents">
               <input type="checkbox" checked="doc.isActive" />
@@ -68,7 +68,7 @@
 
         </div>
 
-         <div style="margin-top: 20px;"  *ngIf="selectedType === 'Audio'" >
+         <div style="margin-top: 30px; margin-left: 5px;"  *ngIf="selectedType === 'Audio'" >
           <div class="document-list-wrapper" *ngIf="audios.length > 0">
             <div class="document-item" *ngFor="let audio of audios" >
               <input type="checkbox" checked="doc.isActive" />
@@ -94,17 +94,17 @@
         
         <div *ngIf="selectedType === 'Text'" class="form-group mt-2">
         <div class="form-group mt-2">
-          <label class="form-label">Select Source</label>
+          <label class="form-label">Choose Output Type</label>
           <select class="form-control" [(ngModel)]="requirementData.selectedUseCase" name="selectedUseCase"
             (change)="onUseCaseChange($event)">
             <option *ngFor="let useCase of useCases" [value]="useCase">{{ useCase }}</option>
           </select>
         </div>
-        <div *ngIf="displayProvideInputTextBox" class="form-group mt-2">
+        <div class="form-group mt-2">
           <label for="manualInput" class="form-label">Write Context</label>
           <div class="input-group">
             <textarea id="manualInput" class="form-control" [(ngModel)]="requirementData.manualInput" name="manualInput"
-              rows="5" placeholder="Enter your input" required #manualInputTextareaControl="ngModel"></textarea>
+              rows="3" placeholder="Enter your input" required #manualInputTextareaControl="ngModel"></textarea>
             <button class="btn btn-outline-secondary" type="button" (click)="startVoiceInput()">
               <i class="bi bi-mic"></i>
             </button>
@@ -117,7 +117,7 @@
           </div>
         </div>
         </div>
-        <div class="button-group">
+        <div style="margin-top: 30px;" class="button-group" >
           <button type="button" class="btn-cancel" (click)="redirectToHome()">Cancel</button>
           <button type="submit" [disabled]="form.invalid" class="btn-submit">Submit</button>
         </div>

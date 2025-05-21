@@ -18,7 +18,6 @@ export class RequirementGatheringComponent {
   startVoiceInput() {
     throw new Error('Method not implemented.');
   }
-  displayProvideInputTextBox = false;
   displayDocuments= false;
   constructor(private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
 
@@ -34,8 +33,8 @@ export class RequirementGatheringComponent {
     selectedUseCase: [] as string[],
   };
   isDragOver = false;
-  selectedType: string = 'Documents';
-  useCases: string[] = ['Generate Requirements from Project Goal', 'Generate User stories'];
+  selectedType: string = 'Text';
+  useCases: string[] = ['Generate Requirement Document', 'Generate User stories'];
   audios : { fileName: string; url: string; isActive: boolean; file: File | null }[] =  [ 
   { fileName: 'audio1.mp3', url: 'assets/audio1.mp3', isActive: true,file: null },
 ];
@@ -47,11 +46,9 @@ export class RequirementGatheringComponent {
     this.requirementData.selectedUseCase = [selectedValue];
     if (selectedValue !== 'Generate Requirements from Documents') {
 
-       this.displayProvideInputTextBox = true;
            this.displayDocuments= false;
 
     } else {
-           this.displayProvideInputTextBox = false;
       this.displayDocuments= true;
     }
   }
