@@ -1,76 +1,68 @@
-<div class="container-fluid mt-4" style="font-family: 'Roboto', sans-serif; margin: 0 auto; max-width: 1200px;">
+<div class="container-fluid mt-4" [formGroup]="form" >
   <h3 class="text-center mb-4">Bronze Provisioning</h3>
-  <div class="card mt-4">
+
+  <div class="card">
     <div class="card-body">
+
       <div class="row mb-3">
         <div class="col-md-6">
-          <label for="ProjectName" class="form-label"><strong>Project Name:</strong></label>
-          <input type="text" id="subscriptionId" class="form-control" placeholder="Enter Project Name">
+          <label class="form-label">Project Name</label>
+          <input type="text" formControlName="projectName" class="form-control" placeholder="Enter Project Name">
         </div>
         <div class="col-md-6">
-          <label for="Organisation" class="form-label"><strong>Organisation:</strong></label>
-          <input type="text" id="tenantId" class="form-control" placeholder="Enter Organisation">
+          <label class="form-label">Organisation</label>
+          <input type="text" formControlName="organisation" class="form-control" placeholder="Enter Organisation">
         </div>
       </div>
+
       <div class="row mb-3">
         <div class="col-md-6">
-          <label for="subscriptionId" class="form-label"><strong>Subscription ID:</strong></label>
-          <input type="text" id="subscriptionId" class="form-control" placeholder="Enter Subscription ID">
+          <label class="form-label">Subscription ID</label>
+          <input type="text" formControlName="subscriptionId" class="form-control" placeholder="Enter Subscription ID">
         </div>
         <div class="col-md-6">
-          <label for="tenantId" class="form-label"><strong>Tenant ID:</strong></label>
-          <input type="text" id="tenantId" class="form-control" placeholder="Enter Tenant ID">
+          <label class="form-label">Tenant ID</label>
+          <input type="text" formControlName="tenantId" class="form-control" placeholder="Enter Tenant ID">
         </div>
       </div>
+
       <div class="row mb-3">
         <div class="col-md-6">
-          <label for="Environment" class="form-label"><strong>Environment:</strong></label>
-          <input type="text" id="subscriptionId" class="form-control" placeholder="Enter Environment">
+          <label class="form-label">Environment</label>
+          <input type="text" formControlName="environment" class="form-control" placeholder="Enter Environment">
         </div>
         <div class="col-md-6">
-          <label for="ResourceGroup" class="form-label"><strong>Resource Group Name:</strong></label>
-          <input type="text" id="tenantId" class="form-control" placeholder="Enter Resource Group Name">
+          <label class="form-label">Resource Group Name</label>
+          <input type="text" formControlName="resourceGroup" class="form-control" placeholder="Enter Resource Group Name">
         </div>
       </div>
+
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Location</label>
+          <input type="text" formControlName="location" class="form-control" placeholder="Enter Location">
+        </div>
+      </div>
+
+      <div class="row mb-3">
+        <label class="form-label">Key Offerings</label>
+        <div class="col-md-12 d-flex flex-wrap">
+          <div class="form-check me-3" *ngFor="let option of options">
+            <input class="form-check-input" type="checkbox" [value]="option.value" (change)="onCheckboxChange($event)">
+            <label class="form-check-label">{{ option.label }}</label>
+          </div>
+        </div>
+      </div>
+
       <div class="mb-3">
-        <label for="previewText" class="form-label"><strong>Provisioning Variables:</strong></label>
-        <textarea id="previewText" class="form-control" rows="10">
-          acr_name  = "evokeaiframeworkacr"
-       
-          aks_name = "evoke-aiframework-aks"
-       
-          servicebus_name = "evoke-aiframework-servicebus"
-       
-          app_service_name = "evoke-aiframework-appservice"
-       
-          cognitive_search_name = "evoke-aiframework-cognitive-search"
-       
-          cognitive_search_sku = "standard" # Or "basic", "free", etc.
-       
-          cosmosdb_account_name = "cosmosdb-default"
-       
-          cosmosdb_kind = "GlobalDocumentDB"
-       
-          cosmosdb_offer_type = "Standard"
-       
-          monitor_name = "monitor-default"
-       
-          insights_name = "evoke-aiframework-insights-default"
-       
-          redis_name = "evoke-aiframework-redis"
-       
-          capacity = 1 # Or another appropriate default capacity
-       
-          family = "C" 
-       
-          sku_name = "Basic" # Or another appropriate default SKU</textarea>
+        <label for="previewText" class="form-label">Provisioning Variables</label>
+        <textarea id="previewText" class="form-control" rows="6" formControlName="provisioningVariables">
+        </textarea>
       </div>
-      
+
       <div class="text-center mt-4">
         <button class="btn btn-primary me-3" (click)="downloadTerraformScript()">Download Terraform Script</button>
-      </div>
-      <div class="text-center mt-4">
-        <button class="btn btn-success" (click)="provisionToDevOps()">Provision to DevOps</button>
+        <button class="btn btn-success">Provision to DevOps</button>
       </div>
     </div>
   </div>

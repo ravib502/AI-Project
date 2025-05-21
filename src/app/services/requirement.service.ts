@@ -35,4 +35,6 @@ export class RequirementService {
     var params = new HttpParams().set('blobFileUrl', blobFileUrl);
     return this.http.post(`${this.apiUrl}AnalyzeDocumentUsingIntelligence`, null, { params });
   }
+
+  
 }
