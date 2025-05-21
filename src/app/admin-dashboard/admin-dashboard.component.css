@@ -1,43 +1,3 @@
-/* General Table Styling */
-.table {
-  border-collapse: separate;
-  border-spacing: 0;
-  width: 100%;
-  background-color: #ffffff;
-  border: 1px solid #dee2e6;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.table th,
-.table td {
-  padding: 12px 15px;
-  text-align: left;
-  vertical-align: middle;
-}
-
-.table th {
-  background-color: #f8f9fa;  
-  font-weight: bold;
-  color: #495057;
-  text-transform: uppercase;
-  font-size: 14px;
-}
-
-.table tbody tr {
-  transition: background-color 0.3s ease;
-}
-
-.table tbody tr:hover {
-  background-color: #f1f3f5;
-}
-
-.table-bordered th,
-.table-bordered td {
-  border: 1px solid #dee2e6;
-}
-
 /* Buttons Styling */
 .btn {
   font-size: 14px;
@@ -315,23 +275,6 @@
   position: absolute; 
   outline: 1.40px #161618 solid; 
   outline-offset: -0.70px;
-}
-.onGoingProjectSpaceeeDiv{
-  width: 1.67px; 
-  height: 1.67px; 
-  left: 16.67px; 
-  top: 16.67px; 
-  position: absolute; 
-  outline: 1.50px #161618 solid; 
-  outline-offset: -0.75px;
-}
-.onGoingProjectSpaceeeeDiv{
-  width: 20px; 
-  height: 20px; 
-  left: 0px; 
-  top: 0px; 
-  position: absolute; 
-  opacity: 0;
 }
 .searchDiv{
 color: #BEBEC8; 
