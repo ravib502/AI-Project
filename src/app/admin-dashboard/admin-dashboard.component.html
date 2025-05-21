@@ -7,7 +7,6 @@
         <div class="projectSummarySub">Comprehensive overview of key insights, timelines, and milestones.</div>
     </div>
     <div class="">
-        <!-- <div class="addProjectBtn">Add Project</div> -->
         <button class="addProjectDiv" (click)="openAddProjectDialog()">Add Project</button>
 
     </div>
@@ -18,7 +17,7 @@
           <img src="assets/icons/chart-pie.png" alt="Icon" /></div>
          
           <div class="statusLabel">Upcoming</div>
-          <div class="statusCount" style="padding-left: 160px;">1,392</div>
+          <div class="statusCount" style="padding-left: 160px;">{{ projectStatusCounts['Upcoming'] }}</div>
       </div>
       <div class="projectStatusDiv">
             <div class="statusImg" style="background: rgba(255, 141, 41, 0.10);">
@@ -26,14 +25,14 @@
                 <div style="width: 16px; height: 16px; background: #FF8D29"></div>
             </div>
             <div class="statusLabel">In Progress</div>
-            <div class="statusCount" style="padding-left: 160px;">430</div>
+            <div class="statusCount" style="padding-left: 160px;">{{ projectStatusCounts['In Progress'] }}</div>
       </div>
       <div class="projectStatusDiv">
           <div class="statusImg" style="background: rgba(0, 178, 82, 0.10);">
             <img src="assets/icons/admin-chart-bar.png" alt="Icon" />
           </div>
           <div class="statusLabel">Completed</div>
-          <div class="statusCount" style="padding-left: 160px;">68</div>
+          <div class="statusCount" style="padding-left: 160px;">{{ projectStatusCounts['Completed'] }}</div>
       </div>
   </div>
 
@@ -42,11 +41,6 @@
        <div class="onGoingProjectSubDiv">
               <div class="">
                   <div>
-                      <!-- <div class="onGoingProjectSpaceeDiv"></div> -->
-                      <!-- <div class="onGoingProjectSpaceeeDiv"></div>
-                      <div class="onGoingProjectSpaceeeeDiv"></div> -->
-                      <!-- <input type="text"/>
-                      <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" /> -->
                       <input type="text" [(ngModel)]="searchText" placeholder="Search projects..." class="form-control onGoingProjectSpaceDiv" />
                   </div>
                   <div> </div>
@@ -62,8 +56,7 @@
                       <div class="exportDiv">
                           <img src="assets/icons/export.png" alt="export" class="search-icon" />
                       </div>
-                      <!-- <div class="filterExportWordDiv">Export</div> -->
-                       <button (click)="exportTableToExcel('myTable')">Export</button>
+                       <button (click)="exportTableToExcel()">Export</button>
                   </div>
               </div>
           </div>
@@ -108,11 +101,11 @@
               </div>
 
               <div class="pagination-container">
-                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1">Previous</button>
+                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" class="page-link">Previous</button>
                 <span *ngFor="let page of [].constructor(totalPages); let i = index">
-                  <button (click)="goToPage(i + 1)" [disabled]="currentPage === i + 1">{{ i + 1 }}</button>
+                  <button (click)="goToPage(i + 1)" [disabled]="currentPage === i + 1" class="page-link" [class.active]="currentPage === i + 1">{{ i + 1 }}</button>
                 </span>
-                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages">Next</button>
+                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" class="page-link">Next</button>
               </div>
           </div>
 

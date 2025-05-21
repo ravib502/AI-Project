@@ -1,11 +1,11 @@
-import { Component, ElementRef, ViewChild,QueryList, ViewChildren,HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, ViewChild,QueryList, ViewChildren,HostListener, OnInit, inject } from '@angular/core';
 import { AdminDashboardService } from '../services/admin-dashboard.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormsModule } from '@angular/forms';
 import * as XLSX from 'xlsx';
-import * as FileSaver from 'file-saver';
-//import { ToastrService } from 'ngx-toastr';
+import { saveAs } from 'file-saver';
+import Swal from 'sweetalert2';
 @Component({
   selector: 'app-admin-dashboard',
   templateUrl: './admin-dashboard.component.html',
@@ -24,7 +24,9 @@ export class AdminDashboardComponent implements OnInit {
   dropdownVisibleIndex: number | null = null;
   tooltipStyles: { [key: string]: string } = {};
   currentPage = 1;
-  itemsPerPage = 2;
+  itemsPerPage = 5;
+  projectStatusCounts: { [key: string]: number } = {};
+  //toastr = inject(ToastrService); 
   @ViewChildren('tooltipRef') tooltipRefs!: QueryList<ElementRef>;
   @ViewChildren('iconRef') iconRefs!: QueryList<ElementRef>;
   sdlcPhases = [
@@ -39,7 +41,8 @@ export class AdminDashboardComponent implements OnInit {
   ];
   selectedPhases: { [userId: number]: number[] } = {};
   teamSizes: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-
+  showSuccess = false;
+  messageToUser : string = '';
   project: any;
   projectStatusOptions = [
     { value: 'not_started', label: 'Not Started' },
@@ -47,7 +50,7 @@ export class AdminDashboardComponent implements OnInit {
     { value: 'completed', label: 'Completed' },
     { value: 'on_hold', label: 'On Hold' },
   ];
-  constructor(private adminService: AdminDashboardService,private formBuilder: FormBuilder  ) {}
+  constructor(private adminService: AdminDashboardService,private formBuilder: FormBuilder) {}
   searchText: string = '';
   ngOnInit(): void {
     this.loadProjects();
@@ -95,38 +98,36 @@ export class AdminDashboardComponent implements OnInit {
     this.adminService.getProjects().subscribe((response:any) => {
       this.projects = response.data;  
       console.log('Fetched projects:', this.projects);
+      this.countProjectStatuses(this.projects);
+       console.log('Project Status Counts :', this.projectStatusCounts);
     });
   }
   get filteredProjects() {
     return this.projects.filter(project =>
-      project.project_name.toLowerCase().includes(this.searchText) ||
-      project.description.toLowerCase().includes(this.searchText) ||
+      project.project_name.toLowerCase().includes(this.searchText.toLowerCase()) ||
+      project.description.toLowerCase().includes(this.searchText.toLowerCase()) ||
       project.project_status.toLowerCase().includes(this.searchText)
     );
   }
-  exportTableToExcel(tableId: string): void {
-  const element = document.getElementById(tableId);
-  const worksheet: XLSX.WorkSheet = XLSX.utils.table_to_sheet(element);
+
+exportTableToExcel(): void {
+  const worksheet: XLSX.WorkSheet = XLSX.utils.json_to_sheet(this.projects);
   const workbook: XLSX.WorkBook = {
-    Sheets: { 'Sheet1': worksheet },
-    SheetNames: ['Projects']
+    Sheets: { 'Projects': worksheet },
+    SheetNames: ['Projects'],
   };
 
   const excelBuffer: any = XLSX.write(workbook, {
     bookType: 'xlsx',
-    type: 'array'
+    type: 'array',
   });
 
-  this.saveAsExcelFile(excelBuffer, 'Projects');
-}
-saveAsExcelFile(buffer: any, fileName: string): void {
-    const data: Blob = new Blob([buffer], {
-      type:
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;charset=UTF-8'
-    });
-    FileSaver.saveAs(data, `${fileName}_export_${new Date().getTime()}.xlsx`);
-  }
+  const blob: Blob = new Blob([excelBuffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
 
+  saveAs(blob, 'Project-data.xlsx');
+}
   addProject(): void {
     this.adminService.addProject(this.projectForm).subscribe((project) => {
       this.projects.push(project);
@@ -200,9 +201,9 @@ saveAsExcelFile(buffer: any, fileName: string): void {
     this.showProjectDialog = false;
   }
 
+
   // Submit form (handle both Add and Edit)
   submitProject(): void {
-    debugger;
     if (this.projectForm.valid) {
       const projectData = this.projectForm.value;
 
@@ -211,6 +212,7 @@ saveAsExcelFile(buffer: any, fileName: string): void {
         this.adminService.updateProject(this.editingProjectId, projectData).subscribe((response) => {
           this.loadProjects(); // Reload projects
           this.closeProjectDialog(); // Close popup
+          this.triggerAlert(response.message);
           console.log('Updated project:', response);
         });
       } else {
@@ -218,6 +220,7 @@ saveAsExcelFile(buffer: any, fileName: string): void {
         this.adminService.addProject(projectData).subscribe((response) => {
           this.closeProjectDialog(); // Close popup
           this.loadProjects(); // Reload projects
+          this.triggerAlert(response.message);
           console.log('Added project:', response);
         });
       }
@@ -239,6 +242,14 @@ saveAsExcelFile(buffer: any, fileName: string): void {
       },
     });
   }
+  triggerAlert(message: string) {
+     Swal.fire({
+      title: 'Success!',
+      text: message,
+      icon: 'success',
+      confirmButtonText: 'OK'
+    });
+}
   assignUserToProject(project:number, userId: number): void {
     //this.adminService.assignUserToProject(project, userId).subscribe((response) => {
       console.log('Assigned user to project:');
@@ -258,6 +269,20 @@ saveAsExcelFile(buffer: any, fileName: string): void {
   
   goToPage(page: number) {
     this.currentPage = page;
+  }
+
+  countProjectStatuses(data: any[]) {
+      this.projectStatusCounts = data.reduce((acc, project) => {
+      let status = project.project_status;
+
+      // Club "On Hold" and "Not Started" into "Upcoming"
+      if (status === 'On Hold' || status === 'Not Started') {
+        status = 'Upcoming';
+      }
+
+      acc[status] = (acc[status] || 0) + 1;
+      return acc;
+    }, {} as { [key: string]: number });
   }
 
 }
