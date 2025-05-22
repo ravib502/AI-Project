@@ -79,11 +79,8 @@ export class ProvisioningCategoryComponent implements OnInit{
 
     this.form = this.fb.group({
       location:[''],
-      projectName: [''],
-      organisation: [''],
       subscriptionId: [''],
       tenantId: [''],
-      environment: [''],
       resourceGroup: [''],
       KeyOfferings: this.fb.array([]),
       provisioningVariables: [this.defaultProvisioningVariables] 

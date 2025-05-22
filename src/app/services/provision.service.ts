@@ -7,11 +7,11 @@ import { Observable } from 'rxjs';
 })
 export class ProvisionService {
   
-    private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Terraform/'; // Update with your actual API URL
+  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Provision'; // Update with your actual API URL
 
   constructor(private http: HttpClient) { }
 
   generateZip(data: any): Observable<Blob> {
-    return this.http.post(`${this.apiUrl}Provision/Download`, data, { responseType: 'blob' });
+    return this.http.post(`${this.apiUrl}/Download`, data, { responseType: 'blob' });
   }
 }
