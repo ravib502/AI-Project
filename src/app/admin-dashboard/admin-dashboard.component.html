@@ -82,8 +82,14 @@
                               </label>
                             </div>
                           </div>
+                           <button type="submit" class="btn btn-primary ms-2" (click)="clearFilters()" >
+                Clear
+              </button>
+              <button type="submit" class="btn btn-primary ms-2" (click)="closeFilterPopUp()" >
+                Close
+              </button>
                         </div>
-                  
+                 
                  </div>
 
                   <div class="filterSpaceDiv" (click)="exportTableToExcel()">

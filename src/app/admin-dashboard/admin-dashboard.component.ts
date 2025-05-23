@@ -250,7 +250,17 @@ exportTableToExcel(): void {
    closeUserDialog(): void {
     this.showUserDialog = false;
   }
-
+ closeFilterPopUp(): void {
+    this.showTooltip = false;
+    this.selectedStatuses = [];
+  this.startDate = '';
+  this.endDate = '';
+  }
+ clearFilters() {
+  this.selectedStatuses = [];
+  this.startDate = '';
+  this.endDate = '';
+}
   // Submit form (handle both Add and Edit)
   submitProject(): void {
     if (this.projectForm.valid) {
