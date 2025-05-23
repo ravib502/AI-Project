@@ -121,7 +121,7 @@
                                 <div class="dropdown-tooltip" *ngIf="dropdownVisibleIndex === i" #tooltipRef [ngStyle]="tooltipStyles">
                                   <a (click)="openEditProjectDialog(project.projectId); $event.stopPropagation()">Edit</a>
                                   <a (click)="deleteProject(project.projectId); $event.stopPropagation()">Delete</a>
-                                  <a (click)="assignUserToProject(project.projectId, project.projectId); $event.stopPropagation()">Assign User</a>
+                                  <a (click)="openAssignUserDialog(project.project_name); $event.stopPropagation()">Assign User</a>
                                 </div>
                               </div>
                             </td>
@@ -250,6 +250,81 @@
                  Save
                </button>
                <button type="submit" class="btn btn-primary ms-2" (click)="closeProjectDialog()" >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Assign User Modal -->
+   <div *ngIf="showUserDialog" class="modal-backdrop">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="addProject">Add User
+           </h5>
+          <button type="button" class="btn-close ms-auto" (click)="closeUserDialog()"></button>
+
+        </div>
+        <div class="addProjectText">Map User to the project.</div>
+        <div class="modal-body">
+          <form [formGroup]="projectForm" (ngSubmit)="assignUserToProject()">
+            <div class="mb-3">
+                <label for="projectName" class="form-label">Project Name</label>
+                <input
+                  type="text"
+                  id="projectName"
+                  class="form-control"
+                  formControlName="project_name"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="User" class="form-label">User</label>
+                <select
+                id="User"
+                class="form-control"
+                formControlName="User"
+                required>
+                <option value="" disabled>Select user</option>
+                <option value="1">User 1</option>
+                <option value="2">User 2</option>
+                <option value="3">User 3</option>
+                <option value="5">User 4</option>
+              </select>
+              </div>
+              <div class="mb-3">
+                <label for="role" class="form-label">Role</label>
+                <select
+                id="role"
+                class="form-control"
+                formControlName="role"
+                required>
+                <option value="" disabled>Select role</option>
+                <option value="1">Role 1</option>
+                <option value="2">Role 2</option>
+                <option value="3">Role 3</option>
+                <option value="5">Role 4</option>
+                </select></div>
+                <div class="mb-3">
+                  <label for="SDLCPhase" class="form-label">Assign Catalogue</label>
+                  <select
+                    id="SDLCPhase"
+                    class="form-control"
+                    formControlName="SDLCPhase"
+                    required>
+                    <option value="" disabled>Select Phase</option>
+                    <option *ngFor="let phase of sdlcPhases" [value]="phase.id">{{ phase.phase }}</option>
+                  </select>
+              </div>
+            <div class="mb-3">
+              <button type="submit" class="btn btn-primary" [disabled]="projectForm.invalid">
+                Save
+              </button>
+              <button type="button" class="btn btn-primary ms-2" (click)="closeUserDialog()" >
                 Cancel
               </button>
             </div>

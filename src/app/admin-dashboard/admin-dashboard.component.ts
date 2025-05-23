@@ -17,6 +17,7 @@ import Swal from 'sweetalert2';
 export class AdminDashboardComponent implements OnInit {
   projects: any[] = [];
   showProjectDialog = false; // Flag for popup visibility
+  showUserDialog = false; 
   isEditMode: boolean = false; // Flag to differentiate between Add and Edit mode
   projectForm!: FormGroup; // Shared form for both Add and Edit
   editingProjectId!: number; // ID of the project being edited (used for updates)
@@ -65,16 +66,7 @@ export class AdminDashboardComponent implements OnInit {
   @ViewChildren('tooltipRef') tooltipRefs!: QueryList<ElementRef>;
   @ViewChildren('iconRef') iconRefs!: QueryList<ElementRef>;
 
-  sdlcPhases = [
-    { id: 1, phase: 'Requirements Gathering' },
-    { id: 2, phase: 'Analysis & Design' },
-    { id: 3, phase: 'Development' },
-    { id: 4, phase: 'Testing' },
-    { id: 5, phase: 'Provisioning' },
-    { id: 6, phase: 'UAT' },
-    { id: 7, phase: 'Release' },
-    { id: 8, phase: 'Support' },
-  ];
+ 
   selectedPhases: { [userId: number]: number[] } = {};
   teamSizes: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   showSuccess = false;
@@ -86,6 +78,17 @@ export class AdminDashboardComponent implements OnInit {
     { value: 'completed', label: 'Completed' },
     { value: 'on_hold', label: 'On Hold' },
   ];
+
+    sdlcPhases = [
+    { id: 1, phase: 'Requirements Gathering' },
+    { id: 2, phase: 'Analysis & Design' },
+    { id: 3, phase: 'Development' },
+    { id: 4, phase: 'Testing' },
+    { id: 5, phase: 'Provisioning' },
+    { id: 6, phase: 'UAT' },
+    { id: 7, phase: 'Release' },
+    { id: 8, phase: 'Support' },
+  ];
   constructor(private adminService: AdminDashboardService,private formBuilder: FormBuilder) {}
   searchText: string = '';
   sortColumn: string = '';
@@ -93,6 +96,7 @@ export class AdminDashboardComponent implements OnInit {
   ngOnInit(): void {
     this.loadProjects();
     this.initializeForm();
+  
 
   }
   toggleDropdown(event: Event, index: number): void {
@@ -194,6 +198,12 @@ exportTableToExcel(): void {
     this.projectForm.reset(); // Clear the form for new project
   }
 
+    // Open dialog for adding a project
+   openAssignUserDialog(project_name: any): void {
+    this.showUserDialog = true;
+    this.projectForm.reset(); // Clear the form for new assignment
+  }
+
   // Open dialog for editing a project
   openEditProjectDialog(projectId: any): void {
     this.showProjectDialog = true;
@@ -237,6 +247,9 @@ exportTableToExcel(): void {
     this.showProjectDialog = false;
   }
 
+   closeUserDialog(): void {
+    this.showUserDialog = false;
+  }
 
   // Submit form (handle both Add and Edit)
   submitProject(): void {
@@ -284,14 +297,16 @@ exportTableToExcel(): void {
       confirmButtonText: 'OK'
     });
 }
-  assignUserToProject(project:number, userId: number): void {
+  assignUserToProject(): void {
     //this.adminService.assignUserToProject(project, userId).subscribe((response) => {
       console.log('Assigned user to project:');
     //});
   }
 
-  addSDLCPhase(projectId: number, phaseId: number): void {  }
+    onCheckboxChange(event: any) {
+  }
 
+  addSDLCPhase(projectId: number, phaseId: number): void {  }
   get paginatedProjects() {
     return this.filteredProjects.filter(project => {
       const statusMatch =
