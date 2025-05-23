@@ -78,7 +78,9 @@ export class ProvisioningCategoryComponent implements OnInit{
     });
 
     this.form = this.fb.group({
-      location:[''],
+      location: [''],
+      projectName: [''],
+      organisation: [''],
       subscriptionId: [''],
       tenantId: [''],
       resourceGroup: [''],
