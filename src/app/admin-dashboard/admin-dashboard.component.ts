@@ -7,7 +7,7 @@ import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import Swal from 'sweetalert2';
 @Component({
-  selector: 'app-admin-dashboard',
+  selector: 'app-admin-dashboard,app-status-filter,app-filter-tooltip',
   templateUrl: './admin-dashboard.component.html',
   imports: [CommonModule,ReactiveFormsModule,FormsModule],
   styleUrls: ['./admin-dashboard.component.css'],
@@ -26,9 +26,45 @@ export class AdminDashboardComponent implements OnInit {
   currentPage = 1;
   itemsPerPage = 5;
   projectStatusCounts: { [key: string]: number } = {};
+  statuses = ['Completed', 'In Progress', 'On Hold', 'Not Started'];
+  selectedStatuses: string[] = [];
+  showTooltip = false;
+  startDate: string = '';
+  endDate: string = '';
+  @ViewChild('icon', { static: false }) iconRef!: ElementRef;
+  @ViewChild('tooltip', { static: false }) tooltipRef!: ElementRef;
+  
+  toggleTooltip1() {
+    this.showTooltip = !this.showTooltip;
+  }
+
+  toggleStatus(status: string, checked: boolean) {
+    if (checked) {
+      this.selectedStatuses.push(status);
+    } else {
+      this.selectedStatuses = this.selectedStatuses.filter(s => s !== status);
+    }
+  }
+  
+  onStatusChange(event: Event, status: string) {
+  const isChecked = (event.target as HTMLInputElement).checked;
+  this.toggleStatus(status, isChecked);
+  }
+
+  @HostListener('document:click', ['$event.target'])
+  onOutsideClick(target: HTMLElement) {
+    if (
+      this.showTooltip &&
+      !this.iconRef?.nativeElement.contains(target) &&
+      !this.tooltipRef?.nativeElement.contains(target)
+    ) {
+      this.showTooltip = false;
+    }
+  }
   //toastr = inject(ToastrService); 
   @ViewChildren('tooltipRef') tooltipRefs!: QueryList<ElementRef>;
   @ViewChildren('iconRef') iconRefs!: QueryList<ElementRef>;
+
   sdlcPhases = [
     { id: 1, phase: 'Requirements Gathering' },
     { id: 2, phase: 'Analysis & Design' },
@@ -52,6 +88,8 @@ export class AdminDashboardComponent implements OnInit {
   ];
   constructor(private adminService: AdminDashboardService,private formBuilder: FormBuilder) {}
   searchText: string = '';
+  sortColumn: string = '';
+  sortDirection: 'asc' | 'desc' = 'asc';
   ngOnInit(): void {
     this.loadProjects();
     this.initializeForm();
@@ -96,10 +134,8 @@ export class AdminDashboardComponent implements OnInit {
   // Projects
   loadProjects(userId: number = 0): void {
     this.adminService.getProjects().subscribe((response:any) => {
-      this.projects = response.data;  
-      console.log('Fetched projects:', this.projects);
+      this.projects = response.data; 
       this.countProjectStatuses(this.projects);
-       console.log('Project Status Counts :', this.projectStatusCounts);
     });
   }
   get filteredProjects() {
@@ -213,7 +249,6 @@ exportTableToExcel(): void {
           this.loadProjects(); // Reload projects
           this.closeProjectDialog(); // Close popup
           this.triggerAlert(response.message);
-          console.log('Updated project:', response);
         });
       } else {
         // Add new project
@@ -221,7 +256,6 @@ exportTableToExcel(): void {
           this.closeProjectDialog(); // Close popup
           this.loadProjects(); // Reload projects
           this.triggerAlert(response.message);
-          console.log('Added project:', response);
         });
       }
     } else {
@@ -233,8 +267,8 @@ exportTableToExcel(): void {
     this.adminService.deleteProject(projectId).subscribe({
       next: () => {
         this.projects = this.projects.filter((p) => p.id !== projectId);
+        this.triggerAlert("Deleted project success");
         this.loadProjects(); 
-        console.log('Deleted project with ID:', projectId);
       },
       error: (err) => {
         console.error('Error deleting project:', err);
@@ -259,8 +293,18 @@ exportTableToExcel(): void {
   addSDLCPhase(projectId: number, phaseId: number): void {  }
 
   get paginatedProjects() {
-    const start = (this.currentPage - 1) * this.itemsPerPage;
-    return this.filteredProjects.slice(start, start + this.itemsPerPage);
+    return this.filteredProjects.filter(project => {
+      const statusMatch =
+        this.selectedStatuses.length === 0 ||
+        this.selectedStatuses.includes(project.project_status);
+
+      const dateMatch =
+        (!this.startDate || project.start_date >= this.startDate) &&
+        (!this.endDate || project.end_date <= this.endDate);
+
+      return statusMatch && dateMatch;
+    });
+          
   }
   
   get totalPages() {
@@ -283,6 +327,27 @@ exportTableToExcel(): void {
       acc[status] = (acc[status] || 0) + 1;
       return acc;
     }, {} as { [key: string]: number });
+  }
+  sortBy(column: string) {
+    if (this.sortColumn === column) {
+      // Toggle direction
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      // New column, default to ascending
+      this.sortColumn = column;
+      this.sortDirection = 'asc';
+    }
+
+    this.projects.sort((a, b) => {
+      const valueA = a[column].toLowerCase();
+      const valueB = b[column].toLowerCase();
+
+      if (this.sortDirection === 'asc') {
+        return valueA.localeCompare(valueB);
+      } else {
+        return valueB.localeCompare(valueA);
+      }
+    });
   }
 
 }

@@ -46,18 +46,51 @@
                   <div> </div>
               </div>
               <div class="searchSpaceDiv">
-                  <div class="filterSpaceDiv">
-                      <div class="filterSpace">
-                          <img src="assets/icons/filters.png" alt="filters" class="search-icon" />
+                  <div class="filterSpaceDiv ">
+                      <div class="filterSpace icon-wrapper">
+                          <span #icon class="filter-icon1 tooltip-icon" (click)="toggleTooltip1()"><img src="assets/icons/filters.png" alt="filters" class="search-icon" /></span>
                       </div>
-                      <div class="filterExportWordDiv">Filter</div>
+
+                     
+
+                        <div class="tooltip-box" *ngIf="showTooltip">
+                          <div class="tooltip-section">
+                            <div class="section-title">📌 Filter by Status</div>
+                            <div class="status-options">
+                              <label *ngFor="let status of statuses">
+                                <input
+                                  type="checkbox"
+                                  [checked]="selectedStatuses.includes(status)"
+                                  (change)="onStatusChange($event, status)" />
+                                {{ status }}
+                              </label>
+                            </div>
+                          </div>
+
+                          <div class="tooltip-section">
+                            <div class="section-title">📅 Filter by Date</div>
+                            <div class="date-range">
+                              <label>
+                                Start Date
+                                <input type="date" [(ngModel)]="startDate" />
+                              </label>
+                              <label>
+                                End Date
+                                <input type="date" [(ngModel)]="endDate" />
+                              </label>
+                            </div>
+                          </div>
+                        </div>
+                  
+
                   </div>
+                 
+                 
                   <div class="filterSpaceDiv">
                       <div class="exportDiv">
-                          <img src="assets/icons/export.png" alt="export" class="search-icon" />
+                          <img src="assets/icons/export.png" alt="export" (click)="exportTableToExcel()" class="search-icon" />
                       </div>
-                       <button (click)="exportTableToExcel()">Export</button>
-                  </div>
+                    </div>
               </div>
           </div>
 
@@ -66,19 +99,16 @@
 
                 <table class="projectTable" id="myTable">
                     <thead class="projectTableHeaderDiv">
-                        <tr class="projectTableHeaderColDiv">
-                            <th class="projectTableHeaderColText">Project ID</th>
-                            <th class="projectTableHeaderColText">Project Name</th>
-                            <th class="projectTableHeaderColText">Description</th>
-                            <th class="projectTableHeaderColText">Start Date</th>
-                            <th class="projectTableHeaderColText">End Date</th>
-                            <th class="projectTableHeaderColText">Status</th>
-                            <th class="projectTableHeaderColText"></th>
+                        <tr class="projectTableHeaderColDiv">                            
+                            <th class="projectTableHeaderColText" (click)="sortBy('project_name')">Project Name</th>
+                            <th class="projectTableHeaderColText" (click)="sortBy('description')">Description</th>
+                            <th class="projectTableHeaderColText" (click)="sortBy('start_date')">Start Date</th>
+                            <th class="projectTableHeaderColText" (click)="sortBy('end_date')" >End Date</th>
+                            <th class="projectTableHeaderColText" (click)="sortBy('project_status')">Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr *ngFor="let project of paginatedProjects; let i = index">
-                            <td class="projectTableDataColText">{{ project.projectId }}</td>
                             <td class="projectTableDataColText">{{ project.project_name }}</td>
                             <td class="projectTableDataColText">{{ project.description }}</td>
                             <td class="projectTableDataColText">{{ project.start_date | date:'dd MMMM yyyy' }}</td>
@@ -227,3 +257,8 @@
       </div>
     </div>
   </div>
+
+  
+
+
+

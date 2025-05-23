@@ -334,16 +334,6 @@ overflow: hidden;
   outline: 1.50px #161616 solid; 
   outline-offset: -0.75px;
 }
-.filterExportWordDiv{
-  text-align: center; 
-  color: #161616; 
-  font-size: 14px; 
-  font-family: Urbanist; 
-  font-weight: 500; 
-  line-height: 22.40px; 
-  letter-spacing: 0.56px; 
-  word-wrap: break-word;
-}
 .exportDiv{
 width: 20px; 
 height: 20px; 
@@ -569,5 +559,119 @@ padding-left: 20px;
 
 .success-alert {
   background-color: #4caf50;
+}
+
+.status-filters {
+  margin-bottom: 15px;
+}
+
+.status-filters label {
+  margin-right: 15px;
+  display: inline-block;
+}
+
+.filter-icon {
+  cursor: pointer;
+  display: inline-block;
+  font-size: 18px;
+  padding: 4px;
+  background-color: #f2f2f2;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  user-select: none;
+}
+
+.tooltip-box {
+  position: absolute;
+  top: 33%;           
+  left: 80%;             
+  margin-top: 10px;    
+  background: #ffffff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 16px;
+  width: 260px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  z-index: 999;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+
+.tooltip-box label {
+  display: block;
+  margin: 5px 0;
+}
+
+.icon-wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip-icon {
+  cursor: pointer;
+  padding: 5px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  font-size: 18px;
+}
+
+.tooltip-section {
+  margin-bottom: 18px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.status-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.status-options label {
+  font-size: 13px;
+  color: #444;
+  cursor: pointer;
+}
+
+.status-options input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+/* Date picker styling */
+.date-range {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.date-range label {
+  font-size: 13px;
+  color: #444;
+  display: flex;
+  flex-direction: column;
+}
+
+.date-range input[type="date"] {
+  margin-top: 4px;
+  padding: 6px 10px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.date-range input[type="date"]:focus {
+  border-color: #0078d4;
+}
+
+.tooltip-container {
+  position: relative;
+  display: inline-block;
 }
 /*New Screen css ended*/

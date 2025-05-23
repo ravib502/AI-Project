@@ -71,3 +71,6 @@
   letter-spacing: 0.56px;
   margin-bottom: 32px; /* You can adjust this too if needed */
 }
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
