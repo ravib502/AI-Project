@@ -46,14 +46,16 @@
                   <div> </div>
               </div>
               <div class="searchSpaceDiv">
-                  <div class="filterSpaceDiv ">
-                      <div class="filterSpace icon-wrapper">
-                          <span #icon class="filter-icon1 tooltip-icon" (click)="toggleTooltip1()"><img src="assets/icons/filters.png" alt="filters" class="search-icon" /></span>
+                  <div class="filterSpaceDiv " (click)="toggleTooltip1()">
+                      <div class="filterSpace icon-wrapper"  >
+                          <span #icon class="filter-icon1 tooltip-icon" ><img src="assets/icons/filters.png" alt="filters" class="search-icon" /></span>
                       </div>
+                       
 
-                     
-
-                        <div class="tooltip-box" *ngIf="showTooltip">
+                  </div>
+                 
+                 <div>
+                     <div class="tooltip-box" *ngIf="showTooltip">
                           <div class="tooltip-section">
                             <div class="section-title">📌 Filter by Status</div>
                             <div class="status-options">
@@ -82,13 +84,11 @@
                           </div>
                         </div>
                   
+                 </div>
 
-                  </div>
-                 
-                 
-                  <div class="filterSpaceDiv">
-                      <div class="exportDiv">
-                          <img src="assets/icons/export.png" alt="export" (click)="exportTableToExcel()" class="search-icon" />
+                  <div class="filterSpaceDiv" (click)="exportTableToExcel()">
+                      <div class="">
+                          <img src="assets/icons/export.png" alt="export"  />
                       </div>
                     </div>
               </div>
@@ -105,6 +105,7 @@
                             <th class="projectTableHeaderColText" (click)="sortBy('start_date')">Start Date</th>
                             <th class="projectTableHeaderColText" (click)="sortBy('end_date')" >End Date</th>
                             <th class="projectTableHeaderColText" (click)="sortBy('project_status')">Status</th>
+                            <th class="projectTableHeaderColText"></th>
                         </tr>
                     </thead>
                     <tbody>
