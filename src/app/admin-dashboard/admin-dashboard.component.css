@@ -276,15 +276,6 @@
   outline: 1.40px #161618 solid; 
   outline-offset: -0.70px;
 }
-.searchDiv{
-color: #BEBEC8; 
-font-size: 14px; 
-font-family: Urbanist; 
-font-weight: 400; 
-line-height: 22.40px; 
-letter-spacing: 0.56px; 
-word-wrap: break-word;
-}
 .searchSpaceDiv{
    align-self: stretch; 
    justify-content: flex-start; 
@@ -314,39 +305,11 @@ height: 20px;
 position: relative; 
 overflow: hidden;
 }
-.extraDiv{
-  width: 5px; 
-  height: 5px; 
-  left: 10px; 
-  top: 10.83px; 
-  position: absolute; 
-  border-radius: 9999px; 
-  outline: 1.50px #161616 solid; 
-  outline-offset: -0.75px;
-}
-.extraSpaceDiv{
-  width: 5px; 
-  height: 5px; 
-  left: 5px; 
-  top: 4.17px; 
-  position: absolute; 
-  border-radius: 9999px; 
-  outline: 1.50px #161616 solid; 
-  outline-offset: -0.75px;
-}
 .exportDiv{
 width: 20px; 
 height: 20px; 
 position: relative; 
 overflow: hidden;
-}
-.exportSpaceDiv{
-  width: 15.60px; 
-  height: 13px; 
-  left: 2.20px; 
-  top: 4px; 
-  position: absolute; 
-  background: #161616;
 }
 .projectTable{
   align-self: stretch; 
@@ -398,64 +361,7 @@ overflow: hidden;
    word-wrap: break-word;
    padding: 12px;
   }
-  .ellipsis-text {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: block;
-    max-width: 20px; /* Adjust as needed */
-  }
-
-  .dropdown-menu {
-    /*display: none;  /* Hide the dropdown initially */
-    position: absolute;
-   /* top: 30px;  /* Position it below the icon */
-    left: 50%;    
-    background-color: #555;
-    color: white;
-    border-radius: 5px;
-    padding: 10px;
-    width: 150px;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.2);
-  }
-
-  /* Dropdown item styles */
-  .dropdown-menu a {
-    color: white;
-    text-decoration: none;
-    padding: 10px;
-    display: block;
-  }
-
-  /* Hover effect for dropdown items */
-  .dropdown-menu a:hover {
-    background-color: #333;
-  }
-  .icon-container {
-    position: relative;
-    display: inline-block;
-    font-size: 20px;
-    cursor: pointer;
-  }
   
-  .dropdown-menu {
-    position: absolute;
-    top: 24px;
-    right: 0;
-    background-color: #444;
-    color: white;
-    border-radius: 4px;
-    min-width: 120px;
-    z-index: 1000;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-  }
-  
-  .dropdown-menu a {
-    display: block;
-    padding: 10px;
-    text-decoration: none;
-    color: white;
-  }
   .addProject{
 color: #161616;
  font-size: 24px;
