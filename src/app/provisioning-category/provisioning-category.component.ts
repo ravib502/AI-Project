@@ -91,9 +91,9 @@ export class ProvisioningCategoryComponent implements OnInit{
 
   onCheckboxChange(event: any) {
     const formArray: FormArray = this.form.get('KeyOfferings') as FormArray;
-    
+     
     if (event.target.checked) {
-      formArray.push(new FormControl(event.target.value));
+      formArray.push(new FormControl(event.target.value));      
     }
   }
 
@@ -113,14 +113,32 @@ export class ProvisioningCategoryComponent implements OnInit{
           a.href = url;
           a.download = 'terraform_workspace.zip';
           a.click();
-          window.URL.revokeObjectURL(url);
-          window.location.reload()
+          window.URL.revokeObjectURL(url);          
+          const formArray: FormArray = this.form.get('KeyOfferings') as FormArray;
+    while (formArray.length !== 0) {
+      formArray.removeAt(0);
+    }
+          this.form.reset();
+          this.form = this.fb.group({
+            location: [''],
+            projectName: [''],
+            organisation: [''],
+            subscriptionId: [''],
+            tenantId: [''],
+            resourceGroup: [''],
+            KeyOfferings: this.fb.array([]),
+            provisioningVariables: [this.defaultProvisioningVariables]
+          });
         },
         error => {
           alert(`Download Failed: ${error.message}`);
         }
       );
     }
+  }
+  isChecked(value: string): boolean {
+    const formArray: FormArray = this.form.get('KeyOfferings') as FormArray;
+    return formArray.value.includes(value);
   }
 
   // Method to handle "Provision to DevOps" button click
