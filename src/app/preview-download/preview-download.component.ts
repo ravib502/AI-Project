@@ -5,6 +5,7 @@ import { RequirementDataService } from '../services/requirement-data.service';
 import { firstValueFrom } from 'rxjs';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun } from 'docx';
 import { CommonModule } from '@angular/common';
+import { Router,ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-preview-download',
@@ -14,8 +15,8 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./preview-download.component.css']
 })
 export class PreviewDownloadComponent implements OnInit {
+   fromPage: string | null = null;
   @Output() documentDownloaded = new EventEmitter<void>();
-
   isLoaded: boolean = false;
   isDocumentsPreview: boolean = false;
   previewContent: SafeResourceUrl | null = null;
@@ -26,13 +27,16 @@ export class PreviewDownloadComponent implements OnInit {
   constructor(
     private sanitizer: DomSanitizer,
     private requirementService: RequirementService,
-    private dataService: RequirementDataService
+    private dataService: RequirementDataService,
+     private router: Router
   ) { }
 
   ngOnInit() {
+
     const requirementData = this.dataService.getRequirementData();
     const selectedUseCase = requirementData.selectedUseCase;
     const useCaseInput = requirementData.manualInput;
+    this.fromPage = requirementData.fromPage || null;
     this.blobUrls = requirementData.documents || [];
     this.isDocumentsPreview = requirementData.isDocumentsPreview || false;
 
@@ -247,5 +251,13 @@ export class PreviewDownloadComponent implements OnInit {
     // Here you can implement API call to sync to Azure DevOps
     console.log('Syncing document to Azure DevOps...');
     alert('Sync to DevOps functionality coming soon!');
+  }
+  back() {
+    console.log(this.fromPage);
+    if (this.fromPage === 'testing') {
+      this.router.navigate(['/testing']);
+    } else {
+      this.router.navigate(['/requirements']);
+    }
   }
 }

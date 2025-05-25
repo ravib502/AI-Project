@@ -31,6 +31,7 @@ export class RequirementGatheringComponent {
     documents: null,
     manualInput: '',
     selectedUseCase: [] as string[],
+    fromPage:`requirement-gathering`
   };
   isDragOver = false;
   selectedType: string = 'Text';

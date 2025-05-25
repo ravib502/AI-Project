@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RequirementDataService } from '../services/requirement-data.service';
 import { RequirementService } from '../services/requirement.service';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, from } from 'rxjs';
 import { BoardsService } from '../services/boards.service';
 
 @Component({
@@ -33,6 +33,7 @@ export class TestingComponent {
     documents: null,
     manualInput: '',
     selectedUseCase: [] as string[],
+    fromPage: 'testing'
   };
   useCases: string[] = ['Generate Requirements from Project Goal', 'Generate Requirements from Documents', 'Generate User stories', 'Generate Test Cases for Use Case'];
 
@@ -135,7 +136,8 @@ export class TestingComponent {
         this.requirementData.documents = blobUrls;
         this.requirementData.isDocumentsPreview = true;
         this.dataService.setRequirementData(this.requirementData);
-        this.router.navigate(['/preview-download']);
+        //this.router.navigate(['/preview-download']);
+        this.router.navigate(['/preview-download'], { queryParams: { from: 'testing' } });
       }
     }
   }

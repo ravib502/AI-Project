@@ -36,10 +36,13 @@
                 <iframe [src]="previewContent" width="100%" height="600px" (load)="onIframeLoad()"
                     style="border: 1px solid #ccc; border-radius: 4px;"></iframe>
 
-                <div class="mt-4">
-                    <button class="btn btn-success" (click)="downloadDocument()">Download Document</button>
-                    <span style="margin-left: 10px;"></span>
-                    <button class="btn btn-success" (click)="syncToDevOps()">Sync to DevOps</button>
+                <div class="mt-4 d-flex justify-content-between align-items-center">
+                    <button class="btn btn-primary" (click)="back()">Back</button>
+                    <div>
+                        <button class="btn btn-success" (click)="downloadDocument()">Download Document</button>
+                        <span style="margin-left: 10px;"></span>
+                        <button class="btn btn-success" (click)="syncToDevOps()">Sync to DevOps</button>
+                    </div>
                 </div>
             </div>
         </div>
