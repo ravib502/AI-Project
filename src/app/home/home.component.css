@@ -116,6 +116,12 @@
   width: 100%;
 }
 
+.user-overview-cards {
+  display: flex;
+  gap: 20px;
+  width: 32%;
+}
+
 .overview-card {
   display: flex;
   flex-direction: column;

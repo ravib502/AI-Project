@@ -7,12 +7,12 @@
         <span class="title-highlight">AI Framework</span>
       </div>
       <div class="header-subtitle">
-        Welcome {{ username }}! Below is the overview of all your projects, updates, and insights.
+        Welcome {{ username??"Admin" }}!
       </div>
-      <div class="custom-search-bar">
+      <!-- <div class="custom-search-bar">
         <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" />
         <input type="text" class="search-input" placeholder="Search" />
-      </div>
+      </div> -->
  
       <!--Tabs-->
  <!--      <div class="tabs">
@@ -27,7 +27,7 @@
       <!-- Overview Section -->
       <div class="overview-section">
         <div class="overview-title" style="margin-bottom: 10px;">Overview</div>
-        <div class="overview-cards">
+        <div class="overview-cards" *ngIf="this.role=='1'">
           <div class="overview-card" (click)="navigateToAdminDashboard()">
             <div class="card-header">
               <div class="icon gray-bg"><img src="assets/icons/chart-bar.png" alt="Icon" /></div>
@@ -64,6 +64,21 @@
               <div class="metric"><div class="card-number">431</div><div class="card-label">Violations</div></div>
             </div>
           </div>
+        </div>
+           <div class="user-overview-cards"  *ngIf="this.role=='2'">
+          <div class="overview-card"  >
+            <div class="card-header">
+              <div class="icon gray-bg"><img src="assets/icons/chart-bar.png" alt="Icon" /></div>
+              <div class="card-title">My Tasks</div>
+              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
+            </div>
+            <div class="card-metrics">
+              <div class="metric"><div class="card-number">68</div><div class="card-label">Total</div></div>
+              <div class="metric"><div class="card-number">45</div><div class="card-label">Active</div></div>
+              <div class="metric"><div class="card-number">23</div><div class="card-label">Passive</div></div>
+            </div>
+          </div>
+
         </div>
       </div>
  
