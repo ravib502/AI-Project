@@ -33,6 +33,10 @@
       height: 20px;
       transition: transform 0.2s ease;
     }
+
+     .nav-icon-sub:hover img {
+      transform: scale(1.2);
+    }
     
     .nav-icon:hover img {
       transform: scale(1.2);

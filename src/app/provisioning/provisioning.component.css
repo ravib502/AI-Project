@@ -11,17 +11,23 @@ body {
   margin: auto;
   text-align: center;
 }
-
 .title {
-  font-size: 32px;
-  font-weight: bold;
-  color: #333;
+  margin-top: 10px;
+  color: #161616;
+text-align: center;
+font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+font-size: 36px;
+font-style: normal;
+font-weight: 600;
+line-height: 120%; /* 43.2px */
+letter-spacing: 0.72px;
 }
 
 .subtitle {
-  font-size: 16px;
+  font-size: 14px;
   color: #666;
   margin-bottom: 40px;
+  font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .card-grid {
@@ -42,7 +48,8 @@ body {
 }
 
 .card h2 {
-  font-size: 22px;
+  font-size: 20px;
+  font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin-bottom: 4px;
 }
 
@@ -58,12 +65,14 @@ body {
 .card h3 {
   font-size: 16px;
   margin: 12px 0 8px;
+  font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .description {
   font-size: 14px;
   color: #555;
   margin-bottom: 16px;
+  font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
 .card ul {
@@ -84,30 +93,10 @@ body {
   margin-right: 4px;
 }
 
-button {
-  width: 100%;
-  padding: 10px;
-  border: none;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-button.disabled {
-  background: #ccc;
-  color: #666;
-}
-
-.btn-brown {
-  background: linear-gradient(to right, #fbbf24, #f59e0b);
-  color: white;
-}
-
 .btn-blue {
   display: flex;
   height: 40px;
-  width: 300px;
+  width: 100%;
   justify-content: center;
   align-items: center;
   gap: 8px;

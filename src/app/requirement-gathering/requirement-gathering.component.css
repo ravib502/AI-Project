@@ -9,12 +9,20 @@ body {
   margin: auto;
   text-align: center;
 }
+
 .title {
   margin-top: 30px;
-  font-size: 32px;
-  font-weight: bold;
-  color: #111827;
+  color: #161616;
+text-align: center;
+font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+font-size: 36px;
+font-style: normal;
+font-weight: 600;
+line-height: 120%; /* 43.2px */
+letter-spacing: 0.72px;
 }
+
+
 
 .subtitle {
   font-size: 14px;
@@ -37,7 +45,7 @@ body {
 }
 
 label {
-  font-weight: 500;
+  font-weight: 400;
   display: block;
   margin-top: 20px;
   margin-bottom: 6px;
@@ -126,7 +134,7 @@ select {
 .document-link:hover {
   background-color: #f0f0f0;
   color: #007bff;
-  font-weight: 500;
+  font-weight: 400;
   box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
 }
 
@@ -156,7 +164,7 @@ select {
 
 .upload-more {
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 400;
   color: #000;
 }
 
@@ -235,7 +243,7 @@ select {
   align-items: center;
   gap: 6px;
   cursor: pointer;
-  font-weight: 500;
+  font-weight: 400;
   font-size: 14px;
 }
 
