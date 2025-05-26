@@ -6,6 +6,7 @@ import { RequirementDataService } from '../services/requirement-data.service';
 import { RequirementService } from '../services/requirement.service';
 import { firstValueFrom, from } from 'rxjs';
 import { BoardsService } from '../services/boards.service';
+import { AdminDashboardService } from '../services/admin-dashboard.service';
 
 @Component({
   selector: 'app-testing',
@@ -21,9 +22,8 @@ export class TestingComponent {
   }
   displayProvideInputTextBox = true;
   displayDocuments= false;
-  constructor(private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
-
-  selectedFiles: File[] = [];
+  constructor(private adminService:AdminDashboardService,private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
+ projects: string[] = [];
   isAzureDialogOpen = false; // State to control modal visibility
   boards: string[] = []; // List of boards
   userStories: string[] = []; // List of user stories based on selected board
@@ -37,19 +37,25 @@ export class TestingComponent {
   };
   useCases: string[] = ['Generate Requirements from Project Goal', 'Generate Requirements from Documents', 'Generate User stories', 'Generate Test Cases for Use Case'];
 
+ngOnInit(): void {
+  this.adminService.getProjects().subscribe((data: any) => {
+    console.log('Projects API response:', data);
+    // Now inspect the structure in the browser console
+    // For example, if data is { data: [...] }
+    this.projects = Array.isArray(data)
+      ? data.map(project => project.project_name)
+      : Array.isArray(data?.data)
+        ? data.data.map((project: { project_name: any; }) => project.project_name)
+        : [];
+  });
+}
+
   getBoards(): void {
     this.boardsService.getBoards().subscribe((data) => {
       this.boards = data.map((board: { project: any; }) => board.project);
     });
   }
 
-
-  onFileSelect(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files) {
-      this.selectedFiles = Array.from(input.files); // Convert FileList to an array
-    }
-  }
 
   onIntegrationToolChange(selectedTool: string): void {
     if (selectedTool === 'JIRA') {
@@ -118,28 +124,10 @@ export class TestingComponent {
   }
 
   async submitForm() {
-    console.log('Form submitted:', this.requirementData);
-    if (!this.requirementData.selectedUseCase.includes('Generate Requirements from Documents')) {
+    console.log('Form submitted:', this.requirementData)
 
       this.dataService.setRequirementData(this.requirementData);
       this.router.navigate(['/preview-download']);
-    }
-    else {
-      if (this.selectedFiles.length > 0) {
-        const blobUrls: string[] = [];
-        for (const file of this.selectedFiles) {
-          const res = await firstValueFrom(this.requirementService.uploadDocument(file));
-          if (res && res.url) {
-            blobUrls.push(file.name);
-          }
-        }
-        this.requirementData.documents = blobUrls;
-        this.requirementData.isDocumentsPreview = true;
-        this.dataService.setRequirementData(this.requirementData);
-        //this.router.navigate(['/preview-download']);
-        this.router.navigate(['/preview-download'], { queryParams: { from: 'testing' } });
-      }
-    }
   }
   
   redirectToHome() {

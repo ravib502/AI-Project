@@ -6,6 +6,7 @@ import { RequirementDataService } from '../services/requirement-data.service';
 import { RequirementService } from '../services/requirement.service';
 import { firstValueFrom } from 'rxjs';
 import { BoardsService } from '../services/boards.service';
+import { AdminDashboardService } from '../services/admin-dashboard.service';
 
 @Component({
   standalone: true,
@@ -15,11 +16,12 @@ import { BoardsService } from '../services/boards.service';
   styleUrls: ['./requirement-gathering.component.css']
 })
 export class RequirementGatheringComponent {
+  projects: string[] = [];
   startVoiceInput() {
     throw new Error('Method not implemented.');
   }
   displayDocuments= false;
-  constructor(private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
+  constructor( private adminService:AdminDashboardService,private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
 
   selectedFiles: { file: File; name: string; size: number; progress: number }[] = [];
   isAzureDialogOpen = false; // State to control modal visibility
@@ -41,6 +43,20 @@ export class RequirementGatheringComponent {
 ];
 
 
+
+ngOnInit(): void {
+  this.adminService.getProjects().subscribe((data: any) => {
+    console.log('Projects API response:', data);
+    // Now inspect the structure in the browser console
+    // For example, if data is { data: [...] }
+    this.projects = Array.isArray(data)
+      ? data.map(project => project.project_name)
+      : Array.isArray(data?.data)
+        ? data.data.map((project: { project_name: any; }) => project.project_name)
+        : [];
+  });
+}
+
   onUseCaseChange(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
     const selectedValue = (event.target as HTMLSelectElement).value;
@@ -48,6 +64,12 @@ export class RequirementGatheringComponent {
     if (selectedValue !== 'Generate Requirements from Documents') {
 
            this.displayDocuments= false;
+             if(selectedValue === 'Generate User stories') {
+             this.requirementData.manualInput = 'Generate user stories for ';
+             }
+             else{
+                        this.requirementData.manualInput = 'Generate requirement document for ';
+             }
 
     } else {
       this.displayDocuments= true;

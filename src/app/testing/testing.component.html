@@ -14,10 +14,8 @@
               id="projectName"
               class="form-control"
               [(ngModel)]="requirementData.projectName"
-              name="projectName"
-              >
-              <option value="Project AI">Project AI</option>
-              <option value="Project Timesheet">Project Timesheet</option>
+              name="projectName">
+           <option *ngFor="let project of projects" [value]="project">{{ project }}</option>
               </select>
             </div>
          <!-- Integration Tool Selection -->
