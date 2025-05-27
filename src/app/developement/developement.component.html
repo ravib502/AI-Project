@@ -1,42 +1,23 @@
-<div class="layout-container">
-  <div class="main-content">
-    <div class="header-title">
-      <span class="title-highlight">Development</span>
-    </div>
-
-    <div class="header-subtitle" style="margin-top: 10px; font-size: 20px;">
-      What are you trying to build?
-    </div>
+  <div class="container">
+      <h1 class="title">Development</h1>
+       <p class="subtitle"> What are you trying to build?</p>
 
     <div class="custom-search-bar">
-      <input type="text" class="search-input"  />
+      <input type="text"  id="promptText" class="search-input"  />
       
-    <div class="button-wrapper">
-      <button type="submit" class="login-button">Improve Prompt</button>
-    </div>
+    <!-- <div class="button-wrapper">
+      <button type="button" class="login-button" (click)="improvePrompt()">Improve Prompt</button>
+    </div> -->
     </div>
 
         <div style="margin-top: 10px; display: flex; justify-content: center;">
       <button type="button" class="login-button" (click)="generateSolution()">Generate Solution</button>
     </div>
 
-
-    <!-- <div style="display: flex; justify-content: space-between; margin-top: 20px;">
-      <div style="flex: 1; margin-right: 10px;">
-        <label for="prompt" style="font-size: 16px;">Prompt</label>
-        <textarea id="prompt" class="text-area" rows="5" [(ngModel)]="promptText"></textarea>
-      </div>
-    </div> -->
-    <div>
-      <textarea 
-        id="prompt" 
-        class="text-area" 
-        rows="10" 
-        [value]="promptText" 
-        (input)="onPromptInput($event)">
-      </textarea>
-    </div>
-    
+<div class="output-container" *ngIf="result">
+  <h3>Generated Output:</h3>
+  <div class="output-box" [innerHTML]="formattedResult"></div>
+</div>
 
 
     <div style="margin-top: 20px;">
@@ -84,4 +65,3 @@
       </table>
     </div>
   </div>
-</div>

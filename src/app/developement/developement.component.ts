@@ -1,56 +1,66 @@
-import { Component } from '@angular/core';
-import Swal from 'sweetalert2';
+import { Component, OnInit } from '@angular/core';
 import jsPDF from 'jspdf';
+import { CommonModule } from '@angular/common';
+import { RequirementService } from '../services/requirement.service';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { marked } from 'marked';
 
 @Component({
   selector: 'app-developement',
   templateUrl: './developement.component.html',
-  styleUrls: ['./developement.component.css']
+  styleUrls: ['./developement.component.css'],
+    imports: [
+    CommonModule
+  ],
 })
-export class DevelopementComponent {
-  promptText: string = '';
+export class DevelopementComponent implements OnInit {
   lastGeneratedSolution: string = '';
 
-  generateSolution() {
-    if (!this.promptText.trim()) {
-      Swal.fire('Error', 'Please enter a prompt first!', 'error');
-      return;
-    }
+    promptText: string = '';
+  loading: boolean = false;
+  result: any = null;
 
-    // Open Microsoft Docs search with the prompt
-    const query = encodeURIComponent(this.promptText);
-    window.open(`https://learn.microsoft.com/en-us/search/?terms=${query}`, '_blank');
 
-    // Create example solution text
-    this.lastGeneratedSolution = `
-Prompt: ${this.promptText}
+  constructor(private reqService: RequirementService, private sanitizer: DomSanitizer) {}
 
-Suggested Approach:
-- Understand the CRUD pattern using ${this.promptText}.
-- Use Microsoft's official documentation or templates.
-- Integrate APIs using REST, .NET Core, or Azure services.
+    ngOnInit(): void {
+  }
 
-Explore Microsoft Docs: https://learn.microsoft.com/en-us/
-    `;
+generateSolution() {
+    this.loading = true;
+    this.result = null;
 
-    // Show solution popup
-    Swal.fire({
-      title: 'Generated Solution',
-      html: `
-        <p><strong>Your Query:</strong> ${this.promptText}</p>
-        <p>Suggested Approach:</p>
-        <ul>
-          <li>Understand the CRUD pattern using ${this.promptText}.</li>
-          <li>Use Microsoft's official documentation or templates.</li>
-          <li>Integrate APIs using REST, .NET Core, or Azure services.</li>
-        </ul>
-        <p><a href="https://learn.microsoft.com/en-us/" target="_blank">Explore Microsoft Docs</a></p>
-      `,
-      icon: 'info'
+    this.promptText = (document.getElementById('promptText') as HTMLInputElement)?.value || '';
+
+    this.reqService.generateRequirements(this.promptText, false, false).subscribe({
+      next: (res) => {
+        this.result = res?.choices?.[0]?.message?.content ;
+        this.loading = false;
+        
+      },
+      error: (err) => {
+        console.error('Error generating:', err);
+        this.loading = false;
+      }
     });
+  }
 
-    // Generate PDF
-    this.downloadPdf(this.lastGeneratedSolution, `Prompt_Solution_${new Date().getTime()}.pdf`);
+  get formattedResult(): SafeHtml {
+    let html: string = '';
+    if (this.result) {
+      const parsed = marked.parse(this.result);
+      if (typeof parsed === 'string') {
+        html = parsed;
+      } else if (parsed instanceof Promise) {
+        // If marked.parse returns a Promise, handle it asynchronously (fallback: show loading or empty)
+        // You may want to refactor this to use async pipe in template for full support
+        parsed.then(res => {
+          html = res;
+        });
+        html = ''; // or show a loading indicator
+      }
+    }
+    return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
   // ✅ Shared method for downloading PDF with optional title override
@@ -58,6 +68,24 @@ Explore Microsoft Docs: https://learn.microsoft.com/en-us/
     const content = this.lastGeneratedSolution || 'No solution generated yet.';
     this.downloadPdf(content, `${promptTitle}.pdf`);
   }
+
+  improvePrompt() {
+
+     this.loading = true;
+    this.result = null;
+     this.promptText = (document.getElementById('promptText') as HTMLInputElement)?.value || '';
+    this.reqService.generateRequirements(this.promptText +' (Please make it more detailed and structured)', false, false).subscribe({
+      next: (res) => {
+        this.result = res?.choices?.[0]?.message?.content ;
+        this.loading = false;
+      },
+      error: (err) => {
+        console.error('Error generating:', err);
+        this.loading = false;
+      }
+    });
+  }
+
   
   onPromptInput(event: any) {
     this.promptText = event.target.value;

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../services/auth.service'; 
 import { CommonModule } from '@angular/common'; // Import CommonModule if needed
@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common'; // Import CommonModule if needed
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'] // Corrected property name
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
   catalogues = [
     {
       title: 'Requirements',
@@ -72,6 +72,7 @@ export class HomeComponent {
   role: string | null = null;
   showLogout: boolean = false;
   username: string | null = null; // Username to display
+  isAdmin: boolean = false;
   visibleCatalogues: {
 background: any;
 image: any; title: string; description: string; action: () => void; 

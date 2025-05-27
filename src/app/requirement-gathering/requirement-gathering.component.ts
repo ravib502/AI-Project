@@ -6,6 +6,7 @@ import { RequirementDataService } from '../services/requirement-data.service';
 import { RequirementService } from '../services/requirement.service';
 import { firstValueFrom } from 'rxjs';
 import { BoardsService } from '../services/boards.service';
+import { AdminDashboardService } from '../services/admin-dashboard.service';
 
 @Component({
   standalone: true,
@@ -15,14 +16,14 @@ import { BoardsService } from '../services/boards.service';
   styleUrls: ['./requirement-gathering.component.css']
 })
 export class RequirementGatheringComponent {
+  projects: string[] = [];
   startVoiceInput() {
     throw new Error('Method not implemented.');
   }
-  displayProvideInputTextBox = true;
-  displayDocuments= false;
-  constructor(private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
+  displayDocuments = false;
+  constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
 
-  selectedFiles: File[] = [];
+  selectedFiles: { file: File; name: string; size: number; progress: number }[] = [];
   isAzureDialogOpen = false; // State to control modal visibility
   boards: string[] = []; // List of boards
   userStories: string[] = []; // List of user stories based on selected board
@@ -32,27 +33,46 @@ export class RequirementGatheringComponent {
     documents: null,
     manualInput: '',
     selectedUseCase: [] as string[],
+    fromPage: `requirement-gathering`
   };
-  useCases: string[] = ['Generate Requirements from Project Goal', 'Generate Requirements from Documents', 'Generate User stories'];
+  isDragOver = false;
+  selectedType: string = 'Text';
+  useCases: string[] = ['Generate Requirement Document', 'Generate User stories'];
+  audios: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null }[] = [
+    { fileName: 'audio1.mp3', url: 'assets/audio1.mp3', isStatic: true, isActive: true, file: null },
+  ];
 
+
+
+  ngOnInit(): void {
+    this.adminService.getProjects().subscribe((data: any) => {
+      console.log('Projects API response:', data);
+      // Now inspect the structure in the browser console
+      // For example, if data is { data: [...] }
+      this.projects = Array.isArray(data)
+        ? data.map(project => project.project_name)
+        : Array.isArray(data?.data)
+          ? data.data.map((project: { project_name: any; }) => project.project_name)
+          : [];
+    });
+  }
 
   onUseCaseChange(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
     const selectedValue = (event.target as HTMLSelectElement).value;
     this.requirementData.selectedUseCase = [selectedValue];
-    if (selectedValue === 'Generate Requirements from Documents') {
-      this.displayProvideInputTextBox = false;
-      this.displayDocuments= true;
-    } else {
-      this.displayProvideInputTextBox = true;
-           this.displayDocuments= false;
-    }
-  }
+    if (selectedValue !== 'Generate Requirements from Documents') {
 
-  onFileSelect(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files) {
-      this.selectedFiles = Array.from(input.files); // Convert FileList to an array
+      this.displayDocuments = false;
+      if (selectedValue === 'Generate User stories') {
+        this.requirementData.manualInput = 'Generate user stories for ';
+      }
+      else {
+        this.requirementData.manualInput = 'Generate requirement document for ';
+      }
+
+    } else {
+      this.displayDocuments = true;
     }
   }
 
@@ -62,32 +82,142 @@ export class RequirementGatheringComponent {
     return tempDiv.textContent || tempDiv.innerText || '';
   }
 
+  documents: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null }[] = [
+    {
+      fileName: 'file1.pdf',
+      url: 'assets/evoke_ai_prompts_library.pdf',
+      isStatic: true,
+      isActive: true,
+      file: null // Placeholder for the actual file reference
+    },
+    {
+      fileName: 'file2.pdf',
+      url: '/path/to/file2.pdf',
+      isStatic: true,
+      isActive: true,
+      file: null // Placeholder for the actual file reference
+    }
+  ];
 
-  async submitForm() {
+  onUploadSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files?.length) return;
+
+    const selectedFiles = Array.from(input.files);
+    selectedFiles.forEach(file => {
+      const url = URL.createObjectURL(file);
+
+      this.documents.push({
+        fileName: file.name,
+        url,
+        isActive: true,
+        isStatic: false, // Set to false for uploaded files
+        file // Added actual file reference for upload
+      });
+      if (!this.projectNameIsPractice) {
+        this.documents = this.documents.filter(doc => !doc.isStatic);
+      }
+    });
+  }
+
+  async submitForm(): Promise<void> {
     console.log('Form submitted:', this.requirementData);
-    if (!this.requirementData.selectedUseCase.includes('Generate Requirements from Documents')) {
 
+    if (this.selectedType !== 'Documents') {
       this.dataService.setRequirementData(this.requirementData);
       this.router.navigate(['/preview-download']);
+      return;
     }
-    else {
-      if (this.selectedFiles.length > 0) {
-        const blobUrls: string[] = [];
-        for (const file of this.selectedFiles) {
-          const res = await firstValueFrom(this.requirementService.uploadDocument(file));
-          if (res && res.url) {
-            blobUrls.push(file.name);
-          }
-        }
-        this.requirementData.documents = blobUrls;
-        this.requirementData.isDocumentsPreview = true;
-        this.dataService.setRequirementData(this.requirementData);
-        this.router.navigate(['/preview-download']);
+
+    if (this.documents.length === 0) return;
+
+    const uploadedUrls: string[] = [];
+
+    for (const doc of this.documents) {
+      if (!doc.file) {
+        uploadedUrls.push(doc.fileName);
+        continue;
       }
+
+
+
+      try {
+        const res = await firstValueFrom(this.requirementService.uploadDocument(doc.file));
+        if (res?.url) {
+          uploadedUrls.push(doc.fileName);
+        }
+      } catch (error) {
+        console.error(`Upload failed for ${doc.fileName}:`, error);
+      }
+    }
+
+    this.requirementData.documents = uploadedUrls;
+    this.requirementData.isDocumentsPreview = true;
+
+    this.dataService.setRequirementData(this.requirementData);
+    this.router.navigate(['/preview-download']);
+  }
+
+  redirectToHome() {
+    this.router.navigate(['/home']);
+  }
+
+
+
+  download(doc: { url: string; fileName: string }) {
+    const link = document.createElement('a');
+    link.href = doc.url;
+    link.download = doc.fileName;
+    link.click();
+  }
+
+  downloadDocument(doc: any) {
+    // Use FileSaver or simple anchor download
+    const link = document.createElement('a');
+    link.href = doc.url;
+    link.download = doc.name;
+    link.click();
+    fetch(doc.url)
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Failed to fetch the file: ${response.statusText}`);
+        }
+        return response.blob(); // Convert the response to a Blob
+      })
+      .then(blob => {
+        // Create a temporary anchor element to trigger the download
+        const anchor = document.createElement('a');
+        const objectUrl = URL.createObjectURL(blob);
+        anchor.href = objectUrl;
+        anchor.download = 'evoke_ai_prompts_library.pdf'; // Name the file
+        anchor.click();
+        URL.revokeObjectURL(objectUrl); // Cleanup after download
+      })
+      .catch(error => {
+        console.error('Error downloading the file:', error);
+      });
+
+  }
+  onUploadAudio(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files) return;
+
+    Array.from(input.files).forEach(file => {
+      const url = URL.createObjectURL(file);
+      this.audios.push({ fileName: file.name, url, isStatic: false, isActive: true, file });
+    });
+    if (!this.projectNameIsPractice) {
+      this.audios = this.audios.filter(a => !a.isStatic);
     }
   }
 
-    redirectToHome() {
-    this.router.navigate(['/home']);
+  get projectNameIsPractice(): boolean {
+    return this.requirementData.projectName === 'Pratice';
+  }
+  removeDocument(index: number): void {
+    this.documents.splice(index, 1);
+  }
+  removeAudio(index: number): void {
+    this.audios.splice(index, 1);
   }
 }
