@@ -122,7 +122,7 @@ export class AdminDashboardComponent implements OnInit {
     const tooltipEl = this.tooltipRefs.toArray()[index]?.nativeElement;
     const iconEl = this.iconRefs.toArray()[index]?.nativeElement;
   
-    if (!tooltipEl || !iconEl) return;
+    //if (!tooltipEl || !iconEl) return;
     this.tooltipStyles = {
       position: 'fixed',
       zIndex: '1000'
@@ -334,7 +334,18 @@ return this.filteredProjects.filter(project => {
   }
   
   get totalPages() {
-    return Math.ceil(this.filteredProjects.length / this.itemsPerPage);
+    const filtered = this.filteredProjects.filter(project => {
+    const statusMatch =
+      this.selectedStatuses.length === 0 ||
+      this.selectedStatuses.includes(project.project_status);
+
+    const dateMatch =
+      (!this.startDate || project.start_date >= this.startDate) &&
+      (!this.endDate || project.end_date <= this.endDate);
+
+    return statusMatch && dateMatch;
+  });
+    return Math.ceil(filtered.length / this.itemsPerPage);
   }
   
   goToPage(page: number) {
