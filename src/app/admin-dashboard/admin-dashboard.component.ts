@@ -25,7 +25,7 @@ export class AdminDashboardComponent implements OnInit {
   dropdownVisibleIndex: number | null = null;
   tooltipStyles: { [key: string]: string } = {};
   currentPage = 1;
-  itemsPerPage = 5;
+  itemsPerPage = 5 ;
   projectStatusCounts: { [key: string]: number } = {};
   statuses = ['Completed', 'In Progress', 'On Hold', 'Not Started'];
   selectedStatuses: string[] = [];
@@ -252,9 +252,9 @@ exportTableToExcel(): void {
   }
  closeFilterPopUp(): void {
     this.showTooltip = false;
-    this.selectedStatuses = [];
-  this.startDate = '';
-  this.endDate = '';
+   // this.selectedStatuses = [];
+  //this.startDate = '';
+  //this.endDate = '';
   }
  clearFilters() {
   this.selectedStatuses = [];
@@ -318,7 +318,9 @@ exportTableToExcel(): void {
 
   addSDLCPhase(projectId: number, phaseId: number): void {  }
   get paginatedProjects() {
-    return this.filteredProjects.filter(project => {
+     const start = (this.currentPage - 1) * this.itemsPerPage;
+   
+return this.filteredProjects.filter(project => {
       const statusMatch =
         this.selectedStatuses.length === 0 ||
         this.selectedStatuses.includes(project.project_status);
@@ -328,8 +330,7 @@ exportTableToExcel(): void {
         (!this.endDate || project.end_date <= this.endDate);
 
       return statusMatch && dateMatch;
-    });
-          
+    }).slice(start, start + this.itemsPerPage);
   }
   
   get totalPages() {
@@ -337,6 +338,7 @@ exportTableToExcel(): void {
   }
   
   goToPage(page: number) {
+    debugger;
     this.currentPage = page;
   }
 
