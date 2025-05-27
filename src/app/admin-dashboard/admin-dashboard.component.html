@@ -38,11 +38,13 @@
 
   <div class="onGoingProjectMainDiv">
       <div class="onGoingProjectDiv">Ongoing Projects</div>
-       <div class="onGoingProjectSubDiv">
+      <div class="projectContent"> 
+      <div class="onGoingProjectSubDiv">
               <div class="">
-                  <div>
-                      <input type="text" [(ngModel)]="searchText" placeholder="search" class="form-control onGoingProjectSpaceDiv" />
-                  </div>
+                  <div class="search-container">
+            <img src="assets/icons/search-normal.png" alt="search" class="search-icon" />
+            <input type="text" [(ngModel)]="searchText" placeholder="Search" class="form-control onGoingProjectSpaceDiv search-input" />
+              </div>
                   <div> </div>
               </div>
               <div class="searchSpaceDiv">
@@ -101,7 +103,7 @@
           </div>
 
 
-              <div style="width: 100%;">
+              <div class="projectTableDiv">
 
                 <table class="projectTable" id="myTable">
                     <thead class="projectTableHeaderDiv">
@@ -120,7 +122,7 @@
                             <td class="projectTableDataColText">{{ project.description }}</td>
                             <td class="projectTableDataColText">{{ project.start_date | date:'dd MMMM yyyy' }}</td>
                             <td class="projectTableDataColText">{{ project.end_date | date:'dd MMMM yyyy' }}</td>
-                            <td class="projectTableDataColText">{{ project.project_status }}</td>
+                            <td [ngClass]="['projectTableDataColText', cleanStatus(project.project_status)]">{{ project.project_status }}</td>
                             <td class="projectTableDataColText">
                               <div class="tooltip-wrapper" (click)="toggleTooltip(i, $event)" #iconRef>
                                 <i class="fas fa-ellipsis-v" [ngClass]="{ 'active-icon': dropdownVisibleIndex === i }"></i>
@@ -138,11 +140,12 @@
               </div>
 
               <div class="pagination-container">
-                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" class="page-link">Previous</button>
+                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" class="pageIconBtnCls"><img src="assets/icons/previous_page.png" alt="" class="pageIconCls" /></button>
                 <span *ngFor="let page of [].constructor(totalPages); let i = index">
-                  <button (click)="goToPage(i + 1)" [disabled]="currentPage === i + 1" class="page-link" [class.active]="currentPage === i + 1">{{ i + 1 }}</button>
+                  <button (click)="goToPage(i + 1)" [disabled]="currentPage === i + 1" class="btn" [class.active]="currentPage === i + 1">{{ i + 1 }}</button>
                 </span>
-                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" class="page-link">Next</button>
+                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" class="pageIconBtnCls"><img src="assets/icons/next_page.png" alt="" class="pageIconCls" /></button>
+              </div>
               </div>
           </div>
 

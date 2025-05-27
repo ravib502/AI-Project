@@ -388,4 +388,9 @@ return this.filteredProjects.filter(project => {
     });
   }
 
+  cleanStatus(status: string): string {
+    if (!status) return '';
+    return status.replace(/\s+/g, '');
+  }
+
 }
