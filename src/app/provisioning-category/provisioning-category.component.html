@@ -1,5 +1,399 @@
-<div class="container-fluid mt-4" [formGroup]="form" >
+<form class="container-fluid mt-4" [formGroup]="provisioningForm">
   <h3 class="text-center mb-4">{{this.category}} Provisioning</h3>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="service-box" formGroupName="projectDetails">
+        <h4>Project Details</h4>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Project Name</label>
+            <input type="text" formControlName="projectName" class="form-control" placeholder="e.g., evokeai" required>
+            <div *ngIf="provisioningForm.get('projectDetails.projectName')?.invalid && (provisioningForm.get('projectDetails.projectName')?.touched || provisioningForm.get('projectDetails.projectName')?.dirty)" class="text-danger">
+              <small *ngIf="provisioningForm.get('projectDetails.projectName')?.errors?.required">Project Name is required.</small>
+              <small *ngIf="provisioningForm.get('projectDetails.projectName')?.errors?.minlength">Minimum 3 characters required.</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Subscription ID</label>
+            <input type="text" formControlName="subscriptionId" class="form-control" placeholder="Enter Subscription ID">
+            <div *ngIf="provisioningForm.get('projectDetails.subscriptionId')?.invalid && (provisioningForm.get('projectDetails.subscriptionId')?.touched || provisioningForm.get('projectDetails.subscriptionId')?.dirty)" class="text-danger">
+              <small *ngIf="provisioningForm.get('projectDetails.subscriptionId')?.errors?.required">Subscription ID is required.</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Tenant ID</label>
+            <input type="text" formControlName="tenantId" class="form-control" placeholder="Enter Tenant ID">
+            <div *ngIf="provisioningForm.get('projectDetails.tenantId')?.invalid && (provisioningForm.get('projectDetails.tenantId')?.touched || provisioningForm.get('projectDetails.tenantId')?.dirty)" class="text-danger">
+              <small *ngIf="provisioningForm.get('projectDetails.tenantId')?.errors?.required">Tenant ID is required.</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Environment</label>
+            <select formControlName="environment" class="form-control" (change)="onSelectionChange($event)" >
+              <option value="custom">Custom</option>
+              <option value="dev">Development</option>
+              <option value="prod">Production</option>
+            </select>
+            <div *ngIf="provisioningForm.get('projectDetails.environment')?.invalid && (provisioningForm.get('projectDetails.environment')?.touched || provisioningForm.get('projectDetails.environment')?.dirty)" class="text-danger">
+              <small *ngIf="provisioningForm.get('projectDetails.environment')?.errors?.required">Environment is required.</small>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div *ngIf="isCustomEnv">
+              <label class="form-label">Custom Environment Name</label>
+              <input type="text" formControlName="customEnvironment" class="form-control" (change)="onCustomSelectionChange($event)" placeholder="e.g., staging, uat" />
+              <div *ngIf="provisioningForm.get('projectDetails.customEnvironment')?.invalid && (provisioningForm.get('projectDetails.customEnvironment')?.touched || provisioningForm.get('projectDetails.customEnvironment')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('projectDetails.customEnvironment')?.errors?.required">Custom Environment is required.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!--Resource Group-->
+  <div class="card">
+    <div class="card-body">
+      <h4>Resource Group</h4>
+      <div class="service-box" formGroupName="resourceGroup">
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" formControlName="name" [readonly]="makeReadonly()" placeholder="Auto-filled based on project name" [disabled]="isDisabled" />
+
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Region</label>
+            <select class="form-control" formControlName="region">
+              <option>East US</option>
+              <option>West Europe</option>
+              <option>Southeast Asia</option>
+            </select>
+            <div *ngIf="provisioningForm.get('resourceGroup.region')?.invalid && (provisioningForm.get('resourceGroup.region')?.touched || provisioningForm.get('resourceGroup.region')?.dirty)" class="text-danger">
+              <small *ngIf="provisioningForm.get('resourceGroup.region')?.errors?.required">Region is required.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <div class="row mb-3">
+        <div class="col-md-8">
+          <div class="service-box" formGroupName="keyOffering">
+            <label class="form-label">Key Offerings</label>
+            <div class="col-md-12 d-flex flex-wrap">
+              <div class="form-check me-3" *ngFor="let option of options">
+                <input class="form-check-input" type="checkbox"
+                       [value]="option.value"
+                       (change)="onCheckboxChange($event, option.value)"
+                       [checked]="isChecked(option.value)">
+                <label class="form-check-label">{{ option.label }}</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div *ngFor="let service of selectedServices">
+    <!--Storage Account-->
+    <div class="card" *ngIf="service === 'Storage Account'">
+      <div class="card-body">
+        <h4>Storage Account</h4>
+        <div class="service-box" formGroupName="storageAccount">
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Account Name</label>
+              <input type="text" class="form-control" formControlName="accountName" [readonly]="createServiceName('storageAccount')" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">SKU</label>
+              <select class="form-control" formControlName="sku">
+                <option value="" disabled selected>Select a plan</option>
+                <option>Standard_LRS</option>
+                <option>Standard_GRS</option>
+                <option>Premium_LRS</option>
+              </select>
+              <div *ngIf="provisioningForm.get('storageAccount.sku')?.invalid && (provisioningForm.get('storageAccount.sku')?.touched || provisioningForm.get('storageAccount.sku')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('storageAccount.sku')?.errors?.required">SKU Plan selection is required.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--App Service-->
+    <div class="card" *ngIf="service === 'AppService'">
+      <div class="card-body">
+        <h4>App Service</h4>
+        <div class="service-box" formGroupName="appService">
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">App Name</label>
+              <input type="text" class="form-control" formControlName="appName" [readonly]="createServiceName('appService')" />
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label">OS</label>
+              <select class="form-control" formControlName="os">
+                <option>Windows</option>
+                <option>Linux</option>
+              </select>
+              <div *ngIf="provisioningForm.get('appService.os')?.invalid && (provisioningForm.get('appService.os')?.touched || provisioningForm.get('appService.os')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('appService.os')?.errors?.required">OS selection is required.</small>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Language Stack</label>
+              <select class="form-control" formControlName="languageStack">
+                <option>.NET</option>
+                <option>Node.js</option>
+                <option>Python</option>
+              </select>
+              <div *ngIf="provisioningForm.get('appService.languageStack')?.invalid && (provisioningForm.get('appService.languageStack')?.touched || provisioningForm.get('appService.languageStack')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('appService.languageStack')?.errors?.required">Language Stack selection is required.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <div class="service-box" formGroupName="appService">
+              <label class="form-label">Plan SKU</label>
+              <select class="form-control" formControlName="planSku">
+                <option>B1</option>
+                <option>S1</option>
+                <option>P1V2</option>
+              </select>
+              <div *ngIf="provisioningForm.get('appService.planSku')?.invalid && (provisioningForm.get('appService.planSku')?.touched || provisioningForm.get('appService.planSku')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('appService.planSku')?.errors?.required">Language Stack selection is required.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Azure Kubernetes Service (AKS)-->
+    <div class="card" *ngIf="service === 'Azure Kubernetes Service (AKS)'">
+      <div class="card-body">
+        <h4>Azure Kubernetes Service (AKS)</h4>
+        <div class="service-box" formGroupName="aks">
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Cluster Name</label>
+              <input type="text" class="form-control" formControlName="clusterName" [readonly]="createServiceName('aks')" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Node Count</label>
+              <input type="text" class="form-control" formControlName="nodeCount" />
+              <div *ngIf="provisioningForm.get('aks.nodeCount')?.invalid && (provisioningForm.get('aks.nodeCount')?.touched || provisioningForm.get('aks.nodeCount')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('aks.nodeCount')?.errors?.required">Language Stack selection is required.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Azure Container Registry (ACR)-->
+    <div class="card" *ngIf="service === 'Azure Container Registry'">
+      <div class="card-body">
+        <h4>Azure Container Registry (ACR)</h4>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <div class="service-box" formGroupName="acr">
+              <label class="form-label">Registry Name</label>
+              <input formControlName="registryName" class="form-control" placeholder="Registry Name" [readonly]="createServiceName('registryName')" />
+              <div *ngIf="provisioningForm.get('acr.registryName').invalid && provisioningForm.get('acr.registryName').touched">
+                Registry Name is required
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Azure Key Vault-->
+    <div class="card" *ngIf="service === 'Azure Key Vault'">
+      <div class="card-body">
+        <h4>Azure Key Vault</h4>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <div class="service-box" formGroupName="keyVault">
+              <label class="form-label">Vault Name</label>
+              <input type="text" formControlName="vaultName" class="form-control" [readonly]="createServiceName('keyVault')" placeholder="e.g., evokevault" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Application Insights-->
+    <div class="card" *ngIf="service === 'Application Insights'">
+      <div class="card-body">
+        <h4>Application Insights</h4>
+        <div class="row mb-3">
+          <div class="col-md-4">
+            <div class="service-box" formGroupName="appInsights">
+              <label class="form-label">Name</label>
+              <input type="text" class="form-control" formControlName="name" [readonly]="createServiceName('appInsights')" placeholder="e.g., evokeai-insights" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Azure Monitor-->
+    <div class="card" *ngIf="service === 'Azure Monitor'">
+      <div class="card-body">
+        <div class="row mb-3">
+          <h4>Azure Monitor</h4>
+          <div class="col-md-4">
+            <div class="service-box" formGroupName="monitor">
+              <label class="form-label">Workspace Name</label>
+              <input type="text" class="form-control" formControlName="workspaceName" [readonly]="createServiceName('monitor')" placeholder="e.g., evokemonitor" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!--Azure Cognitive Search-->
+    <div class="card" *ngIf="service === 'Azure Cognitive Search'">
+      <div class="card-body">
+        <h4>Azure Cognitive Search</h4>
+        <div class="service-box" formGroupName="cognitiveSearch">
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Search Name</label>
+              <input type="text" formControlName="searchName" class="form-control" [readonly]="createServiceName('cognitiveSearch')" placeholder="e.g., evokesearch" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">SKU</label>
+              <select formControlName="sku" class="form-control">
+                <option>Basic</option>
+                <option>Standard</option>
+              </select>
+              <div *ngIf="provisioningForm.get('cognitiveSearch.sku')?.invalid && (provisioningForm.get('cognitiveSearch.sku')?.touched || provisioningForm.get('cognitiveSearch.sku')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('cognitiveSearch.sku')?.errors?.required">Language Stack selection is required.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cosmos DB -->
+    <div class="card" *ngIf="service === 'Cosmos DB'">
+      <div class="card-body">
+        <h4>Cosmos DB</h4>
+        <div class="service-box" formGroupName="cosmosDb">
+          <div class="row mb-3">
+            <div class="col-md-4">
+
+              <label class="form-label">Account Name</label>
+              <input type="text" formControlName="accountName" class="form-control" [readonly]="createServiceName('cosmosDb')" placeholder="e.g., evoke-cosmos" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">API</label>
+              <select formControlName="api" class="form-control">
+                <option>Core (SQL)</option>
+                <option>MongoDB</option>
+                <option>Cassandra</option>
+              </select>
+              <div *ngIf="provisioningForm.get('cosmosDb.api')?.invalid && (provisioningForm.get('cosmosDb.api')?.touched || provisioningForm.get('cosmosDb.api')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('cosmosDb.api')?.errors?.required">Language Stack selection is required.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Redis Cache -->
+    <div class="card" *ngIf="service === 'Azure Redis Cache'">
+      <div class="card-body">
+        <h4>Azure Redis Cache</h4>
+        <div class="service-box" formGroupName="redisCache">
+          <div class="row mb-3">
+            <div class="col-md-4">
+              <label class="form-label">Cache Name</label>
+              <input type="text" formControlName="cacheName" class="form-control" [readonly]="createServiceName('redisCache')" placeholder="e.g., evokeredis" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">SKU</label>
+              <select formControlName="sku" class="form-control">
+                <option>Basic</option>
+                <option>Standard</option>
+                <option>Premium</option>
+              </select>
+              <div *ngIf="provisioningForm.get('redisCache.sku')?.invalid && (provisioningForm.get('redisCache.sku')?.touched || provisioningForm.get('redisCache.sku')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('redisCache.sku')?.errors?.required">Language Stack selection is required.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Service Bus -->
+    <div class="card" *ngIf="service === 'Azure Service Bus'">
+      <div class="card-body">
+        <h4>Azure Service Bus</h4>
+        <div class="service-box" formGroupName="serviceBus">
+          <div class="row mb-3">
+            <div class="col-md-4">
+
+              <label class="form-label">Namespace Name</label>
+              <input type="text" class="form-control" formControlName="namespaceName" [readonly]="createServiceName('serviceBus')" placeholder="e.g., evokeservicebus" />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">SKU</label>
+              <select formControlName="sku" class="form-control">
+                <option>Basic</option>
+                <option>Standard</option>
+                <option>Premium</option>
+              </select>
+              <div *ngIf="provisioningForm.get('serviceBus.sku')?.invalid && (provisioningForm.get('serviceBus.sku')?.touched || provisioningForm.get('serviceBus.sku')?.dirty)" class="text-danger">
+                <small *ngIf="provisioningForm.get('serviceBus.sku')?.errors?.required">Language Stack selection is required.</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="text-center mt-4">
+    <button class="btn btn-primary me-3" (click)="downloadTerraformScript()">Download Terraform Script</button>
+    <button class="btn btn-success">Provision to DevOps</button>
+  </div>
+</form>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!--<div class="container-fluid mt-4" [formGroup]="form" >
+  <h3 class="text-center mb-4">{{this.category}} Provisioning</h4>
 
   <div class="card">
     <div class="card-body">
@@ -55,4 +449,4 @@
       </div>
     </div>
   </div>
-</div>
+</div>-->
