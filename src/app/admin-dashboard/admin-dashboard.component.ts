@@ -224,7 +224,7 @@ exportTableToExcel(): void {
         client_name: this.project.client_name,
         client_location: this.project. client_location
         }); // Populate form with project data
-    });  
+    }); 
     this.loadProjects();  
   }
   formatDate(dateString: string): string {
@@ -239,7 +239,7 @@ exportTableToExcel(): void {
   }
   getSelectedLabel(project_status: string) {
     debugger;
-    const option = this.projectStatusOptions.find(opt => opt.value === project_status);
+    const option = this.projectStatusOptions.find(opt => opt.label === project_status);
     return option?.label || '';
   }
   // Close dialog
