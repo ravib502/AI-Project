@@ -1,67 +1,80 @@
+
+<div class="container">
+  <h1 class="title">Development</h1>
+  <p class="subtitle"> What are you trying to build?</p>
   <div class="container">
-      <h1 class="title">Development</h1>
-       <p class="subtitle"> What are you trying to build?</p>
+    <div class="row">
+      <div class="col-sm-4">  
+        <div class="input-group">
+          <input type="text" class="form-control"    id="promptText" placeholder="What do you want to develop?">
+          <span class="input-group-btn">
+            <button class="btn btn-search" class="login-button" (click)="generateSolution()" type="button"><i class="fa fa-search fa-fw"></i>
+            </button>
+          </span>
+        </div>
+           <div style="margin-top: 20px;">
+          <table class="table-custom">
+            <thead>
+              <tr>
+                <th colspan="4">Prompt library</th>
+              </tr>
+              <tr>
+                <th>Technologies</th>
+                <th>Download</th>
+                <th>Version</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>.Net core Library </td>
+                <td>
+                  <button class="download-button" (click)="downloadPromptLibrary1()">
+                    <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
+                  </button>
+                </td>
+                <td>V1</td>
+              </tr>
+              <tr>
+                <td>Azure Library</td>
+                <td>
+                  <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 2')">
+                    <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
+                  </button>
+                </td>
+                <td>V1</td>
+              </tr>
+              <tr>
+                <td>SQL Library</td>
+                <td>
+                  <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 3')">
+                    <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
+                  </button>
+                </td>
+                <td>V1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <div class="col-sm-8">
+  <div class="output-container">
+    <h3>Generated Output  </h3>
 
-    <div class="custom-search-bar">
-      <input type="text"  id="promptText" class="search-input"  />
-      
-    <!-- <div class="button-wrapper">
-      <button type="button" class="login-button" (click)="improvePrompt()">Improve Prompt</button>
-    </div> -->
+    <!-- Empty Snippet on Initial Load -->
+    <div *ngIf="!result && !loading">
+      <pre><code class="language-typescript">// Generated code will appear here</code></pre>
     </div>
 
-        <div style="margin-top: 10px; display: flex; justify-content: center;">
-      <button type="button" class="login-button" (click)="generateSolution()">Generate Solution</button>
+    <!-- Spinner -->
+    <div *ngIf="loading" class="spinner-container">
+      <div class="spinner"></div>
     </div>
 
-<div class="output-container" *ngIf="result">
-  <h3>Generated Output:</h3>
-  <div class="output-box" [innerHTML]="formattedResult"></div>
+    <!-- Actual Result After Load -->
+    <div class="output-box" *ngIf="!loading && result" [innerHTML]="formattedResult"></div>
+  </div>
 </div>
-
-
-    <div style="margin-top: 20px;">
-      <table class="table-custom">
-        <thead>
-          <tr>
-            <th>Prompt Library</th>
-            <th>Technologies</th>
-            <th>Download</th>
-            <th>Version</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Library 1</td>
-            <td>C#, .NET, .NET Core, Angular</td>
-            <td>
-              <button class="download-button" (click)="downloadPromptLibrary1()">
-                <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
-              </button>
-            </td>
-            <td>V1</td>
-          </tr>
-          <tr>
-            <td>Library 2</td>
-            <td>Azure</td>
-            <td>
-              <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 2')">
-                <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
-              </button>
-            </td>
-            <td>V1</td>
-          </tr>
-          <tr>
-            <td>Library 3</td>
-            <td>SQL</td>
-            <td>
-              <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 3')">
-                <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
-              </button>
-            </td>
-            <td>V1</td>
-          </tr>
-        </tbody>
-      </table>
     </div>
   </div>
+
+</div>

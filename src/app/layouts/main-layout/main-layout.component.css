@@ -10,7 +10,7 @@
    /* Main Content */
    .main-content {
     flex: 1;
-    padding: 10px 75px 10px 75px;
+    padding: 5px;
     overflow-y: auto;
    font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: linear-gradient(to bottom right, #dbe8f6, #fee9fd);

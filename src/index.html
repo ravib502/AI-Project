@@ -19,4 +19,33 @@
 <body class="mat-typography">
   <app-root></app-root>
 </body>
+<script>
+  function copySingleCode(codeId, btn) {
+    const codeBlock = document.getElementById(codeId);
+    if (!codeBlock) return;
+
+    const text = codeBlock.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      // Reset all buttons (if needed)
+      document.querySelectorAll('.copy-btn').forEach(b => {
+        b.textContent = '📋';
+        b.disabled = false;
+      });
+
+      // Set copied state only for the clicked one
+      btn.textContent = 'Copied ✔️';
+      btn.disabled = true;
+
+      const pre = btn.closest('pre');
+      if (pre) pre.style.backgroundColor = '#e6ffed';
+
+      setTimeout(() => {
+        btn.textContent = '📋';
+        btn.disabled = false;
+        if (pre) pre.style.backgroundColor = '';
+      }, 2000);
+    });
+  }
+</script>
+
 </html>
