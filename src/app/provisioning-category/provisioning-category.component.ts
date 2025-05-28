@@ -22,7 +22,7 @@ export class ProvisioningCategoryComponent implements OnInit {
   selectedServices: any[] = [];
   selectedOption!: string;
   options: { label: string, value: string }[] = [];
-  // Default provisioning variables text
+  isenable: boolean = false;
   isDisabled: boolean = false;
   selectedValue: string = '';
   isCustomEnv: boolean = false;
@@ -89,20 +89,25 @@ export class ProvisioningCategoryComponent implements OnInit {
       }),
       storageAccount: this.fb.group({
         accountName: [''],
-        sku: ['', Validators.required]
+        sku: ['', Validators.required],
+        replication: ['', Validators.required]
       }),
       appService: this.fb.group({
         appName: [''],
         os: ['', Validators.required],
         languageStack: ['', Validators.required],
-        planSku: ['', Validators.required]
+        planSku: ['', Validators.required],
+        appPlanName: ['', Validators.required],
+        deploytype: ['', Validators.required]
       }),
       aks: this.fb.group({
         clusterName: [''],
-        nodeCount: [0, Validators.required]
+        nodeCount: [1, [Validators.required, Validators.min(1),Validators.max(3)]],
+        dns: ['', [Validators.required]]
       }),
       acr: this.fb.group({
-        registryName: ['', Validators.required]
+        registryName: ['', Validators.required],
+        sku: ['', Validators.required]
       }),
       keyVault: this.fb.group({
         vaultName: ['']
@@ -119,11 +124,14 @@ export class ProvisioningCategoryComponent implements OnInit {
       }),
       cosmosDb: this.fb.group({
         accountName: [''],
-        api: ['', Validators.required]
+        api: ['', Validators.required],
+        offertype: ['', Validators.required],
+        policy: ['', Validators.required]
       }),
       redisCache: this.fb.group({
         cacheName: [''],
-        sku: ['', Validators.required]
+        sku: ['', Validators.required] ,
+        cache: [0, [Validators.required, Validators.min(0), Validators.max(1)]]
       }),
       serviceBus: this.fb.group({
         namespaceName: [''],
@@ -134,6 +142,7 @@ export class ProvisioningCategoryComponent implements OnInit {
   //Environment Dropdown
   onSelectionChange(event: any) {
     this.envSelected = true;
+    this.isenable = (this.provisioningForm.get('projectDetails.projectName')?.value && this.provisioningForm.get('projectDetails.environment')?.value) ? true : false;
     const selectedEnv = event.target.value;
     if (selectedEnv == 'custom') {
       this.isCustomEnv = true;
@@ -145,37 +154,36 @@ export class ProvisioningCategoryComponent implements OnInit {
       this.provisioningForm.get('resourceGroup.name')?.setValue(`${this.provisioningForm.get('projectDetails.projectName')?.value}-${selectedEnv}-rg`)
     } 
   }
+
   //Custom environment
   onCustomSelectionChange(event: any) {
     this.isCustomEnv = true;
     this.provisioningForm.get('resourceGroup.name')?.setValue(`${this.provisioningForm.get('projectDetails.projectName')?.value}-${this.provisioningForm.get('projectDetails.customEnvironment')?.value}-rg`)
 
   }
+
   //Resource Grop Name creation
   makeReadonly(): boolean {
-      var env = this.environmentSelected()//(this.provisioningForm.get('projectDetails.environment')?.value == 'custom') ? (this.provisioningForm.get('projectDetails.customEnvironment')?.value) : null;
+    var env = this.environmentSelected();
       console.log("selected Environment", env)
         this.provisioningForm.get('projectDetails.projectName')?.valueChanges.subscribe((value: any) => {
           const resourceGroupControl = this.provisioningForm.get('resourceGroup.name');
           if (value && value.trim() !== '') {
-            // Set the resource group name if project name has a value
             resourceGroupControl?.setValue(`${value}-${env}-rg`);
           } else {
-            // Clear the resource group name if project name is empty
             resourceGroupControl?.setValue('');
           }
         });
       return !!this.provisioningForm.get('projectDetails.projectName')?.value;
   }
 
-
   onCheckboxChange(event: any,value:any) {
-    //const newformArray: FormArray = this.provisioningForm.get('KeyOfferings') as FormArray;
     if (event.target.checked) {
       this.selectedServices.push(event.target.value);
     }
     else {
       this.selectedServices = this.selectedServices.filter(item => item != value)
+      this.ServicesValueReset(value);      
     }
   }
 
@@ -192,32 +200,53 @@ export class ProvisioningCategoryComponent implements OnInit {
 
   createServiceName(ServicedName: string) {
     const ProjectName = this.provisioningForm.get('projectDetails.projectName').value;
-      var env = this.environmentSelected();
-      if (ServicedName == "storageAccount")
-        this.provisioningForm.get('storageAccount.accountName')?.setValue(`${ProjectName}${env}sa`)
-      if (ServicedName == "appService")
-        this.provisioningForm.get('appService.appName')?.setValue(`${ProjectName}-${env}-appsvc`)
-      if (ServicedName == "aks")
-        this.provisioningForm.get('aks.clusterName')?.setValue(`${ProjectName}-${env}-aks`)
-      if (ServicedName == "registryName")
-        this.provisioningForm.get('acr.registryName')?.setValue(`${ProjectName}${env}acr`)
-      if (ServicedName == "keyVault")
-        this.provisioningForm.get('keyVault.vaultName')?.setValue(`${ProjectName}${env}kv`)
-      if (ServicedName == "appInsights")
-        this.provisioningForm.get('appInsights.name')?.setValue(`${ProjectName}-${env}-ai`)
-      if (ServicedName == "monitor")
-        this.provisioningForm.get('monitor.workspaceName')?.setValue(`${ProjectName}-${env}-monitor`)
-      if (ServicedName == "cognitiveSearch")
-        this.provisioningForm.get('cognitiveSearch.searchName')?.setValue(`${ProjectName}${env}search`)
-      if (ServicedName == "cosmosDb")
-        this.provisioningForm.get('cosmosDb.accountName')?.setValue(`${ProjectName}-${env}-appsvc`)
-      if (ServicedName == "redisCache")
-        this.provisioningForm.get('redisCache.cacheName')?.setValue(`${ProjectName}${env}cosmos`)
-      if (ServicedName == "serviceBus")
-        this.provisioningForm.get('serviceBus.namespaceName')?.setValue(`${ProjectName}-${env}-sbus`)
-  }
+    const env = this.environmentSelected();
 
-  
+    switch (ServicedName) {
+      case 'storageAccount':
+        this.provisioningForm.get('storageAccount.accountName')?.setValue(`${ProjectName}${env}sa`);
+        break;
+      case 'appService':
+        this.provisioningForm.get('appService.appName')?.setValue(`${ProjectName}-${env}-appsvc`);
+        break;
+      case 'appServiceplan':
+        this.provisioningForm.get('appService.appPlanName')?.setValue(`${ProjectName}-${env}-appsvcplan`);
+        break;
+      case 'aks':
+        this.provisioningForm.get('aks.clusterName')?.setValue(`${ProjectName}-${env}-aks`);
+        this.provisioningForm.get('aks.dns')?.setValue(`${ProjectName}aksdns`);
+        break;
+      case 'registryName':
+        this.provisioningForm.get('acr.registryName')?.setValue(`${ProjectName}${env}acr`);
+        break;
+      case 'keyVault':
+        this.provisioningForm.get('keyVault.vaultName')?.setValue(`${ProjectName}${env}kv`);
+        break;
+      case 'appInsights':
+        this.provisioningForm.get('appInsights.name')?.setValue(`${ProjectName}-${env}-ai`);
+        break;
+      case 'monitor':
+        this.provisioningForm.get('monitor.workspaceName')?.setValue(`${ProjectName}-${env}-monitor`);
+        break;
+      case 'cognitiveSearch':
+        this.provisioningForm.get('cognitiveSearch.searchName')?.setValue(`${ProjectName}${env}search`);
+        break;
+      case 'cosmosDb':
+        this.provisioningForm.get('cosmosDb.accountName')?.setValue(`${ProjectName}-${env}-appsvc`);
+        break;
+      case 'redisCache':
+        this.provisioningForm.get('redisCache.cacheName')?.setValue(`${ProjectName}${env}cosmos`);
+        break;
+      case 'serviceBus':
+        this.provisioningForm.get('serviceBus.namespaceName')?.setValue(`${ProjectName}-${env}-sbus`);
+        break;
+      default:
+        // Optional: Handle unknown service name case
+        console.warn('Unknown Service Name:', ServicedName);
+        break;
+    }
+
+  }
 
   // Method to handle "Download Terraform Script" button click
   downloadTerraformScript(): void {
@@ -242,44 +271,60 @@ export class ProvisioningCategoryComponent implements OnInit {
           })
       }
     })
-    //const provisioningVariableArray: FormArray = this.form.get('provisioningVariables')?.value as FormArray;
-    //if (provisioningVariableArray!)
-    //  this.form.provisioningVariables = provisioningVariableArray;
-    //const formData = this.form.value;
-    //console.log("Collected form data: ", formData);
-    //if (this.downloadLink) {
-    //  this.provision.generateZip(formData).subscribe(
-    //    (response: Blob) => {
-    //      const url = window.URL.createObjectURL(response);
-    //      const a = document.createElement('a');
-    //      a.href = url;
-    //      a.download = 'terraform_workspace.zip';
-    //      a.click();
-    //      window.URL.revokeObjectURL(url);          
-    //      const formArray: FormArray = this.form.get('KeyOfferings') as FormArray;
-    //while (formArray.length !== 0) {
-    //  formArray.removeAt(0);
-    //}
-    //      this.form.reset();
-    //      this.form = this.fb.group({
-    //        location: [''],
-    //        projectName: [''],
-    //        organisation: [''],
-    //        subscriptionId: [''],
-    //        tenantId: [''],
-    //        resourceGroup: [''],
-    //        KeyOfferings: this.fb.array([]),
-    //        provisioningVariables: [this.defaultProvisioningVariables]
-    //      });
-    //    },
-    //    error => {
-    //      alert(`Download Failed: ${error.message}`);
-    //    }
-    //  );
-    //}
   }
+
+  ServicesValueReset(unCheckedService: string) {
+    switch (unCheckedService) {
+      case 'Storage Account':
+        this.provisioningForm.get('storageAccount.sku')?.reset('');
+        this.provisioningForm.get('storageAccount.replication')?.reset('');
+        break;
+      case 'AppService':
+        this.provisioningForm.get('appService.os')?.reset('');
+        this.provisioningForm.get('appService.languageStack')?.reset('');
+        this.provisioningForm.get('appService.planSku')?.reset('');
+        this.provisioningForm.get('appService.deploytype')?.reset('');
+        break;
+      case 'Azure Kubernetes Service (AKS)':
+        this.provisioningForm.get('aks.nodeCount')?.reset('');
+        break;
+      case 'Azure Container Registry':
+        this.provisioningForm.get('acr.registryName') ?.reset('');
+        this.provisioningForm.get('acr.sku') ?.reset('');
+        break;
+      case 'Azure Key Vault':
+        this.provisioningForm.get('keyVault.vaultName')?.reset('');
+        break;
+      case 'Application Insights':
+        this.provisioningForm.get('appInsights.name')?.reset('');
+        break;
+      case 'Azure Monitor':
+        this.provisioningForm.get('monitor.workspaceName')?.reset('');
+        break;
+      case 'Azure Cognitive Search':
+        this.provisioningForm.get('cognitiveSearch.sku')?.reset('');
+        break;
+      case 'Cosmos DB':
+        this.provisioningForm.get('cosmosDb.api')?.reset('');
+        this.provisioningForm.get('cosmosDb.offertype')?.reset('');
+        this.provisioningForm.get('cosmosDb.policy')?.reset('');
+        break;
+      case 'Azure Redis Cache':
+        this.provisioningForm.get('redisCache.sku')?.reset('');
+        this.provisioningForm.get('redisCache.cache')?.reset('');
+        break;
+      case 'Azure Service Bus':
+        this.provisioningForm.get('serviceBus.sku')?.reset('');
+        break;
+      default:
+        // Optional: You can add a default case if needed
+        console.warn('Unknown Service Name:', unCheckedService);
+        break;
+    }
+
+  }
+
   isChecked(value: string): boolean {
-    /*const formArray: FormArray = this.provisioningForm.get('KeyOfferings') as FormArray;*/
     return false; //this.provisioningForm.value.keyOffering.includes(value);
   }
 
