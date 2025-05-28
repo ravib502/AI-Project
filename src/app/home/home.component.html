@@ -35,9 +35,9 @@
               <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
             </div>
             <div class="card-metrics">
-              <div class="metric"><div class="card-number">18</div><div class="card-label">Total</div></div>
-              <div class="metric"><div class="card-number">15</div><div class="card-label">Inprogress</div></div>
-              <div class="metric"><div class="card-number">3</div><div class="card-label">Completed</div></div>
+              <div class="metric"><div class="card-number">{{ projectStatusCounts['In Progress']  + projectStatusCounts['Completed'] }}</div><div class="card-label">Total</div></div>
+              <div class="metric"><div class="card-number">{{ projectStatusCounts['In Progress'] }}</div><div class="card-label">Inprogress</div></div>
+              <div class="metric"><div class="card-number">{{ projectStatusCounts['Completed'] }}</div><div class="card-label">Completed</div></div>
             </div>
           </div>
           <div class="overview-card">

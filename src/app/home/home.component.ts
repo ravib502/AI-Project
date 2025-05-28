@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../services/auth.service'; 
 import { CommonModule } from '@angular/common'; // Import CommonModule if needed
+import { AdminDashboardService } from '../services/admin-dashboard.service';
 
 @Component({
   selector: 'app-home',
@@ -79,7 +80,8 @@ image: any; title: string; description: string; action: () => void;
 }[] = [];
   currentIndex = 0;
   visibleCount = 3; 
-  constructor(private router: Router,private authService: AuthService) {
+  projectStatusCounts: { [key: string]: number } = {};
+  constructor(private router: Router,private authService: AuthService,private adminService: AdminDashboardService) {
     this.updateVisibleCatalogues();
   }
 
@@ -104,6 +106,7 @@ image: any; title: string; description: string; action: () => void;
   ngOnInit(): void {
     this.authService.userRole$.subscribe((role) => {
       this.role = role;
+      this.countProjectStatuses();
     });
 
     this.authService.username$.subscribe((username) => {
@@ -130,7 +133,7 @@ image: any; title: string; description: string; action: () => void;
     this.router.navigate(['/developement']);
   }
 
-  
+
   navigateToTesting(): void {
       this.router.navigate(['/testing']);
   }
@@ -154,5 +157,14 @@ image: any; title: string; description: string; action: () => void;
   logout(): void {
     this.authService.logout(); // Update login state to false
     this.router.navigate(['/login']); // Navigate to the login page
+  }
+   countProjectStatuses() {
+    this.adminService.getProjects().subscribe((response:any) => {
+      this.projectStatusCounts = response.data.reduce((acc: any, project:any) => {
+      let status = project.project_status;
+      acc[status] = (acc[status] || 0) + 1;
+      return acc;
+    }, {} as { [key: string]: number });
+    });     
   }
 }
