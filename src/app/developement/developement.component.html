@@ -6,13 +6,22 @@
     <div class="row">
       <div class="col-sm-4">  
         <div class="input-group">
-          <input type="text" class="form-control"    id="promptText" placeholder="What do you want to develop?">
+          <input type="text" class="form-control"   [(ngModel)]="promptText"   id="promptText" placeholder="What do you want to develop?">
           <span class="input-group-btn">
             <button class="btn btn-search" class="login-button" (click)="generateSolution()" type="button"><i class="fa fa-search fa-fw"></i>
             </button>
           </span>
         </div>
-           <div style="margin-top: 20px;">
+
+        <div class="row predefined-prompts">
+  <div class="col-md-12" *ngFor="let prompt of predefinedPrompts">
+    <div class="card prompt-card" (click)="selectPrompt(prompt.text)">
+      <h5 class="prompt-title">{{ prompt.title }}</h5>
+      <p class="prompt-description">{{ prompt.text }}</p>
+    </div>
+  </div>
+</div>
+           <div style="margin-top: 5px;">
           <table class="table-custom">
             <thead>
               <tr>
@@ -56,9 +65,9 @@
           </table>
         </div>
       </div>
-    <div class="col-sm-8">
-  <div class="output-container">
-    <h3>Generated Output  </h3>
+    <div class="col-sm-8" style="max-height: 530px; max-width: 100%; overflow: auto;">
+  <div class="output-container" [ngStyle]="{ height: (!result && !loading) ? '500px' : 'auto' }">
+    <h3>Generated Output</h3>
 
     <!-- Empty Snippet on Initial Load -->
     <div *ngIf="!result && !loading">

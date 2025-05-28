@@ -7,6 +7,7 @@ import { marked } from 'marked';
 import 'prismjs';
 import 'prismjs/components/prism-typescript';
 import 'prismjs/components/prism-javascript';
+import { FormsModule } from '@angular/forms';
 
 declare const Prism: any;
 
@@ -15,7 +16,7 @@ declare const Prism: any;
   templateUrl: './developement.component.html',
   styleUrls: ['./developement.component.css'],
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,FormsModule],
 })
 export class DevelopementComponent implements OnInit, AfterViewChecked {
   lastGeneratedSolution: string = '';
@@ -165,4 +166,19 @@ get formattedResult(): SafeHtml {
       })
       .catch(error => console.error('Error downloading the file:', error));
   }
+  predefinedPrompts = [
+  {
+    title: 'Employee Wellness Software-as-a-Service',
+    text: 'A solution for HR management specializing in employee wellness tracking and mental health support.',
+  },
+  {
+    title: 'Inventory Management System',
+    text: 'Manage and track inventory levels, orders, and supply chain operations for internal company use.',
+  },
+];
+
+selectPrompt(text: string): void {
+  this.promptText = text;
+}
+
 }
