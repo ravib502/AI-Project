@@ -140,12 +140,27 @@
               </div>
 
               <div class="pagination-container">
+                
                 <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" class="pageIconBtnCls"><img src="assets/icons/previous_page.png" alt="" class="pageIconCls" /></button>
                 <span *ngFor="let page of [].constructor(totalPages); let i = index">
                   <button (click)="goToPage(i + 1)" [disabled]="currentPage === i + 1" class="btn" [class.active]="currentPage === i + 1">{{ i + 1 }}</button>
                 </span>
                 <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" class="pageIconBtnCls"><img src="assets/icons/next_page.png" alt="" class="pageIconCls" /></button>
-              </div>
+               
+                <div  class="d-flex justify-content-between align-items-center mb-3 flex-wrap ms-auto">
+                <div style="padding-right: 50px;">Showing {{ startEntry }} to {{ endEntry }} of {{ totalRecords }} entries</div>
+                <div class="">
+                  <label>
+                    Show
+                    <select (change)="onPageSizeChange($event)" [value]="itemsPerPage">
+                      <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+                    </select>
+                  </label>
+                </div>
+                </div>
+                </div>
+              
+
               </div>
           </div>
 
