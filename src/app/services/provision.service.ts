@@ -1,17 +1,26 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { FormGroup } from '@angular/forms';
+import { Observable, Subscription } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ProvisionService {
-  
+
   private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Provision'; // Update with your actual API URL
 
+  private subscriptions: Subscription[] = [];
   constructor(private http: HttpClient) { }
 
-  generateZip(data: any): Observable<Blob> {
-    return this.http.post(`${this.apiUrl}/Download`, data, { responseType: 'blob' });
+  generateZip(data: string): Observable<Blob> {
+    return this.http.post(`${this.apiUrl}/Download`, data, {
+      headers: new HttpHeaders({
+        'Content-Type': 'application/json' // <-- this might be missing or wrong
+      }),
+      responseType: 'blob' // if downloading a file
+    });
   }
+
+ 
 }
