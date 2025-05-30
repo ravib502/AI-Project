@@ -24,11 +24,6 @@ export class RequirementGatheringComponent {
   constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
 
   selectedFiles: { file: File; name: string; size: number; progress: number }[] = [];
-  isAzureDialogOpen = false; // State to control modal visibility
-  boards: string[] = []; // List of boards
-  userStories: string[] = []; // List of user stories based on selected board
-  selectedBoard: string | null = null; // Selected board
-  selectedUserStory: string | null = null; // Selected user story
   requirementData: any = {
     documents: null,
     manualInput: '',
@@ -162,7 +157,30 @@ export class RequirementGatheringComponent {
     this.router.navigate(['/home']);
   }
 
+  onUploadAudio(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files) return;
 
+    Array.from(input.files).forEach(file => {
+      const url = URL.createObjectURL(file);
+      this.audios.push({ fileName: file.name, url, isStatic: false, isActive: true, file });
+    });
+    if (!this.projectNameIsPractice) {
+      this.audios = this.audios.filter(a => !a.isStatic);
+    }
+  }
+
+  get projectNameIsPractice(): boolean {
+    return this.requirementData.projectName === 'Pratice';
+  }
+  removeDocument(index: number): void {
+    this.documents.splice(index, 1);
+  }
+  removeAudio(index: number): void {
+    this.audios.splice(index, 1);
+  }
+
+  
 
   download(doc: { url: string; fileName: string }) {
     const link = document.createElement('a');
@@ -197,27 +215,5 @@ export class RequirementGatheringComponent {
         console.error('Error downloading the file:', error);
       });
 
-  }
-  onUploadAudio(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (!input.files) return;
-
-    Array.from(input.files).forEach(file => {
-      const url = URL.createObjectURL(file);
-      this.audios.push({ fileName: file.name, url, isStatic: false, isActive: true, file });
-    });
-    if (!this.projectNameIsPractice) {
-      this.audios = this.audios.filter(a => !a.isStatic);
-    }
-  }
-
-  get projectNameIsPractice(): boolean {
-    return this.requirementData.projectName === 'Pratice';
-  }
-  removeDocument(index: number): void {
-    this.documents.splice(index, 1);
-  }
-  removeAudio(index: number): void {
-    this.audios.splice(index, 1);
   }
 }
