@@ -462,3 +462,17 @@ code, pre {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+.predefined-prompts {
+  margin-bottom: 0px;
+}
+
+.prompt-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 1px;
+  margin: 5px 0;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+  background-color: #fff;
+}

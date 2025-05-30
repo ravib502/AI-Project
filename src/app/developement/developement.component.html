@@ -12,16 +12,17 @@
             </button>
           </span>
         </div>
+        <h5><b>Sample Perdefined Prompts</b></h5>
 
         <div class="row predefined-prompts">
   <div class="col-md-12" *ngFor="let prompt of predefinedPrompts">
     <div class="card prompt-card" (click)="selectPrompt(prompt.text)">
-      <h5 class="prompt-title">{{ prompt.title }}</h5>
+      <b class="prompt-title">{{ prompt.title }}</b>
       <p class="prompt-description">{{ prompt.text }}</p>
     </div>
   </div>
 </div>
-           <div style="margin-top: 5px;">
+           <div style="margin-top: 2px;">
           <table class="table-custom">
             <thead>
               <tr>
