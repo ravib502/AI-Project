@@ -189,7 +189,7 @@ select {
 }
 
 .d-flex.gap-4 {
-  gap: 2rem;
+  gap: 10rem;
 }
 .form-check-input {
   margin-top: 0 !important;
@@ -226,6 +226,7 @@ select {
   font-weight: 400;
   font-size: 14px;
 }
+
 
 
 

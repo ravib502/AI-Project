@@ -19,7 +19,7 @@
               </select>
             </div>
          <!-- Integration Tool Selection -->
-<div class="form-group mt-2">
+        <div class="form-group mt-2">
   <label class="form-label">Select Integration Tool:</label>
   <div class="d-flex border p-3 rounded align-items-center gap-4">
     <div class="form-check d-flex align-items-center m-0">
@@ -51,7 +51,7 @@
       </label>
     </div>
   </div>
-</div>
+        </div>
             <div *ngIf="displayProvideInputTextBox" class="form-group mt-2">
             <label for="manualInput" class="form-label">Write/Modify Context</label>
             <div class="input-group">
@@ -120,16 +120,36 @@
         </div>
 
         <div class="form-group mt-3">
-    <label for="tasksDropdown" class="form-label">Select Task:</label>
-    <select
+    <div class="d-flex align-items-center gap-3">
+      <label class="form-label mb-0 m-0" for="generateToggle">Do you want to generate test cases of tasks?</label>
+      <div class="form-check form-switch m-0">
+        <input
+          type="checkbox"
+          id="generateToggle"
+          class="form-check-input"
+          [(ngModel)]="generateTestCases"
+          [ngModelOptions]="{standalone: true}"
+        />
+        <label for="generateToggle" class="form-check-label mb-0 ms-2">
+          {{ generateTestCases ? 'Yes' : 'No' }}
+        </label>
+      </div>
+    </div>
+</div>
+
+   <div class="form-group mt-3">
+  <label for="tasksDropdown" class="form-label">Select Task:</label>
+  <select
     id="tasksDropdown"
     class="form-control"
+    [disabled]="!generateTestCases"
     [ngModelOptions]="{ standalone: true }"
-    [(ngModel)]="selectedTask"
+    [(ngModel)]="selectedTaskId"
   >
-    <option *ngFor="let task of tasks" [value]="task">{{ task }}</option>
-  </select> 
-   </div>
+    <option [value]="null" disabled selected></option>
+      <option *ngFor="let task of tasks" [value]="task.id">{{ task.title }}</option>
+  </select>
+</div>
       </div>
       <div class="modal-footer">
         <button class="btn btn-primary" type="button" (click)="confirmAzureSelection()">Confirm</button>

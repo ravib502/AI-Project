@@ -27,17 +27,19 @@ export class TestingComponent {
   isAzureDialogOpen = false; // State to control modal visibility
   boards: string[] = []; // List of boards
    userStories: { id: number; title: string; description: string }[] = [];
-  tasks: string[] = [];
+ tasks: { id: number; title: string; state: string }[] = [];
   selectedBoard: string | null = null; // Selected board
   selectedUserStory: string | null = null; // Selected user story
   selectedUserStoryId: number | null = null;
   selectedTask: string | null = null;
-  requirementData: any = {
-    documents: null,
-    manualInput: '',
-    selectedUseCase: [] as string[],
-    fromPage: 'testing'
-  };
+requirementData: any = {
+  documents: null,
+  manualInput: '',
+  selectedUseCase: [] as string[],
+  fromPage: 'testing'
+};
+generateTestCases: boolean = false;
+selectedTaskId: string | null = null;
   useCases: string[] = ['Generate Requirements from Project Goal', 'Generate Requirements from Documents', 'Generate User stories', 'Generate Test Cases for Use Case'];
 
 ngOnInit(): void {
@@ -109,20 +111,23 @@ ngOnInit(): void {
 
   // Confirm the selection
   confirmAzureSelection(): void {
-    const selectedStory = this.userStories.find(
-  s => s.id === Number(this.selectedUserStoryId)
-);
-     console.log('Selected User Story:', selectedStory);
-    if (selectedStory && this.selectedBoard ) {
-      this.requirementData.manualInput = this.removeHTMLTagsUsingTextContent(selectedStory.description);
-    } 
-    else {
-      this.requirementData.manualInput = 'No board or user story selected.';
-    }
+const selectedStory = this.userStories.find(
+    s => s.id === Number(this.selectedUserStoryId)
+  );
+  const selectedTask = this.tasks.find(
+    t => t.id === Number(this.selectedTaskId)
+  );
 
-    console.log('Selected Board:', this.selectedBoard);
-    console.log('Selected User Story ID:', this.selectedUserStoryId);
-    this.closeAzureDialog();
+  if (selectedTask) {
+    this.requirementData.manualInput = selectedTask.title;
+  } else if (selectedStory && this.selectedBoard) {
+    this.requirementData.manualInput = this.removeHTMLTagsUsingTextContent(selectedStory.description);
+  } else {
+    this.requirementData.manualInput = 'No board, user story, or task selected.';
+  }
+
+  this.closeAzureDialog();
+
   }
 
   async submitForm() {
@@ -147,9 +152,13 @@ onUserStoryChange(): void {
       console.log('Tasks API response:', taskData);
       const tasks = Array.isArray(taskData) ? taskData : taskData?.value ?? [];
       // Now each task is { Id, Title, State }
-      this.tasks = tasks
-        .filter((task: any) => task.title)
-        .map((task: any) => task.title);
+    this.tasks = tasks
+      .filter((task: any) => task.title)
+      .map((task: any) => ({
+        id: task.id,
+        title: task.title,
+        state: task.state
+      }));
     });
   }
 }
