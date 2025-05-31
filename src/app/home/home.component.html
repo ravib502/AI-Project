@@ -9,21 +9,6 @@
       <div class="header-subtitle">
         Welcome {{ username??"Admin" }}!
       </div>
-      <!-- <div class="custom-search-bar">
-        <img src="assets/icons/search-normal.png" alt="Search" class="search-icon" />
-        <input type="text" class="search-input" placeholder="Search" />
-      </div> -->
- 
-      <!--Tabs-->
- <!--      <div class="tabs">
-        <div class="tab active">Recent:</div>
-        <div class="tab">Analysis & Design</div>
-        <div class="tab">Planning</div>
-        <div class="tab">Testing</div>
-        <div class="tab">Research</div>
-        <div class="tab">Provisioning</div>
-      </div>  -->
- 
       <!-- Overview Section -->
       <div class="overview-section">
         <div class="overview-title" style="margin-bottom: 10px;">Overview</div>
@@ -81,7 +66,6 @@
 
         </div>
       </div>
- 
       <!-- Catalog Section -->
       <div class="catalog-container">
         <div class="catalog-header">
@@ -107,36 +91,11 @@
                 <div class="continue-text" (click)="catalog.action()">Continue <img src="assets/icons/arrow-right.png" class="nav-arrow"/></div>
               </div>
             </div>
+               <!-- Empty card placeholders to fill remaining slots -->
+           <div class="cat-card empty-card" *ngFor="let _ of getEmptySlots()"></div>
           </div>
         </div>
       </div>
      
-      <!-- Contact Support -->
-      <!-- <div class="contact-support">
-        <h2 class="support-title">Contact Support</h2>
-        <div class="support-options">
-          <div class="support-card">
-            <div class="support-icon"><div class="icon-placeholder"><img src="assets/icons/chat.png"></div></div>
-            <div class="support-content">
-              <div class="support-heading">Live Chat</div>
-              <div class="support-description">Chat with agent for immediate help.</div>
-            </div>
-          </div>
-          <div class="support-card">
-            <div class="support-icon"><div class="icon-placeholder"><img src="assets/icons/mail.png"></div></div>
-            <div class="support-content">
-              <div class="support-heading">Email Support</div>
-              <div class="support-description">Email us and we’ll get back within 24hr.</div>
-            </div>
-          </div>
-          <div class="support-card">
-            <div class="support-icon"><div class="icon-placeholder small"><img src="assets/icons/call.png"></div></div>
-            <div class="support-content">
-              <div class="support-heading">Phone Support</div>
-              <div class="support-description">Call our support team for urgent issues.</div>
-            </div>
-          </div>
-        </div>
-      </div> -->
     </div>
   </div>

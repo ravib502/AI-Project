@@ -86,7 +86,10 @@ image: any; title: string; description: string; action: () => void;
   }
 
   updateVisibleCatalogues(): void {
-    this.visibleCatalogues = this.catalogues.slice(this.currentIndex, this.currentIndex + this.visibleCount);
+     this.visibleCatalogues = this.catalogues.slice(
+      this.currentIndex,
+      Math.min(this.currentIndex + this.visibleCount, this.catalogues.length)
+    );
   }
 
   scrollLeft(): void {
@@ -97,11 +100,26 @@ image: any; title: string; description: string; action: () => void;
   }
  
   scrollRight(): void {
-    if (this.currentIndex + this.visibleCount < this.catalogues.length) {
-      this.currentIndex = Math.min(this.catalogues.length - this.visibleCount, this.currentIndex + this.visibleCount);
-      this.updateVisibleCatalogues();
+    const nextIndex = this.currentIndex + this.visibleCount;
+
+    if (nextIndex < this.catalogues.length) {
+      this.currentIndex = nextIndex;
+    } else if (this.currentIndex + this.visibleCount < this.catalogues.length) {
+      this.currentIndex = this.catalogues.length - (this.catalogues.length % this.visibleCount);
     }
+
+    // Adjust if fewer than visibleCount cards remain
+    if (this.currentIndex >= this.catalogues.length) {
+      this.currentIndex = this.catalogues.length - this.visibleCount;
+    }
+
+    this.updateVisibleCatalogues();
   }
+
+  getEmptySlots(): any[] {
+  const missing = this.visibleCount - this.visibleCatalogues.length;
+  return Array(missing > 0 ? missing : 0).fill(null);
+}
 
   ngOnInit(): void {
     this.authService.userRole$.subscribe((role) => {
