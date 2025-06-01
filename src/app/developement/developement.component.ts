@@ -168,13 +168,11 @@ get formattedResult(): SafeHtml {
   }
   predefinedPrompts = [
   {
-    title: 'Employee Wellness Software-as-a-Service',
-    text: 'A solution for HR management specializing in employee wellness tracking and mental health support.',
+    text: ' Create an interface for global error handling middleware in a .NET Core Web API project to catch and log exceptions, and return a user-friendly error message for API errors.',
   },
   {
-    title: 'Inventory Management System',
-    text: 'Manage and track inventory levels, orders, and supply chain operations for internal company use.',
-  },
+    text: ' Create a controller with all the relevant endpoints. Every endpoint should have the complete list of catch blocks to catch the exceptions of 400,401, 403, 404, 413 and 500 status codes and return the result in the form of actionresult.',
+  }
 ];
 
 selectPrompt(text: string): void {

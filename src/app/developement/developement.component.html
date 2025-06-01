@@ -1,23 +1,25 @@
-
+<div class="main-layout">
 <div class="container">
-  <h1 class="title">Development</h1>
-  <p class="subtitle"> What are you trying to build?</p>
+  <h2 class="title">Development</h2>
   <div class="container">
-    <div class="row">
-      <div class="col-sm-4">  
-        <div class="input-group">
-          <input type="text" class="form-control"   [(ngModel)]="promptText"   id="promptText" placeholder="What do you want to develop?">
+  <div class="row" style="margin-top: 20px;">
+  <div class="col-sm-12">
+            <div class="input-group">
+          <input type="text" class="form-control"   [(ngModel)]="promptText"   id="promptText" placeholder="What are you trying to build?">
           <span class="input-group-btn">
             <button class="btn btn-search" class="login-button" (click)="generateSolution()" type="button"><i class="fa fa-search fa-fw"></i>
             </button>
           </span>
         </div>
-        <h5><b>Sample Perdefined Prompts</b></h5>
+  </div></div>
+    <div class="row" style="margin-top: 20px;"> 
+      <div class="col-sm-4">  
+
+        <h4>Prompts</h4>
 
         <div class="row predefined-prompts">
   <div class="col-md-12" *ngFor="let prompt of predefinedPrompts">
     <div class="card prompt-card" (click)="selectPrompt(prompt.text)">
-      <b class="prompt-title">{{ prompt.title }}</b>
       <p class="prompt-description">{{ prompt.text }}</p>
     </div>
   </div>
@@ -66,9 +68,10 @@
           </table>
         </div>
       </div>
-    <div class="col-sm-8" style="max-height: 530px; max-width: 100%; overflow: auto;">
+  
+    <div class="col-sm-8" style="max-height: 550px; max-width: 100%; overflow: auto;">
+    <h4>Generated Output</h4>
   <div class="output-container" [ngStyle]="{ height: (!result && !loading) ? '500px' : 'auto' }">
-    <h3>Generated Output</h3>
 
     <!-- Empty Snippet on Initial Load -->
     <div *ngIf="!result && !loading">
@@ -87,4 +90,5 @@
     </div>
   </div>
 
+</div>
 </div>
