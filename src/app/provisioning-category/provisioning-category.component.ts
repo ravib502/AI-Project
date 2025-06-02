@@ -26,7 +26,8 @@ export class ProvisioningCategoryComponent implements OnInit {
   isDisabled: boolean = false;
   selectedValue: string = '';
   isCustomEnv: boolean = false;
-    envSelected: boolean =false;
+  envSelected: boolean = false;
+  serviceOpted: number = 1;
   constructor(private route: ActivatedRoute, private fb: FormBuilder, private provision: ProvisionService) { }
 
   ngOnInit(): void {
@@ -102,7 +103,7 @@ export class ProvisioningCategoryComponent implements OnInit {
       }),
       aks: this.fb.group({
         clusterName: [''],
-        nodeCount: [1, [Validators.required, Validators.min(1),Validators.max(3)]],
+        nodeCount: [0, [Validators.required, Validators.min(1),Validators.max(3)]],
         dns: ['', [Validators.required]]
       }),
       acr: this.fb.group({
@@ -125,7 +126,7 @@ export class ProvisioningCategoryComponent implements OnInit {
       cosmosDb: this.fb.group({
         accountName: [''],
         api: ['', Validators.required],
-        offertype: ['', Validators.required],
+        offerType: ['', Validators.required],
         policy: ['', Validators.required]
       }),
       redisCache: this.fb.group({
@@ -142,7 +143,6 @@ export class ProvisioningCategoryComponent implements OnInit {
   //Environment Dropdown
   onSelectionChange(event: any) {
     this.envSelected = true;
-    this.isenable = (this.provisioningForm.get('projectDetails.projectName')?.value && this.provisioningForm.get('projectDetails.environment')?.value) ? true : false;
     const selectedEnv = event.target.value;
     if (selectedEnv == 'custom') {
       this.isCustomEnv = true;
@@ -153,6 +153,13 @@ export class ProvisioningCategoryComponent implements OnInit {
       this.provisioningForm.get('projectDetails.customEnvironment')?.setValue('');
       this.provisioningForm.get('resourceGroup.name')?.setValue(`${this.provisioningForm.get('projectDetails.projectName')?.value}-${selectedEnv}-rg`)
     } 
+  }
+
+  isenableKeyOffer():boolean {
+    const projectName = this.provisioningForm.get('projectDetails.projectName')?.value;
+    const environment = this.provisioningForm.get('projectDetails.environment')?.value;
+
+    return !!(projectName && environment);
   }
 
   //Custom environment
@@ -179,11 +186,14 @@ export class ProvisioningCategoryComponent implements OnInit {
 
   onCheckboxChange(event: any,value:any) {
     if (event.target.checked) {
+      this.serviceOpted = this.serviceOpted+1;
       this.selectedServices.push(event.target.value);
+      
     }
     else {
       this.selectedServices = this.selectedServices.filter(item => item != value)
-      this.ServicesValueReset(value);      
+      this.serviceOpted = this.serviceOpted-1;
+      this.ServicesValueReset(value);
     }
   }
 
@@ -250,27 +260,30 @@ export class ProvisioningCategoryComponent implements OnInit {
 
   // Method to handle "Download Terraform Script" button click
   downloadTerraformScript(): void {
-
-    this.provisioningForm.markAllAsTouched();
     const newformData = this.provisioningForm.value;
-    console.log("newly created form ", newformData)
     console.log("converted Json data ", JSON.stringify(newformData))
+    if (this.provisioningForm.valid) {
+      this.provision.generateZip(JSON.stringify(newformData)).subscribe((response: Blob) => {
+        console.log("Response from BackEnd APi", response);
+        if (this.downloadLink) {
+          this.provision.generateZip(newformData).subscribe(
+            (response: Blob) => {
+              const url = window.URL.createObjectURL(response);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'terraform_workspace.zip';
+              a.click();
+              window.URL.revokeObjectURL(url);
+              this.provisioningForm.reset();
 
-    this.provision.generateZip(JSON.stringify(newformData)).subscribe((response: Blob) => {
-      console.log("Response from BackEnd APi", response);
-      if (this.downloadLink) {
-        this.provision.generateZip(newformData).subscribe(
-          (response: Blob) => {
-            const url = window.URL.createObjectURL(response);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'terraform_workspace.zip';
-            a.click();
-            window.URL.revokeObjectURL(url);
-            this.provisioningForm.reset();
-          })
-      }
-    })
+              this.provisioningForm.removeAt(0);
+            })
+        }
+      })
+    }
+    else {
+      console.log("form is not valid")
+    }
   }
 
   ServicesValueReset(unCheckedService: string) {
@@ -335,8 +348,5 @@ export class ProvisioningCategoryComponent implements OnInit {
     // Logic to trigger provisioning to DevOps
     alert('Provisioning to DevOps has been initiated!');
   }
-
- 
- 
 
 }

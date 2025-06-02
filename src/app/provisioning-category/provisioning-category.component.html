@@ -7,7 +7,7 @@
       <div class="service-box" formGroupName="projectDetails">
         <div class="row mb-3">
           <div class="col-md-4">
-            <label class="form-label">Project Name</label>
+            <label class="form-label">Project Name <span style="color: red">*</span></label>
             <input type="text" formControlName="projectName" class="form-control" placeholder="e.g., evokeai" required>
             <div *ngIf="provisioningForm.get('projectDetails.projectName')?.invalid && (provisioningForm.get('projectDetails.projectName')?.touched || provisioningForm.get('projectDetails.projectName')?.dirty)" class="text-danger">
               <small *ngIf="provisioningForm.get('projectDetails.projectName')?.errors?.required">Project Name is required.</small>
@@ -15,21 +15,22 @@
             </div>
           </div>
           <div class="col-md-4">
-            <label class="form-label">Subscription ID</label>
+            <label class="form-label">
+              Subscription ID <span style="color: red">*</span></label>
             <input type="text" formControlName="subscriptionId" class="form-control" placeholder="Enter Subscription ID">
             <div *ngIf="provisioningForm.get('projectDetails.subscriptionId')?.invalid && (provisioningForm.get('projectDetails.subscriptionId')?.touched || provisioningForm.get('projectDetails.subscriptionId')?.dirty)" class="text-danger">
               <small *ngIf="provisioningForm.get('projectDetails.subscriptionId')?.errors?.required">Subscription ID is required.</small>
             </div>
           </div>
           <div class="col-md-4">
-            <label class="form-label">Tenant ID</label>
+            <label class="form-label">Tenant ID <span style="color: red">*</span></label>
             <input type="text" formControlName="tenantId" class="form-control" placeholder="Enter Tenant ID">
             <div *ngIf="provisioningForm.get('projectDetails.tenantId')?.invalid && (provisioningForm.get('projectDetails.tenantId')?.touched || provisioningForm.get('projectDetails.tenantId')?.dirty)" class="text-danger">
               <small *ngIf="provisioningForm.get('projectDetails.tenantId')?.errors?.required">Tenant ID is required.</small>
             </div>
           </div>
           <div class="col-md-4">
-            <label class="form-label">Environment</label>
+            <label class="form-label">Environment <span style="color: red">*</span></label>
             <select formControlName="environment" class="form-control" (change)="onSelectionChange($event)">
               <option value="custom">Custom</option>
               <option value="dev">Development</option>
@@ -41,7 +42,7 @@
           </div>
           <div class="col-md-4">
             <div *ngIf="isCustomEnv">
-              <label class="form-label">Custom Environment Name</label>
+              <label class="form-label">Custom Environment Name <span style="color: red">*</span></label>
               <input type="text" formControlName="customEnvironment" class="form-control" (change)="onCustomSelectionChange($event)" placeholder="e.g., staging, uat" />
               <div *ngIf="provisioningForm.get('projectDetails.customEnvironment')?.invalid && (provisioningForm.get('projectDetails.customEnvironment')?.touched || provisioningForm.get('projectDetails.customEnvironment')?.dirty)" class="text-danger">
                 <small *ngIf="provisioningForm.get('projectDetails.customEnvironment')?.errors?.required">Custom Environment is required.</small>
@@ -50,6 +51,7 @@
           </div>
         </div>
       </div>
+      <span style="color:red">* Please provide Project Name and Environment variables to enable Services Options</span>
     </div>
   </div>
   <!--Resource Group-->
@@ -64,7 +66,7 @@
 
           </div>
           <div class="col-md-4">
-            <label class="form-label">Region</label>
+            <label class="form-label">Region <span style="color: red">*</span></label>
             <select class="form-control" formControlName="region">
               <option>East US</option>
               <option>West Europe</option>
@@ -80,7 +82,7 @@
   </div>
 
   <!--Key Offering-->
-  <div *ngIf="isenable">
+  <div *ngIf="isenableKeyOffer()">
     <div class="card">
       <div class="card-body">
         <div class="row mb-3">
@@ -459,7 +461,7 @@
 
   </div>
 
-  <div class="text-center mt-4">
+  <div class="text-center mt-4" *ngIf="serviceOpted >1">
     <button class="btn btn-primary me-3" (click)="downloadTerraformScript()">Download Terraform Script</button>
     <button class="btn btn-success">Provision to DevOps</button>
   </div>

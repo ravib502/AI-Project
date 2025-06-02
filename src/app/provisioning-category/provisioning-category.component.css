@@ -3,3 +3,11 @@ select {
   -webkit-appearance: listbox;
   -moz-appearance: button-arrow-down;
 }
+h2,h4 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+span{
+    font-size:13px;
+    margin-bottom:10px;
+}
