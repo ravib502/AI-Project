@@ -234,8 +234,9 @@
    justify-content: flex-start; 
    align-items: flex-start; 
    gap: 12px; 
-   display: flex;
    padding-left: 20px;
+   padding-right: 20px;
+   display: flex;
    width: 100%;
    
 }
@@ -248,6 +249,7 @@
   letter-spacing: 0.48px; 
   word-wrap: break-word;
   margin-top: 10px;
+ 
 }
 .onGoingProjectSubDiv{
   width: 100%; 
@@ -257,6 +259,7 @@
   display: inline-flex;
   padding: 15px;  
   cursor: pointer;
+   border-radius: 5px;
 }
 .onGoingProjectSpaceDiv{
   width: 300px; 
@@ -284,7 +287,7 @@
 .filterSpaceDiv{
   width: 100px; 
   height: 48px; 
-  padding-left: 40px; 
+  padding-left: 35px; 
   padding-right: 20px; 
   padding-top: 16px; 
   padding-bottom: 16px; 
@@ -300,7 +303,7 @@
 width: 20px; 
 height: 22px; 
 position: relative; 
-overflow: hidden;
+overflow: visible;
 }
 .exportDiv{
 width: 20px; 
@@ -392,10 +395,10 @@ padding-left: 20px;
 .dropdown-tooltip {
   background-color: #fff;
   border: 1px solid #ccc;
-  border-radius: 6px;
+  border-radius: 4px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
   padding: 8px 0;
-  min-width: 140px;
+  min-width: 100px;
   white-space: nowrap;
 }
 
@@ -423,67 +426,11 @@ padding-left: 20px;
 }
 .pagination-container {
   display: flex;
-  justify-content: center;
+  justify-content: left;
   padding: 10px;
   gap: 5px;
   flex-wrap: wrap;
 }
-
-.page-link {
-  display: inline-block;
-  padding: 8px 14px;
-  margin: 0 2px;
-  border: 1px solid #ddd;
-  color: #007bff;
-  text-decoration: none;
-  border-radius: 4px;
-  transition: background-color 0.3s, color 0.3s;
-}
-
-.page-link:hover {
-  background-color: #007bff;
-  color: white;
-  cursor: pointer;
-}
-
-.page-link.active {
-  background-color: #007bff;
-  color: white;
-  border-color: #007bff;
-  font-weight: bold;
-}
-.alert {
-  padding: 10px;
-  margin-top: 10px;
-  border-radius: 4px;
-  font-weight: bold;
-  color: #fff;
-}
-
-.success-alert {
-  background-color: #4caf50;
-}
-
-.status-filters {
-  margin-bottom: 15px;
-}
-
-.status-filters label {
-  margin-right: 15px;
-  display: inline-block;
-}
-
-.filter-icon {
-  cursor: pointer;
-  display: inline-block;
-  font-size: 18px;
-  padding: 4px;
-  background-color: #f2f2f2;
-  border-radius: 4px;
-  margin-bottom: 10px;
-  user-select: none;
-}
-
 .tooltip-box {
   position: absolute;
   top: 33%;           
@@ -574,5 +521,73 @@ padding-left: 20px;
 .tooltip-container {
   position: relative;
   display: inline-block;
+}
+.search-container {
+  position: relative;
+  width: 100%;
+}
+
+.search-icon {
+  position: absolute;
+  top: 50%;
+  left: 10px; /* distance from left edge */
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  pointer-events: none; /* allows clicks to go to the input */
+}
+
+.search-input {
+  padding-left: 35px; /* leave space for the icon */
+  height: 36px;
+  font-size: 14px;
+   cursor: pointer;
+}
+
+.pageIconCls {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  padding: 10px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  border: 1px solid #E5E5E5;
+}
+
+.pageIconBtnCls {
+    display: flex;
+    width: 32px;
+    height: 36px !important;
+    padding: 10px;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    border-radius: 8px;
+    border: 2px solid #E5E5E5;
+}
+.projectContent{
+  width: 100%;
+  background: white;
+  border-radius: 10px;
+} 
+.projectTableDiv{
+    width: 99%;
+    padding-bottom: 20px;
+    padding-left: 15px;
+
+}
+.InProgress{
+  color: #FF8D29;
+}
+.Completed{
+  color: #00B252;
+}
+.OnHold{
+  color: #4685FF;
+}
+.NotStarted{
+  color: #4685FF;
 }
 /*New Screen css ended*/

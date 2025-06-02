@@ -1,5 +1,5 @@
 .title {
-  margin-top: 10px;
+  margin-top: 30px;
   color: #161616;
 text-align: center;
 font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -249,7 +249,8 @@ box-sizing: border-box;
 
 .card {
   flex: 1 1 0;
-  padding: 16px 20px;
+  padding: 5px;
+  margin: 1px;
   background: white;
   box-shadow: 0px 2px 20px rgba(82, 88, 102, 0.05);
   overflow: hidden;
@@ -284,12 +285,10 @@ align-items: flex-start;
 .login-button {
   display: flex;
   height: 40px;
-  width: 200px;
   padding: 21px 24px;
   justify-content: center;
   align-items: center;
   gap: 8px;
-  border-radius: 16px;
   background: linear-gradient(90deg, #2BAEFF 0%, #2B59FF 50%, #6E2BFF 100%);
   color: #FFF;
   text-align: center;
@@ -373,8 +372,8 @@ align-items: flex-start;
 
 
 .output-container {
-  margin: 1rem;
-  padding: 1rem;
+  margin: 0.5rem;
+  padding: 0.5rem;
   background-color: #ffffff;
   border-radius: 10px;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
@@ -384,10 +383,10 @@ align-items: flex-start;
 
 .output-box {
   background: #1e1e1e;
-  color: #dcdcdc;
+  color:  #ffffff;
   font-family: 'Fira Code', monospace;
   border-radius: 8px;
-  padding: 1rem;
+  padding: 0.5rem;
   overflow-x: auto;
   white-space: pre-wrap;
 }
@@ -399,7 +398,81 @@ align-items: flex-start;
   overflow-x: auto;
 }
 
-.output-box code {
-  color: #c5c5c5;
+.output-box code {  
+  color: #ffffff;
   font-family: 'Fira Code', monospace;
+}
+
+
+pre {
+  background-color: #ffffff;
+  padding: 1em;
+  border-radius: 6px;
+  position: relative;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  overflow: auto;
+}
+
+.copy-btn {
+  pointer-events: auto;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 12px;
+  padding: 4px 8px;
+  cursor: pointer;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+}
+
+
+/* Success background for copied code */
+pre.copied {
+  background-color: #ffffff !important;
+}
+
+/* Prevent button from affecting layout */
+pre > .copy-btn {
+  pointer-events: auto;
+}
+
+code, pre {
+  font-family: 'Courier New', monospace !important;
+}
+
+.spinner-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 20px 0;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 5px solid rgba(0, 0, 0, 0.1);
+  border-top-color: #3498db; /* Customize spinner color */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.predefined-prompts {
+  margin-bottom: 0px;
+}
+
+.prompt-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 1px;
+  margin: 5px 0;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease;
+  background-color: #fff;
 }

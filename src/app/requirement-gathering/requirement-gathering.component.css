@@ -147,6 +147,12 @@ select {
   gap: 20px;
   align-items: center;
   margin-bottom: 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  height: 60px; /* Set a fixed height, adjust as needed */
+  min-height: 48px; /* Optional: ensures a minimum height */
+  box-sizing: border-box;
+  padding-left: 5px;
 }
 
 .document-item {

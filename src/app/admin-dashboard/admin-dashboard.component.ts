@@ -26,12 +26,14 @@ export class AdminDashboardComponent implements OnInit {
   tooltipStyles: { [key: string]: string } = {};
   currentPage = 1;
   itemsPerPage = 5 ;
+  totalRecords = 50;
   projectStatusCounts: { [key: string]: number } = {};
   statuses = ['Completed', 'In Progress', 'On Hold', 'Not Started'];
   selectedStatuses: string[] = [];
   showTooltip = false;
   startDate: string = '';
   endDate: string = '';
+  pageSizeOptions = [5, 10, 25, 50];
   @ViewChild('icon', { static: false }) iconRef!: ElementRef;
   @ViewChild('tooltip', { static: false }) tooltipRef!: ElementRef;
   
@@ -139,6 +141,7 @@ export class AdminDashboardComponent implements OnInit {
   loadProjects(userId: number = 0): void {
     this.adminService.getProjects().subscribe((response:any) => {
       this.projects = response.data; 
+      this.totalRecords = response.data.length;
       this.countProjectStatuses(this.projects);
     });
   }
@@ -224,7 +227,7 @@ exportTableToExcel(): void {
         client_name: this.project.client_name,
         client_location: this.project. client_location
         }); // Populate form with project data
-    });  
+    }); 
     this.loadProjects();  
   }
   formatDate(dateString: string): string {
@@ -239,7 +242,7 @@ exportTableToExcel(): void {
   }
   getSelectedLabel(project_status: string) {
     debugger;
-    const option = this.projectStatusOptions.find(opt => opt.value === project_status);
+    const option = this.projectStatusOptions.find(opt => opt.label === project_status);
     return option?.label || '';
   }
   // Close dialog
@@ -349,7 +352,6 @@ return this.filteredProjects.filter(project => {
   }
   
   goToPage(page: number) {
-    debugger;
     this.currentPage = page;
   }
 
@@ -365,6 +367,14 @@ return this.filteredProjects.filter(project => {
       acc[status] = (acc[status] || 0) + 1;
       return acc;
     }, {} as { [key: string]: number });
+  }
+   get startEntry() {
+    return (this.currentPage - 1) * this.itemsPerPage + 1;
+  }
+
+  get endEntry() {
+    const end = this.currentPage * this.itemsPerPage;
+    return end > this.totalRecords ? this.totalRecords : end;
   }
   sortBy(column: string) {
     if (this.sortColumn === column) {
@@ -388,4 +398,14 @@ return this.filteredProjects.filter(project => {
     });
   }
 
+  cleanStatus(status: string): string {
+    if (!status) return '';
+    return status.replace(/\s+/g, '');
+  }
+
+  onPageSizeChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    this.itemsPerPage = +value;
+    this.currentPage = 1;
+  }
 }

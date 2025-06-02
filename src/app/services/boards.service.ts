@@ -19,4 +19,9 @@ export class BoardsService {
     const params = new HttpParams().set('project', board);
     return this.http.get(`${this.apiUrl}userstories`, { params });
   }
+
+getTasksfromAzureBoard(userStoryId: number): Observable<any> {
+  const params = new HttpParams().set('userStoryId', userStoryId);
+  return this.http.get(`${this.apiUrl}tasks`, { params });
+}
 }

@@ -26,15 +26,20 @@ export class TestingComponent {
  projects: string[] = [];
   isAzureDialogOpen = false; // State to control modal visibility
   boards: string[] = []; // List of boards
-  userStories: string[] = []; // List of user stories based on selected board
+   userStories: { id: number; title: string; description: string }[] = [];
+ tasks: { id: number; title: string; state: string }[] = [];
   selectedBoard: string | null = null; // Selected board
   selectedUserStory: string | null = null; // Selected user story
-  requirementData: any = {
-    documents: null,
-    manualInput: '',
-    selectedUseCase: [] as string[],
-    fromPage: 'testing'
-  };
+  selectedUserStoryId: number | null = null;
+  selectedTask: string | null = null;
+requirementData: any = {
+  documents: null,
+  manualInput: '',
+  selectedUseCase: [] as string[],
+  fromPage: 'testing'
+};
+generateTestCases: boolean = false;
+selectedTaskId: string | null = null;
   useCases: string[] = ['Generate Requirements from Project Goal', 'Generate Requirements from Documents', 'Generate User stories', 'Generate Test Cases for Use Case'];
 
 ngOnInit(): void {
@@ -82,14 +87,20 @@ ngOnInit(): void {
 
   // Handle board selection change
   onBoardChange(): void {
-    this.userStories = [];
-    if (this.selectedBoard) {
-      this.boardsService.getUserStoriesfromAzureBoard(this.selectedBoard).subscribe((data) => {
-        this.userStories = data.map((board: { fields: { 'System.Title': any; }; }) => board.fields['System.Title']);
-      });
-    } else {
-      this.userStories = []; // Clear user stories if no board is selected
-    }
+  this.userStories = [];
+  this.tasks = [];
+  this.selectedUserStoryId = null;
+  if (this.selectedBoard) {
+    this.boardsService.getUserStoriesfromAzureBoard(this.selectedBoard).subscribe((data) => {
+      console.log('User stories API response:', data);
+      const stories = Array.isArray(data) ? data : data?.value ?? [];
+      this.userStories = stories.map((story: any) => ({
+        id: story.fields['System.Id'],
+        title: story.fields['System.Title'],
+        description: story.fields['System.Description'] ?? ''
+      }));
+    });
+  }
   }
 
   removeHTMLTagsUsingTextContent(html: string): string {
@@ -100,27 +111,23 @@ ngOnInit(): void {
 
   // Confirm the selection
   confirmAzureSelection(): void {
-    if (this.selectedBoard && this.selectedUserStory) {
-      // Populate the "Provide Input" field with pre-filled text
-      this.boardsService.getUserStoriesfromAzureBoard(this.selectedBoard).subscribe((data) => {
-        var userStory = data.filter((board: { fields: { 'System.Title': any; }; }) => board.fields['System.Title'] === this.selectedUserStory);
-        if (userStory[0].fields['System.Description'] == null || userStory[0].fields['System.Description'] == undefined) {
-          this.requirementData.manualInput = '';
-        }
-        else {
-          this.requirementData.manualInput = this.removeHTMLTagsUsingTextContent(userStory[0].fields['System.Description']);
-        }
-      });
-    } else if (this.selectedBoard) {
-      this.requirementData.manualInput = `Board: ${this.selectedBoard}`;
-    } else {
-      this.requirementData.manualInput = 'No board or user story selected.';
-    }
-    console.log('Selected Board:', this.selectedBoard);
-    console.log('Selected User Story:', this.selectedUserStory);
+const selectedStory = this.userStories.find(
+    s => s.id === Number(this.selectedUserStoryId)
+  );
+  const selectedTask = this.tasks.find(
+    t => t.id === Number(this.selectedTaskId)
+  );
 
-    // Perform any action with the selected board and user story
-    this.closeAzureDialog();
+  if (selectedTask) {
+    this.requirementData.manualInput = selectedTask.title;
+  } else if (selectedStory && this.selectedBoard) {
+    this.requirementData.manualInput = this.removeHTMLTagsUsingTextContent(selectedStory.description);
+  } else {
+    this.requirementData.manualInput = 'No board, user story, or task selected.';
+  }
+
+  this.closeAzureDialog();
+
   }
 
   async submitForm() {
@@ -133,4 +140,26 @@ ngOnInit(): void {
   redirectToHome() {
     this.router.navigate(['/home']);
   }
+
+onUserStoryChange(): void {
+  this.tasks = [];
+  const selectedStory = this.userStories.find(
+    s => s.id === Number(this.selectedUserStoryId)
+  );
+  console.log(selectedStory, this.selectedUserStoryId);
+  if (selectedStory) {
+    this.boardsService.getTasksfromAzureBoard(selectedStory.id).subscribe((taskData) => {
+      console.log('Tasks API response:', taskData);
+      const tasks = Array.isArray(taskData) ? taskData : taskData?.value ?? [];
+      // Now each task is { Id, Title, State }
+    this.tasks = tasks
+      .filter((task: any) => task.title)
+      .map((task: any) => ({
+        id: task.id,
+        title: task.title,
+        state: task.state
+      }));
+    });
+  }
+}
 }

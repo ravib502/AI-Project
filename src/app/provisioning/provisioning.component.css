@@ -6,10 +6,10 @@ body {
 }
 
 .container {
-  padding: 40px 20px;
-  max-width: 1200px;
+  max-width: 100%;
   margin: auto;
   text-align: center;
+  margin-top: 40px;
 }
 .title {
   margin-top: 10px;
@@ -43,7 +43,7 @@ letter-spacing: 0.72px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
   padding: 24px;
   flex: 1 1 300px;
-  max-width: 360px;
+  max-width: 400px;
   text-align: left;
 }
 

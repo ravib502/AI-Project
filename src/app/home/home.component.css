@@ -158,6 +158,10 @@
   flex: 1;
 }
 
+.empty-card {
+  visibility: hidden; /* Keeps layout but hides content */
+}
+
 .cat-card-title {
   color: #161616;
   font-family: 'Urbanist', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;

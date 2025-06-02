@@ -1,9 +1,11 @@
+  <div class="main-layout">
+     <div class="form-card">
 <form class="container-fluid mt-4" [formGroup]="provisioningForm">
   <h3 class="text-center mb-4">{{this.category}} Provisioning</h3>
 
   <div class="card">
     <div class="card-body">
-      <h2>Project Details</h2>
+      <h5>Project Details</h5>
       <div class="service-box" formGroupName="projectDetails">
         <div class="row mb-3">
           <div class="col-md-4">
@@ -29,6 +31,8 @@
               <small *ngIf="provisioningForm.get('projectDetails.tenantId')?.errors?.required">Tenant ID is required.</small>
             </div>
           </div>
+          </div>
+              <div class="row mb-3">
           <div class="col-md-4">
             <label class="form-label">Environment <span style="color: red">*</span></label>
             <select formControlName="environment" class="form-control" (change)="onSelectionChange($event)">
@@ -49,15 +53,15 @@
               </div>
             </div>
           </div>
+          </div>
         </div>
       </div>
       <span style="color:red">* Please provide Project Name and Environment variables to enable Services Options</span>
     </div>
-  </div>
   <!--Resource Group-->
   <div class="card">
     <div class="card-body">
-      <h4>Resource Group</h4>
+      <h5>Resource Group</h5>
       <div class="service-box" formGroupName="resourceGroup">
         <div class="row mb-3">
           <div class="col-md-4">
@@ -466,3 +470,5 @@
     <button class="btn btn-success">Provision to DevOps</button>
   </div>
 </form>
+</div>
+  </div>

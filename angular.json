@@ -32,9 +32,12 @@
             "styles": [
               "@angular/material/prebuilt-themes/azure-blue.css",
               "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "node_modules/prismjs/themes/prism.css",
               "src/styles.css"
             ],
-            "scripts": []
+            "scripts": [
+               "node_modules/prismjs/prism.js"
+            ]
           },
           "configurations": {
             "production": {

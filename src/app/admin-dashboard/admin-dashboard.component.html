@@ -38,11 +38,13 @@
 
   <div class="onGoingProjectMainDiv">
       <div class="onGoingProjectDiv">Ongoing Projects</div>
-       <div class="onGoingProjectSubDiv">
+      <div class="projectContent"> 
+      <div class="onGoingProjectSubDiv">
               <div class="">
-                  <div>
-                      <input type="text" [(ngModel)]="searchText" placeholder="search" class="form-control onGoingProjectSpaceDiv" />
-                  </div>
+                  <div class="search-container">
+            <img src="assets/icons/search-normal.png" alt="search" class="search-icon" />
+            <input type="text" [(ngModel)]="searchText" placeholder="Search" class="form-control onGoingProjectSpaceDiv search-input" />
+              </div>
                   <div> </div>
               </div>
               <div class="searchSpaceDiv">
@@ -101,7 +103,7 @@
           </div>
 
 
-              <div style="width: 100%;">
+              <div class="projectTableDiv">
 
                 <table class="projectTable" id="myTable">
                     <thead class="projectTableHeaderDiv">
@@ -120,7 +122,7 @@
                             <td class="projectTableDataColText">{{ project.description }}</td>
                             <td class="projectTableDataColText">{{ project.start_date | date:'dd MMMM yyyy' }}</td>
                             <td class="projectTableDataColText">{{ project.end_date | date:'dd MMMM yyyy' }}</td>
-                            <td class="projectTableDataColText">{{ project.project_status }}</td>
+                            <td [ngClass]="['projectTableDataColText', cleanStatus(project.project_status)]">{{ project.project_status }}</td>
                             <td class="projectTableDataColText">
                               <div class="tooltip-wrapper" (click)="toggleTooltip(i, $event)" #iconRef>
                                 <i class="fas fa-ellipsis-v" [ngClass]="{ 'active-icon': dropdownVisibleIndex === i }"></i>
@@ -138,16 +140,34 @@
               </div>
 
               <div class="pagination-container">
-                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" class="page-link">Previous</button>
+                
+                <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1" class="pageIconBtnCls"><img src="assets/icons/previous_page.png" alt="" class="pageIconCls" /></button>
                 <span *ngFor="let page of [].constructor(totalPages); let i = index">
-                  <button (click)="goToPage(i + 1)" [disabled]="currentPage === i + 1" class="page-link" [class.active]="currentPage === i + 1">{{ i + 1 }}</button>
+                  <button (click)="goToPage(i + 1)" [disabled]="currentPage === i + 1" class="btn" [class.active]="currentPage === i + 1">{{ i + 1 }}</button>
                 </span>
-                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" class="page-link">Next</button>
+                <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages" class="pageIconBtnCls"><img src="assets/icons/next_page.png" alt="" class="pageIconCls" /></button>
+               
+                <div  class="d-flex justify-content-between align-items-center mb-3 flex-wrap ms-auto">
+                <div style="padding-right: 50px; font-size: 14px;">Showing {{ startEntry }} to {{ endEntry }} of {{ totalRecords }} entries</div>
+                <div style="font-size: 14px;">
+                  <label>
+                    Show
+                    <select 
+                      (change)="onPageSizeChange($event)" 
+                      [value]="itemsPerPage"
+                      style="border-radius: 8px;padding-left: 4px; border: 1px solid #ccc;"
+                    >
+                      <option *ngFor="let size of pageSizeOptions" [value]="size">{{ size }}</option>
+                    </select>
+                  </label>
+                </div>
+                </div>
+                </div>
+              
+
               </div>
           </div>
-
-          </div>
-
+</div>
 </div>
 
 

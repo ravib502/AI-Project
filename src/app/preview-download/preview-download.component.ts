@@ -70,13 +70,7 @@ fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean
 
         const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim(); // Remove code fences
 
-      // Append the message to cumulative HTML content
       this.messageContent += `\n\n${cleanMessage}`;
-
-      // IMPORTANT: The GPT output contains HTML, so do NOT run marked.parse() again
-      // Just use rawMessage as HTML content in your preview
-
-      // Construct iframe-safe HTML preview page with custom CSS
       const previewHTML = `
         <!DOCTYPE html>
         <html lang="en">
@@ -147,24 +141,49 @@ fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean
   });
 }
   
-  generateRequirementForMultipleDocuments(
+generateRequirementForMultipleDocuments(
   input: string,
   isRequirements: boolean,
-  isTestCases: boolean,
-  pendingDocuments: number
-) {
-  this.isLoaded = false;
+  isTestCases: boolean
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
+      next: (data) => {
+        const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+        const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+        resolve(cleanMessage);
+      },
+      error: (error) => {
+        console.error('Error fetching requirements:', error);
+        reject(error);
+      }
+    });
+  });
+}
 
-  this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
-    next: (data) => {
-      const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
-      const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim(); // Remove code fences
+async analyzeAllDocuments() {
+  try {
+    if (this.blobUrls.length === 0) return;
 
-      // Append the message to cumulative HTML content
-      this.messageContent += `\n\n${cleanMessage}`;
+    this.isLoaded = false;
+    const allAnalyzedContents: string[] = [];
 
-      if (pendingDocuments === 0) {
-        // Embed the full HTML in an iframe
+    for (const blobUrl of this.blobUrls) {
+      const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+      allAnalyzedContents.push(JSON.stringify(analyzed));
+    }
+
+    // Combine all analyzed contents into one payload (can use separator if needed)
+    const combinedInput = allAnalyzedContents.join('\n---\n');
+
+    // Call generateRequirements ONCE
+    this.requirementService.generateRequirements(combinedInput, true, false).subscribe({
+      next: (data) => {
+        const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+        const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+        this.messageContent = cleanMessage;
+
+        // Generate preview
         const fullHtml = `
           <!DOCTYPE html>
           <html>
@@ -178,7 +197,7 @@ fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean
             </style>
           </head>
           <body>
-            ${this.messageContent}
+            ${cleanMessage}
           </body>
           </html>
         `;
@@ -189,37 +208,21 @@ fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean
         this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
         this.isDocumentsPreview = false;
         this.isLoaded = true;
+      },
+      error: (error) => {
+        console.error('Error generating requirements:', error);
+        this.isLoaded = true;
       }
-    },
-    error: (error) => {
-      console.error('Error fetching requirements:', error);
-      this.isLoaded = true;
-    }
-  });
+    });
+
+  } catch (error) {
+    console.error('Error analyzing documents:', error);
+    this.isLoaded = true;
+  }
 }
 
 
-  async analyzeAllDocuments() {
-    try {
-      if (this.blobUrls.length > 0) {
-        var pendingDocuments = this.blobUrls.length;
-        this.isLoaded = false;
-        this.blobUrls.forEach(async element => {
-          const blobUrl = element;
-          const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-          const content = JSON.stringify(analyzed); // Convert analyzed object into string input
-          pendingDocuments = pendingDocuments - 1;
-          this.generateRequirementForMultipleDocuments(content, true, false, pendingDocuments);
-        });
-      }
-    }
-    catch (error) {
-      console.error('Error analyzing documents:', error);
-      this.isLoaded = true;
-    }
-  }
-
-  async analyzeSingleDocument(blobUrl: string) {
+async analyzeSingleDocument(blobUrl: string) {
     try {
       if (blobUrl) {
         this.isLoaded = false;
@@ -233,8 +236,6 @@ fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean
       this.isLoaded = true;
     }
   }
-
-
 
 async downloadDocument() {
   if (!this.messageContent) {
@@ -412,11 +413,12 @@ async downloadDocument() {
   }
 }
 
-syncToDevOps() {
+  syncToDevOps() {
     // Here you can implement API call to sync to Azure DevOps
     console.log('Syncing document to Azure DevOps...');
     alert('Sync to DevOps functionality coming soon!');
   }
+
   back() {
     console.log(this.fromPage);
     if (this.fromPage === 'testing') {
