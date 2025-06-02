@@ -3,11 +3,12 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../services/auth.service'; 
 import { CommonModule } from '@angular/common'; // Import CommonModule if needed
 import { AdminDashboardService } from '../services/admin-dashboard.service';
-
+import { NgChartsModule } from 'ng2-charts';
+import { ChartData, ChartOptions, ChartTypeRegistry, ChartType  } from 'chart.js';
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule,RouterModule],
+  imports: [CommonModule,RouterModule,NgChartsModule],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'] // Corrected property name
 })
@@ -81,6 +82,22 @@ image: any; title: string; description: string; action: () => void;
   currentIndex = 0;
   visibleCount = 3; 
   projectStatusCounts: { [key: string]: number } = {};
+
+   pieChartType: 'pie' = 'pie';
+
+  pieChartData: ChartData<'pie', number[], string> = {
+    labels: [],
+    datasets: []
+  };
+
+  pieChartOptions: ChartOptions<'pie'> = {
+    responsive: true,
+    plugins: {
+      legend: {
+        position: 'right',
+      }
+    }
+  };
   constructor(private router: Router,private authService: AuthService,private adminService: AdminDashboardService) {
     this.updateVisibleCatalogues();
   }
@@ -124,7 +141,7 @@ image: any; title: string; description: string; action: () => void;
   ngOnInit(): void {
     this.authService.userRole$.subscribe((role) => {
       this.role = role;
-      this.countProjectStatuses();
+      this.loadProjectStatusData();
     });
 
     this.authService.username$.subscribe((username) => {
@@ -176,13 +193,35 @@ image: any; title: string; description: string; action: () => void;
     this.authService.logout(); // Update login state to false
     this.router.navigate(['/login']); // Navigate to the login page
   }
-   countProjectStatuses() {
-    this.adminService.getProjects().subscribe((response:any) => {
-      this.projectStatusCounts = response.data.reduce((acc: any, project:any) => {
-      let status = project.project_status;
-      acc[status] = (acc[status] || 0) + 1;
-      return acc;
-    }, {} as { [key: string]: number });
-    });     
+  //  countProjectStatuses() {
+  //   this.adminService.getProjects().subscribe((response:any) => {
+  //     this.projectStatusCounts = response.data.reduce((acc: any, project:any) => {
+  //     let status = project.project_status;
+  //     acc[status] = (acc[status] || 0) + 1;
+  //     return acc;
+  //   }, {} as { [key: string]: number });
+  //   });     
+  // }
+
+  loadProjectStatusData() {
+    this.adminService.getProjects().subscribe((response: any) => {
+      const projects = response.data;
+
+      // Count projects per status
+      const statusCounts = projects.reduce((acc: any, project: any) => {
+        const status = project.project_status;
+        acc[status] = (acc[status] || 0) + 1;
+        return acc;
+      }, {});
+
+      // Update pie chart data dynamically
+      this.pieChartData = {
+        labels: Object.keys(statusCounts),
+        datasets: [{
+          data: Object.values(statusCounts)
+        }]
+      };
+    });
   }
+
 }

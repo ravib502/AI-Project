@@ -118,7 +118,11 @@
                     </thead>
                     <tbody>
                         <tr *ngFor="let project of paginatedProjects; let i = index">
-                            <td class="projectTableDataColText">{{ project.project_name }}</td>
+                            <td class="projectTableDataColText">{{ project.project_name }}  
+                             <button (click)="openProjectDetails(project); $event.stopPropagation()" style="all: unset; cursor: pointer;">
+                              <i class="fas fa-info-circle" style="color: #898b8d; font-size: 18px;"></i>
+                             </button>
+                            </td>
                             <td class="projectTableDataColText">{{ project.description }}</td>
                             <td class="projectTableDataColText">{{ project.start_date | date:'dd MMMM yyyy' }}</td>
                             <td class="projectTableDataColText">{{ project.end_date | date:'dd MMMM yyyy' }}</td>
@@ -360,7 +364,30 @@
     </div>
   </div>
 
-  
+  <!--Project Details Modal -->
+<div class="modal fade show d-block" *ngIf="showProjectDetailsModal" tabindex="-1" role="dialog" style="background-color: rgba(0,0,0,0.5);">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">{{ selectedProject.project_name }}</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+
+      <div class="modal-body">
+        <p><strong>Description:</strong> {{ selectedProject.description }}</p>
+        <p><strong>Start Date:</strong> {{ selectedProject.start_date | date:'dd MMMM yyyy'}}</p>
+        <p><strong>End Date:</strong> {{ selectedProject.end_date | date:'dd MMMM yyyy' }}</p>
+        <p><strong>Status	:</strong> {{ selectedProject.project_status }}</p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 
 

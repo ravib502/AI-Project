@@ -34,6 +34,8 @@ export class AdminDashboardComponent implements OnInit {
   startDate: string = '';
   endDate: string = '';
   pageSizeOptions = [5, 10, 25, 50];
+  showProjectDetailsModal = false;
+  selectedProject: any = {};
   @ViewChild('icon', { static: false }) iconRef!: ElementRef;
   @ViewChild('tooltip', { static: false }) tooltipRef!: ElementRef;
   
@@ -255,10 +257,8 @@ exportTableToExcel(): void {
   }
  closeFilterPopUp(): void {
     this.showTooltip = false;
-   // this.selectedStatuses = [];
-  //this.startDate = '';
-  //this.endDate = '';
   }
+
  clearFilters() {
   this.selectedStatuses = [];
   this.startDate = '';
@@ -408,4 +408,14 @@ return this.filteredProjects.filter(project => {
     this.itemsPerPage = +value;
     this.currentPage = 1;
   }
+  openProjectDetails(project: any){
+    this.selectedProject = project;
+    this.showProjectDetailsModal = true;
+    console.log("projectIdprojectIdprojectIdprojectId",project);
+  }
+
+  closeModal() {
+    this.showProjectDetailsModal = false;
+  }
+
 }

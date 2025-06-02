@@ -19,10 +19,20 @@
               <div class="card-title">Projects</div>
               <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
             </div>
-            <div class="card-metrics">
+            <!-- <div class="card-metrics">
               <div class="metric"><div class="card-number">{{ projectStatusCounts['In Progress']  + projectStatusCounts['Completed'] }}</div><div class="card-label">Total</div></div>
               <div class="metric"><div class="card-number">{{ projectStatusCounts['In Progress'] }}</div><div class="card-label">Inprogress</div></div>
               <div class="metric"><div class="card-number">{{ projectStatusCounts['Completed'] }}</div><div class="card-label">Completed</div></div>
+            </div> -->
+            <div style="display: block;max-width: 600px; margin: auto;">
+              <canvas baseChart
+                      [data]="pieChartData"
+                      [labels]="pieChartData.labels"
+                      [type]="pieChartType"
+                      [options]="pieChartOptions"
+                      [style.width.px]="330"
+                      [style.height.px]="330">
+              </canvas>
             </div>
           </div>
           <div class="overview-card">
