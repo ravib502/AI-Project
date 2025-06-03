@@ -21,3 +21,30 @@ select {
   width: 100%;
   height: 100%;
 }
+h2,h4 {
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+span{
+    font-size:13px;
+    margin-bottom:10px;
+}
+.service-box .col-md-10.d-flex.flex-wrap {
+  justify-content: flex-start; /* left align */
+  gap: 1rem; /* gap between each checkbox block */
+}
+
+.service-box .form-check {
+  flex: 0 0 33.33%; /* 3 per row */
+  max-width: 33.33%;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.service-box .form-check-input {
+  margin-right: 0.5rem; /* gap between checkbox and label */
+}
+
+
+
