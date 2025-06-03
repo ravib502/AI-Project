@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router,ActivatedRoute } from '@angular/router';
+import { Router,ActivatedRoute, Route } from '@angular/router';
 import { ProvisionService } from '../services/provision.service';
 
 
@@ -28,7 +28,7 @@ export class ProvisioningCategoryComponent implements OnInit {
   isCustomEnv: boolean = false;
   envSelected: boolean = false;
   serviceOpted: number = 1;
-  constructor(private route: ActivatedRoute, private fb: FormBuilder, private provision: ProvisionService) { }
+  constructor(private route: ActivatedRoute, private fb: FormBuilder, private provision: ProvisionService, private router: Router) { }
 
   ngOnInit(): void {
 
@@ -57,9 +57,10 @@ export class ProvisioningCategoryComponent implements OnInit {
       } else if (this.category === 'Bronze') {
         this.downloadLink = 'https://evokeaiframeworksg.blob.core.windows.net/evoke-ai-framework-bronze/Evoke-AI-Framework-Bronze-Terraform-Modules/Evoke-AI-Framework-Bronze-Terraform-Modules.zip';
         this.options = [
-          { label: 'Storage Account', value: 'Storage Account' },
+          { label: 'Storage Account', value: 'Storage Account' }, 
+          { label: 'App Service Plan', value: 'App Service Plan' },
           { label: 'App Service', value: 'AppService' },
-          { label: 'Azure Kubernetes Service (AKS)', value: 'Azure Kubernetes Service (AKS)' },
+          { label: 'Azure Kubernetes Service', value: 'Azure Kubernetes Service (AKS)' },
           { label: 'Azure Container Registry', value: 'Azure Container Registry' },
           { label: 'Azure Key Vault', value: 'Azure Key Vault' },
           { label: 'Application Insights', value: 'Application Insights' },
@@ -93,18 +94,22 @@ export class ProvisioningCategoryComponent implements OnInit {
         sku: ['', Validators.required],
         replication: ['', Validators.required]
       }),
+      appServicePlan: this.fb.group({
+        appPlanName: ['', Validators.required],
+        planSku: ['', Validators.required]
+      }),
       appService: this.fb.group({
         appName: [''],
         os: ['', Validators.required],
         languageStack: ['', Validators.required],
         planSku: ['', Validators.required],
-        appPlanName: ['', Validators.required],
         deploytype: ['', Validators.required]
       }),
       aks: this.fb.group({
         clusterName: [''],
-        nodeCount: [0, [Validators.required, Validators.min(1),Validators.max(3)]],
-        dns: ['', [Validators.required]]
+        nodeCount: [0, [Validators.required, Validators.min(0), Validators.max(3), Validators.pattern("^[0-9]*$")]],
+        dns: ['', [Validators.required]],
+        nodevmsize: ['', [Validators.required]]
       }),
       acr: this.fb.group({
         registryName: ['', Validators.required],
@@ -126,13 +131,12 @@ export class ProvisioningCategoryComponent implements OnInit {
       cosmosDb: this.fb.group({
         accountName: [''],
         api: ['', Validators.required],
-        offerType: ['', Validators.required],
-        policy: ['', Validators.required]
+        offertype: ['', Validators.required],
       }),
       redisCache: this.fb.group({
         cacheName: [''],
         sku: ['', Validators.required] ,
-        cache: [0, [Validators.required, Validators.min(0), Validators.max(1)]]
+        cache: [0, [Validators.required, Validators.min(0), Validators.max(5), Validators.pattern("^[0-9]*$")]]
       }),
       serviceBus: this.fb.group({
         namespaceName: [''],
@@ -214,23 +218,23 @@ export class ProvisioningCategoryComponent implements OnInit {
 
     switch (ServicedName) {
       case 'storageAccount':
-        this.provisioningForm.get('storageAccount.accountName')?.setValue(`${ProjectName}${env}sa`);
+        this.provisioningForm.get('storageAccount.accountName')?.setValue(`${ProjectName}${env}sa`.toLowerCase());
         break;
       case 'appService':
         this.provisioningForm.get('appService.appName')?.setValue(`${ProjectName}-${env}-appsvc`);
         break;
-      case 'appServiceplan':
-        this.provisioningForm.get('appService.appPlanName')?.setValue(`${ProjectName}-${env}-appsvcplan`);
+      case 'appServicePlan':
+        this.provisioningForm.get('appServicePlan.appPlanName')?.setValue(`${ProjectName}-${env}-appsvcplan`);
         break;
       case 'aks':
         this.provisioningForm.get('aks.clusterName')?.setValue(`${ProjectName}-${env}-aks`);
         this.provisioningForm.get('aks.dns')?.setValue(`${ProjectName}aksdns`);
         break;
       case 'registryName':
-        this.provisioningForm.get('acr.registryName')?.setValue(`${ProjectName}${env}acr`);
+        this.provisioningForm.get('acr.registryName')?.setValue(`${ProjectName}${env}acr`.toLowerCase());
         break;
       case 'keyVault':
-        this.provisioningForm.get('keyVault.vaultName')?.setValue(`${ProjectName}${env}kv`);
+        this.provisioningForm.get('keyVault.vaultName')?.setValue(`${ProjectName}${env}kv`.toLowerCase());
         break;
       case 'appInsights':
         this.provisioningForm.get('appInsights.name')?.setValue(`${ProjectName}-${env}-ai`);
@@ -239,10 +243,10 @@ export class ProvisioningCategoryComponent implements OnInit {
         this.provisioningForm.get('monitor.workspaceName')?.setValue(`${ProjectName}-${env}-monitor`);
         break;
       case 'cognitiveSearch':
-        this.provisioningForm.get('cognitiveSearch.searchName')?.setValue(`${ProjectName}${env}search`);
+        this.provisioningForm.get('cognitiveSearch.searchName')?.setValue(`${ProjectName}${env}search`.toLowerCase());
         break;
       case 'cosmosDb':
-        this.provisioningForm.get('cosmosDb.accountName')?.setValue(`${ProjectName}-${env}-appsvc`);
+        this.provisioningForm.get('cosmosDb.accountName')?.setValue(`${ProjectName}-${env}-appsvc`.toLowerCase());
         break;
       case 'redisCache':
         this.provisioningForm.get('redisCache.cacheName')?.setValue(`${ProjectName}${env}cosmos`);
@@ -262,7 +266,6 @@ export class ProvisioningCategoryComponent implements OnInit {
   downloadTerraformScript(): void {
     const newformData = this.provisioningForm.value;
     console.log("converted Json data ", JSON.stringify(newformData))
-    if (this.provisioningForm.valid) {
       this.provision.generateZip(JSON.stringify(newformData)).subscribe((response: Blob) => {
         console.log("Response from BackEnd APi", response);
         if (this.downloadLink) {
@@ -275,15 +278,15 @@ export class ProvisioningCategoryComponent implements OnInit {
               a.click();
               window.URL.revokeObjectURL(url);
               this.provisioningForm.reset();
-
-              this.provisioningForm.removeAt(0);
+              this.isCustomEnv = false;
+              this.selectedValue = '';
+              this.serviceOpted = 1;
+              console.log("selected services values before", this.selectedServices);
+              this.selectedServices = [];
+              console.log("selected services values after", this.selectedServices);
             })
         }
       })
-    }
-    else {
-      console.log("form is not valid")
-    }
   }
 
   ServicesValueReset(unCheckedService: string) {
@@ -291,6 +294,9 @@ export class ProvisioningCategoryComponent implements OnInit {
       case 'Storage Account':
         this.provisioningForm.get('storageAccount.sku')?.reset('');
         this.provisioningForm.get('storageAccount.replication')?.reset('');
+        break;
+      case 'appServicePlan':
+        this.provisioningForm.get('appServicePlan.planSku')?.reset('');
         break;
       case 'AppService':
         this.provisioningForm.get('appService.os')?.reset('');
@@ -349,4 +355,7 @@ export class ProvisioningCategoryComponent implements OnInit {
     alert('Provisioning to DevOps has been initiated!');
   }
 
+  navigateToProvision() {
+    this.router.navigate(['/provisioning']);
+  }
 }
