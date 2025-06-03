@@ -120,7 +120,7 @@
                         <tr *ngFor="let project of paginatedProjects; let i = index">
                             <td class="projectTableDataColText">{{ project.project_name }}  
                              <button (click)="openProjectDetails(project); $event.stopPropagation()" style="all: unset; cursor: pointer;">
-                              <i class="fas fa-info-circle" style="color: #898b8d; font-size: 18px;"></i>
+                              <i class="fas fa-info-circle" style="color: #898b8d; font-size: 14px;"></i>
                              </button>
                             </td>
                             <td class="projectTableDataColText">{{ project.description }}</td>
@@ -371,7 +371,7 @@
 
       <div class="modal-header">
         <h5 class="modal-title">{{ selectedProject.project_name }}</h5>
-        <button type="button" class="btn-close" (click)="closeModal()"></button>
+        <!-- <button type="button" class="btn-close" (click)="closeModal()"></button> -->
       </div>
 
       <div class="modal-body">
@@ -382,7 +382,7 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" (click)="closeModal()">Close</button>
+        <button type="button" class="btn btn-primary" (click)="closeModal()">Close</button>
       </div>
 
     </div>
