@@ -176,7 +176,6 @@ export class ProvisioningCategoryComponent implements OnInit {
   //Resource Grop Name creation
   makeReadonly(): boolean {
     var env = this.environmentSelected();
-      console.log("selected Environment", env)
         this.provisioningForm.get('projectDetails.projectName')?.valueChanges.subscribe((value: any) => {
           const resourceGroupControl = this.provisioningForm.get('resourceGroup.name');
           if (value && value.trim() !== '') {
@@ -281,9 +280,7 @@ export class ProvisioningCategoryComponent implements OnInit {
               this.isCustomEnv = false;
               this.selectedValue = '';
               this.serviceOpted = 1;
-              console.log("selected services values before", this.selectedServices);
               this.selectedServices = [];
-              console.log("selected services values after", this.selectedServices);
             })
         }
       })
