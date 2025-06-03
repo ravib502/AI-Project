@@ -17,29 +17,26 @@
             <div class="card-header">
               <div class="icon gray-bg"><img src="assets/icons/chart-bar.png" alt="Icon" /></div>
               <div class="card-title">Projects</div>
-              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
             </div>
             <!-- <div class="card-metrics">
               <div class="metric"><div class="card-number">{{ projectStatusCounts['In Progress']  + projectStatusCounts['Completed'] }}</div><div class="card-label">Total</div></div>
               <div class="metric"><div class="card-number">{{ projectStatusCounts['In Progress'] }}</div><div class="card-label">Inprogress</div></div>
               <div class="metric"><div class="card-number">{{ projectStatusCounts['Completed'] }}</div><div class="card-label">Completed</div></div>
             </div> -->
-            <div style="display: block;max-width: 600px; margin: auto;">
-              <canvas baseChart
-                      [data]="pieChartData"
-                      [labels]="pieChartData.labels"
-                      [type]="pieChartType"
-                      [options]="pieChartOptions"
-                      [style.width.px]="330"
-                      [style.height.px]="330">
-              </canvas>
-            </div>
+<div style="display: flex; justify-content: center;">
+  <div style="width: 230px; height: 140px;">
+    <canvas baseChart
+            [data]="pieChartData"
+            [type]="pieChartType"
+            [options]="pieChartOptions">
+    </canvas>
+  </div>
+</div>
           </div>
           <div class="overview-card">
             <div class="card-header">
               <div class="icon purple-bg"><img src="assets/icons/user.png" alt="Icon" /></div>
               <div class="card-title">Users</div>
-              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
             </div>
             <div class="card-metrics">
               <div class="metric"><div class="card-number">43</div><div class="card-label">Total</div></div>
@@ -47,11 +44,10 @@
               <div class="metric"><div class="card-number">3</div><div class="card-label">In-Active</div></div>
             </div>
           </div>
-          <div class="overview-card">
+       <div class="overview-card">
             <div class="card-header">
               <div class="icon orange-bg"><img src="assets/icons/chart-pie.png" alt="Icon" /></div>
               <div class="card-title">Activities</div>
-              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
             </div>
             <div class="card-metrics">
               <div class="metric"><div class="card-number">1,392</div><div class="card-label">Total</div></div>
@@ -65,7 +61,6 @@
             <div class="card-header">
               <div class="icon gray-bg"><img src="assets/icons/chart-bar.png" alt="Icon" /></div>
               <div class="card-title">My Tasks</div>
-              <img src="assets/icons/menu.png" alt="Menu" class="menu-icon" />
             </div>
             <div class="card-metrics">
               <div class="metric"><div class="card-number">5</div><div class="card-label">Total</div></div>

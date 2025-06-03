@@ -92,11 +92,16 @@ image: any; title: string; description: string; action: () => void;
 
   pieChartOptions: ChartOptions<'pie'> = {
     responsive: true,
-    plugins: {
-      legend: {
-        position: 'right',
+ maintainAspectRatio: false,
+  plugins: {
+    legend: {
+      position: 'right',
+      labels: {
+        boxWidth: 20,
+        padding: 15
       }
     }
+  }
   };
   constructor(private router: Router,private authService: AuthService,private adminService: AdminDashboardService) {
     this.updateVisibleCatalogues();
