@@ -1,94 +1,114 @@
 <div class="main-layout">
-<div class="container">
-  <h2 class="title">Development</h2>
   <div class="container">
-  <div class="row" style="margin-top: 20px;">
-  <div class="col-sm-12">
-            <div class="input-group">
-          <input type="text" class="form-control"   [(ngModel)]="promptText"   id="promptText" placeholder="What are you trying to build?">
-          <span class="input-group-btn">
-            <button class="btn btn-search" class="login-button" (click)="generateSolution()" type="button"><i class="fa fa-search fa-fw"></i>
+    <h2 class="title">Development</h2>
+    <div class="container">
+      <div class="row" style="margin-top: 20px;">
+        <div class="col-sm-12">
+
+          <div class="d-flex align-items-center" style="gap: 8px;">
+            <select class="form-select" [(ngModel)]="selectedTech" style="width: 150px;">
+              <option *ngFor="let tech of technologies" [value]="tech">{{ tech }}</option>
+            </select>
+
+            <div class="autocomplete-container">
+              <input type="text" class="form-control" placeholder="What do you want to build?" id="promptText"
+                [(ngModel)]="promptText" (input)="filterPromptList()" (focus)="showSuggestions = true"
+                (blur)="hideSuggestionsWithDelay()" />
+
+              <ul class="autocomplete-list" *ngIf="showSuggestions && filteredPrompts.length">
+                <li *ngFor="let suggestion of filteredPrompts" (mousedown)="selectPrompt(suggestion.text)">
+                  {{ suggestion.text }}
+                </li>
+              </ul>
+            </div>
+
+            <datalist id="promptList">
+              <option *ngFor="let p of filteredPrompts" [value]="p.text"></option>
+            </datalist>
+
+            <button class="btn btn-search login-button" (click)="generateSolution()" type="button">
+              <i class="fa fa-search fa-fw"></i>
             </button>
-          </span>
-        </div>
-  </div></div>
-    <div class="row" style="margin-top: 20px;"> 
-      <div class="col-sm-4">  
-
-        <h4>Prompts</h4>
-
-        <div class="row predefined-prompts">
-  <div class="col-md-12" *ngFor="let prompt of predefinedPrompts">
-    <div class="card prompt-card" (click)="selectPrompt(prompt.text)">
-      <p class="prompt-description">{{ prompt.text }}</p>
-    </div>
-  </div>
-</div>
-           <div style="margin-top: 2px;">
-          <table class="table-custom">
-            <thead>
-              <tr>
-                <th colspan="4">Prompt library</th>
-              </tr>
-              <tr>
-                <th>Technologies</th>
-                <th>Download</th>
-                <th>Version</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>.Net core Library </td>
-                <td>
-                  <button class="download-button" (click)="downloadPromptLibrary1()">
-                    <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
-                  </button>
-                </td>
-                <td>V1</td>
-              </tr>
-              <tr>
-                <td>Azure Library</td>
-                <td>
-                  <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 2')">
-                    <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
-                  </button>
-                </td>
-                <td>V1</td>
-              </tr>
-              <tr>
-                <td>SQL Library</td>
-                <td>
-                  <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 3')">
-                    <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
-                  </button>
-                </td>
-                <td>V1</td>
-              </tr>
-            </tbody>
-          </table>
+          </div>
         </div>
       </div>
-  
-    <div class="col-sm-8" style="max-height: 550px; max-width: 100%; overflow: auto;">
-    <h4>Generated Output</h4>
-  <div class="output-container" [ngStyle]="{ height: (!result && !loading) ? '500px' : 'auto' }">
+      <div class="row" style="margin-top: 20px;">
+        <div class="col-sm-4">
 
-    <!-- Empty Snippet on Initial Load -->
-    <div *ngIf="!result && !loading">
-      <pre><code class="language-typescript">// Generated code will appear here</code></pre>
+          <h4>Prompts</h4>
+
+          <div class="row predefined-prompts">
+            <div class="col-md-12" *ngFor="let prompt of predefinedPrompts | slice:0:3">
+              <div class="card prompt-card" (click)="selectPrompt(prompt.text)">
+                <p class="prompt-description">{{ prompt.text }}</p>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top: 2px;">
+            <table class="table-custom">
+              <thead>
+                <tr>
+                  <th colspan="4">Prompt library</th>
+                </tr>
+                <tr>
+                  <th>Technologies</th>
+                  <th>Download</th>
+                  <th>Version</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>.Net core Library </td>
+                  <td>
+                    <button class="download-button" (click)="downloadPromptLibrary1()">
+                      <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
+                    </button>
+                  </td>
+                  <td>V1</td>
+                </tr>
+                <tr>
+                  <td>Azure Library</td>
+                  <td>
+                    <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 2')">
+                      <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
+                    </button>
+                  </td>
+                  <td>V1</td>
+                </tr>
+                <tr>
+                  <td>SQL Library</td>
+                  <td>
+                    <button class="download-button" (click)="downloadPromptLibrary('Prompt Library 3')">
+                      <img src="assets/icons/pdf-icon.png" alt="Download PDF" />
+                    </button>
+                  </td>
+                  <td>V1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="col-sm-8" style="max-height: 550px; max-width: 100%; overflow: auto;">
+          <h4>Generated Output</h4>
+          <div class="output-container" [ngStyle]="{ height: (!result && !loading) ? '500px' : 'auto' }">
+
+            <!-- Empty Snippet on Initial Load -->
+            <div *ngIf="!result && !loading">
+              <pre><code class="language-typescript">// Generated code will appear here</code></pre>
+            </div>
+
+            <!-- Spinner -->
+            <div *ngIf="loading" class="spinner-container">
+              <div class="spinner"></div>
+            </div>
+
+            <!-- Actual Result After Load -->
+            <div class="output-box" *ngIf="!loading && result" [innerHTML]="formattedResult"></div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Spinner -->
-    <div *ngIf="loading" class="spinner-container">
-      <div class="spinner"></div>
-    </div>
-
-    <!-- Actual Result After Load -->
-    <div class="output-box" *ngIf="!loading && result" [innerHTML]="formattedResult"></div>
   </div>
-</div>
-    </div>
-  </div>
-
-</div>
 </div>

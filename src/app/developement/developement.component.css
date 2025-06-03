@@ -284,8 +284,8 @@ align-items: flex-start;
 
 .login-button {
   display: flex;
-  height: 40px;
-  padding: 21px 24px;
+  height: 30px;
+  padding: 18px 24px;
   justify-content: center;
   align-items: center;
   gap: 8px;
@@ -476,3 +476,42 @@ code, pre {
   transition: box-shadow 0.2s ease;
   background-color: #fff;
 }
+
+.autocomplete-container {
+  position: relative;
+  width: 100%;
+}
+
+.autocomplete-container input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.autocomplete-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  background: white;
+  border: 1px solid #ddd;
+  width: 100%;
+  max-height: 160px; /* Show ~4 items max */
+  overflow-y: auto;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  margin-top: 2px;
+  padding: 0;
+  list-style: none;
+  text-align: left; /* Ensure items start from left */
+}
+
+.autocomplete-list li {
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: normal;
+}
+
+.autocomplete-list li:hover {
+  background-color: #f1f1f1;
+}
+
