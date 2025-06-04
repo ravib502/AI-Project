@@ -131,6 +131,14 @@ const selectedStory = this.userStories.find(
   }
 
   async submitForm() {
+    if(this.requirementData.automatedTestCase)
+    { 
+this.requirementData.manualInput= 'automated : Generate automated scripts in phyton test cases for ' + this.requirementData.manualInput;
+    }
+    else 
+    {
+      this.requirementData.manualInput = 'Generate test cases for ' + this.requirementData.manualInput;
+    }
     console.log('Form submitted:', this.requirementData)
 
       this.dataService.setRequirementData(this.requirementData);

@@ -1,0 +1,15 @@
+.code-preview {
+  background-color: #f8f9fa;
+  padding: 20px;
+  border-radius: 6px;
+  font-family: monospace;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.code-preview pre {
+  background: #f5f5f5;
+  padding: 12px;
+  border-radius: 5px;
+  overflow-x: auto;
+}
+

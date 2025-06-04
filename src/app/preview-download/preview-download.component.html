@@ -31,17 +31,19 @@
             </div>
 
             <!-- Preview Requirements Section (After Analyze or Manual Input) -->
-            <div *ngIf="!isDocumentsPreview && previewContent && isLoaded">
+            <div *ngIf="!isDocumentsPreview  && previewContent && isLoaded">
                 <h5>Preview:</h5>
-                <iframe [src]="previewContent" width="100%" height="600px" (load)="onIframeLoad()"
+                <iframe *ngIf="!isautomated"  [src]="previewContent" width="100%" height="600px" (load)="onIframeLoad()"
                     style="border: 1px solid #ccc; border-radius: 4px;"></iframe>
+
+                     <div class="output-box" *ngIf="result" [innerHTML]="formattedResult"></div>
 
                 <div class="mt-4 d-flex justify-content-between align-items-center">
                     <button class="btn btn-primary" (click)="back()">Back</button>
                     <div>
-                        <button class="btn btn-success" (click)="downloadDocument()">Download Document</button>
+                        <button class="btn btn-success" *ngIf="!isautomated"  (click)="downloadDocument()">Download Document</button>
                         <span style="margin-left: 10px;"></span>
-                        <button class="btn btn-success" (click)="syncToDevOps()">Sync to DevOps</button>
+                        <button class="btn btn-success" *ngIf="!isautomated"  (click)="syncToDevOps()">Sync to DevOps</button>
                     </div>
                 </div>
             </div>

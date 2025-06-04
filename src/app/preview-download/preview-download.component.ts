@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { RequirementService } from '../services/requirement.service';
 import { RequirementDataService } from '../services/requirement-data.service';
 import { firstValueFrom } from 'rxjs';
@@ -7,6 +7,11 @@ import { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, Header } 
 import { CommonModule } from '@angular/common';
 import { Router,ActivatedRoute } from '@angular/router';
 import { marked } from 'marked';
+import 'prismjs';
+import 'prismjs/components/prism-typescript';
+import 'prismjs/components/prism-javascript';
+
+declare const Prism: any;
 
 
 @Component({
@@ -25,6 +30,8 @@ export class PreviewDownloadComponent implements OnInit {
   messageContent: string = '';
   blobUrls: string[] = [];
   documents: any[] = [];
+  isautomated: boolean = false;
+    result: any = null;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -38,6 +45,7 @@ export class PreviewDownloadComponent implements OnInit {
     const requirementData = this.dataService.getRequirementData();
     const selectedUseCase = requirementData.selectedUseCase;
     const useCaseInput = requirementData.manualInput;
+    this.isautomated = requirementData.automatedTestCase;
     this.fromPage = requirementData.fromPage || null;
     this.blobUrls = requirementData.documents || [];
     this.isDocumentsPreview = requirementData.isDocumentsPreview || false;
@@ -47,7 +55,7 @@ export class PreviewDownloadComponent implements OnInit {
     } else if (selectedUseCase?.includes('Generate Requirement Document')) {
       this.fetchMessageContent(useCaseInput, true, false);
     } else if (selectedUseCase?.includes('Generate User stories')) {
-      this.fetchMessageContent(useCaseInput, false, false);
+      this.fetchMessageContent(useCaseInput, true, true);
     } else {
       // Files uploaded but not yet analyzed
       this.isLoaded = true;
@@ -62,13 +70,24 @@ export class PreviewDownloadComponent implements OnInit {
 
  
 fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean) {
-  this.isLoaded = false;
+ // this.isLoaded = false;
 
   this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
     next: (data) => {
       const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+      if(this.isautomated) {
 
-        const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim(); // Remove code fences
+this.result=rawMessage;
+
+  this.isDocumentsPreview = false;
+      this.isLoaded = true;
+
+      }
+      else{
+
+   
+
+    const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim(); // Remove code fences
 
       this.messageContent += `\n\n${cleanMessage}`;
       const previewHTML = `
@@ -133,6 +152,7 @@ fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean
       this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(blobUrl);
       this.isDocumentsPreview = false;
       this.isLoaded = true;
+      }
     },
     error: (error) => {
       console.error('Error fetching requirements:', error);
@@ -140,6 +160,44 @@ fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean
     }
   });
 }
+
+
+get formattedResult(): SafeHtml {
+  if (!this.result) return '';
+
+  let blockIdCounter = 0;
+  
+  const cleanedResult = this.result
+    .replace(/```[a-zA-Z]*\n?/g, '')
+    .replace(/```/g, '');
+
+  const enhancedHtml = cleanedResult.replace(
+    /<pre>\s*<code(?: class="([^"]*)")?>([\s\S]*?)<\/code>\s*<\/pre>/g,
+    (match: string, langClass = '', codeContent: string) => {
+      const uniqueId = `code-block-${blockIdCounter++}`;
+      return `
+        <div class="code-wrapper" style="position: relative;">
+          <button class="copy-btn" onclick="copySingleCode1('${uniqueId}', this)" style="
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 12px;
+            padding: 4px 8px;
+            cursor: pointer;
+          ">📋</button>
+          <pre><code id="${uniqueId}" class="${langClass}">${codeContent}</code></pre>
+        </div>
+      `;
+    }
+  );
+
+  return this.sanitizer.bypassSecurityTrustHtml(enhancedHtml);
+}
+
   
 generateRequirementForMultipleDocuments(
   input: string,

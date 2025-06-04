@@ -73,6 +73,23 @@
               </div>
             </div>
             </div>
+            <div class="form-group mt-3">
+  <div class="d-flex align-items-center gap-3">
+    <label class="form-label mb-0 m-0" for="automatedToggle">Do you want automated test case?</label>
+    <div class="form-check form-switch m-0">
+      <input
+        type="checkbox"
+        id="automatedToggle"
+        class="form-check-input"
+        [(ngModel)]="requirementData.automatedTestCase"
+        name="automatedTestCase"
+      />
+      <label for="automatedToggle" class="form-check-label mb-0 ms-2">
+        {{ requirementData.automatedTestCase ? 'Yes' : 'No' }}
+      </label>
+    </div>
+  </div>
+</div>
 
             <!-- Modal for Azure DevOps -->
 <!-- Modal for Azure DevOps -->
@@ -159,7 +176,6 @@
   </div>
 </div>
 
-        <!-- <button class="btn bt</div>n-success mt-3" [disabled]="form.invalid" type="submit">Submit</button> -->
               <div class="button-group">
         <button type="button" class="btn-cancel" (click)="redirectToHome()" >Cancel</button>
         <button type="submit" [disabled]="form.invalid" class="btn-submit">Submit</button>
