@@ -103,6 +103,34 @@ image: any; title: string; description: string; action: () => void;
     }
   }
   };
+
+  // Add these properties to your HomeComponent class
+userDonutChartData = {
+  labels: ['Active', 'Inactive'],
+  datasets: [
+    { data: [10, 5], backgroundColor: ['#20C997', '#E5E7EB'] }
+  ]
+};
+
+userDonutChartLabels = ['Active', 'Inactive'];
+
+userDonutChartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  cutout: '60%',
+  plugins: {
+    legend: {
+      position: 'right' as const,
+      labels: {
+        boxWidth: 30,
+        padding: 15
+      }
+    },
+    tooltip: {
+      enabled: true
+    }
+  }
+};
   constructor(private router: Router,private authService: AuthService,private adminService: AdminDashboardService) {
     this.updateVisibleCatalogues();
   }
