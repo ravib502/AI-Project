@@ -39,6 +39,9 @@
             <select formControlName="environment" class="form-control" (change)="onSelectionChange($event)">
               <option value="custom">Custom</option>
               <option value="dev">Development</option>
+              <option value="stg">Staging</option>
+              <option value="uat">UAT</option>
+              <option value="qa">QA</option>
               <option value="prod">Production</option>
             </select>
             <div *ngIf="provisioningForm.get('projectDetails.environment')?.invalid && (provisioningForm.get('projectDetails.environment')?.touched || provisioningForm.get('projectDetails.environment')?.dirty)" class="text-danger">
