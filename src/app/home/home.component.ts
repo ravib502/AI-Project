@@ -92,8 +92,8 @@ image: any; title: string; description: string; action: () => void;
 
   pieChartOptions: ChartOptions<'pie'> = {
     responsive: true,
- maintainAspectRatio: false,
-  plugins: {
+    maintainAspectRatio: false,
+   plugins: {
     legend: {
       position: 'right',
       labels: {
@@ -104,7 +104,6 @@ image: any; title: string; description: string; action: () => void;
   }
   };
 
-  // Add these properties to your HomeComponent class
 userDonutChartData = {
   labels: ['Active', 'Inactive'],
   datasets: [
@@ -131,6 +130,34 @@ userDonutChartOptions = {
     }
   }
 };
+
+userProjectDonutChartData = {
+  labels: ['Not Started', 'Inprogress', 'Completed'],
+  datasets: [
+    { data: [2, 5, 3], backgroundColor: ['#F59E42', '#20C997', '#6366F1'] }
+  ]
+};
+
+userProjectDonutChartLabels = ['Not Started', 'Inprogress', 'Completed'];
+
+userProjectDonutChartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  cutout: '60%',
+  plugins: {
+    legend: {
+      position: 'right' as const,
+      labels: {
+        boxWidth: 30,
+        padding: 15
+      }
+    },
+    tooltip: {
+      enabled: true
+    }
+  }
+};
+
   constructor(private router: Router,private authService: AuthService,private adminService: AdminDashboardService) {
     this.updateVisibleCatalogues();
   }
@@ -169,7 +196,7 @@ userDonutChartOptions = {
   getEmptySlots(): any[] {
   const missing = this.visibleCount - this.visibleCatalogues.length;
   return Array(missing > 0 ? missing : 0).fill(null);
-}
+  }
 
   ngOnInit(): void {
     this.authService.userRole$.subscribe((role) => {

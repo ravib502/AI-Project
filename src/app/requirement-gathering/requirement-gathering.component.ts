@@ -56,19 +56,12 @@ export class RequirementGatheringComponent {
     const checkbox = event.target as HTMLInputElement;
     const selectedValue = (event.target as HTMLSelectElement).value;
     this.requirementData.selectedUseCase = [selectedValue];
-    if (selectedValue !== 'Generate Requirements from Documents') {
-
-      this.displayDocuments = false;
       if (selectedValue === 'Generate User stories') {
         this.requirementData.manualInput = 'Generate user stories for ';
       }
       else {
         this.requirementData.manualInput = 'Generate requirement document for ';
       }
-
-    } else {
-      this.displayDocuments = true;
-    }
   }
 
   removeHTMLTagsUsingTextContent(html: string): string {
@@ -180,7 +173,6 @@ export class RequirementGatheringComponent {
     this.audios.splice(index, 1);
   }
 
-  
 
   download(doc: { url: string; fileName: string }) {
     const link = document.createElement('a');

@@ -94,7 +94,7 @@
           </ng-container>
 
           <!-- Hidden file input -->
-          <input type="file" #uploadInput style="display: none" (change)="onUploadSelected($event)" multiple />
+        <input type="file" #uploadInput style="display: none" (change)="onUploadSelected($event)" multiple />
         </div>
 
         <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedType === 'Audio'">
@@ -150,7 +150,7 @@
 
         </div>
 
-        <div *ngIf="selectedType === 'Text'" class="form-group mt-2">
+        <div class="form-group mt-2">
           <div class="form-group mt-2">
             <label class="form-label">Choose Output Type</label>
             <select class="form-control" [(ngModel)]="requirementData.selectedUseCase" name="selectedUseCase"
@@ -158,7 +158,7 @@
               <option *ngFor="let useCase of useCases" [value]="useCase">{{ useCase }}</option>
             </select>
           </div>
-          <div class="form-group mt-2">
+          <div  *ngIf="selectedType === 'Text'" class="form-group mt-2">
             <label for="manualInput" class="form-label">Write Context</label>
             <div class="input-group">
               <textarea id="manualInput" class="form-control" [(ngModel)]="requirementData.manualInput"

@@ -31,7 +31,9 @@ export class PreviewDownloadComponent implements OnInit {
   blobUrls: string[] = [];
   documents: any[] = [];
   isautomated: boolean = false;
-    result: any = null;
+  result: any = null;
+  requirementData: any;
+  selectedUseCase: string = '';
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -41,27 +43,26 @@ export class PreviewDownloadComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+      this.requirementData = this.dataService.getRequirementData();
+      this.selectedUseCase = this.requirementData.selectedUseCase || '';
+    const useCaseInput = this.requirementData.manualInput;
+    this.isautomated = this.requirementData.automatedTestCase;
+    this.fromPage = this.requirementData.fromPage || null;
+    this.blobUrls = this.requirementData.documents || [];
+    this.isDocumentsPreview = this.requirementData.isDocumentsPreview || false;
 
-    const requirementData = this.dataService.getRequirementData();
-    const selectedUseCase = requirementData.selectedUseCase;
-    const useCaseInput = requirementData.manualInput;
-    this.isautomated = requirementData.automatedTestCase;
-    this.fromPage = requirementData.fromPage || null;
-    this.blobUrls = requirementData.documents || [];
-    this.isDocumentsPreview = requirementData.isDocumentsPreview || false;
-
-    if (selectedUseCase?.includes('Generate Test Cases for Use Case')) {
-      this.fetchMessageContent(useCaseInput, false, true);
-    } else if (selectedUseCase?.includes('Generate Requirement Document')) {
-      this.fetchMessageContent(useCaseInput, true, false);
-    } else if (selectedUseCase?.includes('Generate User stories')) {
-      this.fetchMessageContent(useCaseInput, true, true);
-    } else {
-      // Files uploaded but not yet analyzed
-      this.isLoaded = true;
-      console.log('isDocumentsPreview:', this.blobUrls, this.isDocumentsPreview);
+    if( this.blobUrls.length === 0) {
+      if (this.selectedUseCase?.includes('Generate Test Cases for Use Case')) {
+        this.fetchMessageContent(useCaseInput, false, true);
+      } else if (this.selectedUseCase?.includes('Generate Requirement Document')) {
+        this.fetchMessageContent(useCaseInput, true, false);
+      } else if (this.selectedUseCase?.includes('Generate User stories')) {
+        this.fetchMessageContent(useCaseInput, false, false);
+      } }else {
+        // Files uploaded but not yet analyzed
+        this.isLoaded = true;
+      }
     }
-  }
 
   onIframeLoad(): void {
     console.log('Iframe has loaded successfully.');
@@ -235,7 +236,8 @@ async analyzeAllDocuments() {
     const combinedInput = allAnalyzedContents.join('\n---\n');
 
     // Call generateRequirements ONCE
-    this.requirementService.generateRequirements(combinedInput, true, false).subscribe({
+     const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+    this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
       next: (data) => {
         const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
         const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
@@ -286,7 +288,8 @@ async analyzeSingleDocument(blobUrl: string) {
         this.isLoaded = false;
         const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
         const content = JSON.stringify(analyzed); // Convert analyzed object into string input
-        this.fetchMessageContent(content, true, false);
+        const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+        this.fetchMessageContent(content, true, !isRequirementDoc);
       }
     }
     catch (error) {
