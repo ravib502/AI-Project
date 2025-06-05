@@ -14,6 +14,7 @@ import { ProvisioningCategoryComponent } from './provisioning-category/provision
 import { DevelopementComponent } from './developement/developement.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { TestingComponent } from './testing/testing.component';
+import { UserDashboardComponent } from './user-dashboard/user-dashboard/user-dashboard.component';
 
 export const routes: Routes = [
     // Public routes
@@ -34,6 +35,7 @@ export const routes: Routes = [
             { path: 'preview-download', component: PreviewDownloadComponent },
             { path: 'provisioning', component: ProvisioningComponent },
             { path: 'admin-dashboard', component: AdminDashboardComponent },
+            { path: 'user-dashboard', component:UserDashboardComponent},
             { path: 'provisioning-category', component: ProvisioningCategoryComponent },
             { path: 'developement', component: DevelopementComponent },
             { path: 'testing', component: TestingComponent }

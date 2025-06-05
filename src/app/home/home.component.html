@@ -45,7 +45,7 @@
               </div>    </div>
         </div>
            <div class="user-overview-cards"  *ngIf="this.role!='1'">
-          <div class="overview-card"  >
+          <div class="overview-card" (click)="navigateToUserDashboard()" >
             <div class="card-header">
               <div class="icon gray-bg"><img src="assets/icons/chart-bar.png" alt="Icon" /></div>
               <div class="card-title">My Projects</div>

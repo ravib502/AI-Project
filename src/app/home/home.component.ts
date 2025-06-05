@@ -223,6 +223,9 @@ userProjectDonutChartOptions = {
   navigateToAdminDashboard(): void {
     this.router.navigate(['/admin-dashboard']);
   }
+    navigateToUserDashboard(): void {
+    this.router.navigate(['/user-dashboard']);
+  }
 
   navigateToDevelopment(): void {
     this.router.navigate(['/developement']);

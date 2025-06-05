@@ -1,0 +1,58 @@
+<div class="dashboard-container">
+  <h3 class="dashboard-title">My Projects</h3>
+  <div class="top-bar">
+    <input
+      type="text"
+      placeholder="🔍 Search projects..."
+      [(ngModel)]="searchTerm"
+      (input)="filterProjects()"
+    />
+
+    <select [(ngModel)]="selectedStatus" (change)="filterProjects()" class="status-filter">
+      <option value="">All Statuses</option>
+      <option *ngFor="let status of availableStatuses" [value]="status">{{ status }}</option>
+    </select>
+  </div>
+
+  <table class="project-table">
+    <thead>
+      <tr>
+        <th (click)="sortBy('name')">Project Name</th>
+        <th (click)="sortBy('description')">Description</th>
+        <th (click)="sortBy('start')">Start Date</th>
+        <th (click)="sortBy('end')">End Date</th>
+        <th (click)="sortBy('status')">Status</th>
+        <th>Options</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let project of paginatedProjects">
+        <td>{{ project.name }}</td>
+        <td>{{ project.description }}</td>
+        <td>{{ project.start | date: 'EEE MMM dd yyyy hh:mm:ss a' }}<br>GMT+0530</td>
+        <td>{{ project.end | date: 'EEE MMM dd yyyy hh:mm:ss a' }}<br>GMT+0530</td>
+        <td>
+          <span [ngClass]="getStatusClass(project.status)">
+            {{ project.status }}
+          </span>
+        </td>
+        <td>
+          <button class="options-btn">⋮</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="pagination">
+    <button (click)="prevPage()" [disabled]="currentPage === 1">&lt;</button>
+    <button *ngFor="let page of totalPagesArray" (click)="goToPage(page)" [class.active]="page === currentPage">{{ page }}</button>
+    <button (click)="nextPage()" [disabled]="currentPage === totalPages">&gt;</button>
+  </div>
+
+  <div class="entries-info">
+    Showing {{ startIndex + 1 }} to {{ endIndex }} of {{ filteredProjects.length }} entries
+    <select [(ngModel)]="itemsPerPage" (change)="paginate()">
+      <option *ngFor="let option of pageOptions" [value]="option">{{ option }}</option>
+    </select>
+  </div>
+</div>
