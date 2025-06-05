@@ -223,7 +223,7 @@ export class ProvisioningCategoryComponent implements OnInit {
         this.provisioningForm.get('appService.appName')?.setValue(`${ProjectName}-${env}-appsvc`);
         break;
       case 'appServicePlan':
-        this.provisioningForm.get('appServicePlan.appPlanName')?.setValue(`${ProjectName}-${env}-appsvcplan`);
+        this.provisioningForm.get('appServicePlan.appPlanName')?.setValue(`${ProjectName}-${env}-plan`);
         break;
       case 'aks':
         this.provisioningForm.get('aks.clusterName')?.setValue(`${ProjectName}-${env}-aks`);
@@ -245,10 +245,10 @@ export class ProvisioningCategoryComponent implements OnInit {
         this.provisioningForm.get('cognitiveSearch.searchName')?.setValue(`${ProjectName}${env}search`.toLowerCase());
         break;
       case 'cosmosDb':
-        this.provisioningForm.get('cosmosDb.accountName')?.setValue(`${ProjectName}-${env}-appsvc`.toLowerCase());
+        this.provisioningForm.get('cosmosDb.accountName')?.setValue(`${ProjectName}${env}cosmos`.toLowerCase());
         break;
       case 'redisCache':
-        this.provisioningForm.get('redisCache.cacheName')?.setValue(`${ProjectName}${env}cosmos`);
+        this.provisioningForm.get('redisCache.cacheName')?.setValue(`${ProjectName}-${env}-redis`);
         break;
       case 'serviceBus':
         this.provisioningForm.get('serviceBus.namespaceName')?.setValue(`${ProjectName}-${env}-sbus`);
