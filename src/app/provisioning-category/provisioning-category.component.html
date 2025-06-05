@@ -442,17 +442,6 @@
                 <small *ngIf="provisioningForm.get('cosmosDb.api')?.errors?.required">Language Stack selection is required.</small>
               </div>
             </div>
-            <div class="col-md-4">
-              <label class="form-label">Offer Type</label>
-              <select formControlName="offertype" class="form-control">
-                <option value="" disabled selected>Select a Offer type</option>
-                <option>Standard</option>
-                <option>Autoscale</option>
-              </select>
-              <div *ngIf="provisioningForm.get('cosmosDb.offertype')?.invalid && (provisioningForm.get('cosmosDb.offertype')?.touched || provisioningForm.get('cosmosDb.offertype')?.dirty)" class="text-danger">
-                <small *ngIf="provisioningForm.get('cosmosDb.offertype')?.errors?.required">Language Stack selection is required.</small>
-              </div>
-            </div>
           </div>
         </div>
       </div>
