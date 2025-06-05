@@ -19,56 +19,64 @@ export class HomeComponent implements OnInit {
       description: 'Capturing complete requirements to drive successful project outcomes.',
       image: 'assets/icons/folder.png',
       background: 'yellow-bg',
-      action: () => this.navigateToRequirementGathering()
+      action: () => this.navigateToRequirementGathering(),
+      allowedRoles: [1,2,3,5,6]
     },
     {
       title: 'Provisioning',
       description: 'Configuring systems and resources to enable smooth operations.',
       image: 'assets/icons/ipod.png',
       background: 'pink-bg',
-      action: () => this.navigateToProvisioning()
+      action: () => this.navigateToProvisioning(),
+          allowedRoles: [1,2,3,6]
     },
     {
       title: 'Development',
       description: 'Define system behavior and designs for effective implementation.',
       image: 'assets/icons/analysis.png',
       background: 'green-bg',
-      action: () => this.navigateToDevelopment()
+      action: () => this.navigateToDevelopment(),
+          allowedRoles: [1,2,3,6]
     },
     {
       title: 'Testing',
       description: 'Ensure quality and reliability through rigorous testing.',
       image: 'assets/icons/folder.png',
       background: 'yellow-bg',
-      action: () => this.navigateToTesting()
+      action: () => this.navigateToTesting(),
+          allowedRoles: [1,2,4,5,6]
     },
     {
       title: 'Analysis & Design',
       description: 'Analyze and design systems for optimal performance.',
       image: 'assets/icons/analysis.png',
       background: 'green-bg',
-      action: () => this.navigateToAnalysis()
+      action: () => this.navigateToAnalysis(),
+          allowedRoles: [1,2,3,5,6]
     },
     {
       title: 'UAT',
       description: 'User Acceptance Testing for final validation.',
       image: 'assets/icons/ipod.png',
       background: 'pink-bg',
-      action: () => this.navigateToUAT()
+      action: () => this.navigateToUAT(),
+          allowedRoles: [1,2,4,5,6]
     },
     {
       title: 'Release',
       description: 'Plan and execute seamless releases.',
       image: 'assets/icons/folder.png',
       background: 'yellow-bg',
-      action: () => this.navigateToRelease()
+      action: () => this.navigateToRelease(),
+          allowedRoles: [1,2,4,3,6]
     },
     {
       title: 'Support',
       description: 'Provide ongoing support and maintenance.',
       image: 'assets/icons/analysis.png',
       background: 'green-bg',
-      action: () => this.navigateToSupport()
+      action: () => this.navigateToSupport(),
+          allowedRoles: [1,2,4,5,3,6]
     }
   ];
   role: string | null = null;
@@ -105,13 +113,13 @@ image: any; title: string; description: string; action: () => void;
   };
 
 userDonutChartData = {
-  labels: ['Active', 'Inactive'],
+  labels: ['Assigned', 'Unassigned'],
   datasets: [
     { data: [10, 5], backgroundColor: ['#20C997', '#E5E7EB'] }
   ]
 };
 
-userDonutChartLabels = ['Active', 'Inactive'];
+userDonutChartLabels = ['Assigned', 'Unassigned'];
 
 userDonutChartOptions = {
   responsive: true,
@@ -162,12 +170,16 @@ userProjectDonutChartOptions = {
     this.updateVisibleCatalogues();
   }
 
-  updateVisibleCatalogues(): void {
-     this.visibleCatalogues = this.catalogues.slice(
-      this.currentIndex,
-      Math.min(this.currentIndex + this.visibleCount, this.catalogues.length)
-    );
-  }
+updateVisibleCatalogues(): void {
+  const filteredCatalogues = this.catalogues.filter(catalogue =>
+    Array.isArray(catalogue.allowedRoles) && catalogue.allowedRoles.includes(Number(this.role))
+  );
+
+  this.visibleCatalogues = filteredCatalogues.slice(
+    this.currentIndex,
+    Math.min(this.currentIndex + this.visibleCount, filteredCatalogues.length)
+  );
+}
 
   scrollLeft(): void {
     if (this.currentIndex > 0) {
@@ -201,6 +213,7 @@ userProjectDonutChartOptions = {
   ngOnInit(): void {
     this.authService.userRole$.subscribe((role) => {
       this.role = role;
+      this.updateVisibleCatalogues();
       this.loadProjectStatusData();
     });
 
