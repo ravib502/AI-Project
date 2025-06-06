@@ -471,10 +471,12 @@ code, pre {
   border: 1px solid #e0e0e0;
   border-radius: 10px;
   padding: 1px;
-  margin: 5px 0;
+  margin: 5px 0px;
   cursor: pointer;
   transition: box-shadow 0.2s ease;
   background-color: #fff;
+  width: 100%;
+  padding-left: 5px; /* Added padding to the left for text */
 }
 
 .autocomplete-container {

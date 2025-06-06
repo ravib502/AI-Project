@@ -21,15 +21,18 @@
                     <tbody>
                         <tr *ngFor="let blob of blobUrls">
                             <td>{{ blob }}</td>
-                            <td><button type="submit" class="btn btn-primary"
-                                    (click)="analyzeSingleDocument(blob)">Analyze & Generate Requirements</button></td>
+                            <td>
+                                <button type="submit" class="btn btn-primary"
+                                    (click)="analyzeSingleDocument(blob)">
+                                    {{ selectedUseCase.includes('Generate Requirement Document') ? 'Analyze & Generate Requirements' : 'Analyze & Generate User Stories' }}
+                                </button>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
                 <button *ngIf="blobUrls.length > 1" class="btn btn-primary mt-4" [disabled]="!isLoaded"
-                    (click)="analyzeAllDocuments()">Analyze all documents & Generate Requirements</button>
+                    (click)="analyzeAllDocuments()">{{ selectedUseCase.includes('Generate Requirement Document') ? 'Analyze All & Generate Requirements' : 'Analyze All & Generate User Stories' }}</button>
             </div>
-
             <!-- Preview Requirements Section (After Analyze or Manual Input) -->
             <div *ngIf="!isDocumentsPreview && isLoaded">
                 <h5>Preview:</h5>
