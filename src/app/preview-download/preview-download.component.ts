@@ -34,6 +34,7 @@ export class PreviewDownloadComponent implements OnInit {
   result: any = null;
   requirementData: any;
   selectedUseCase: string = '';
+  documentText: string = '';
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -50,6 +51,7 @@ export class PreviewDownloadComponent implements OnInit {
     this.fromPage = this.requirementData.fromPage || null;
     this.blobUrls = this.requirementData.documents || [];
     this.isDocumentsPreview = this.requirementData.isDocumentsPreview || false;
+    this.documentText = this.requirementData.documentText || null;
 
     if( this.blobUrls.length === 0) {
       if (this.selectedUseCase?.includes('Generate Test Cases for Use Case')) {
@@ -286,10 +288,18 @@ async analyzeSingleDocument(blobUrl: string) {
     try {
       if (blobUrl) {
         this.isLoaded = false;
-        const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-        const content = JSON.stringify(analyzed); // Convert analyzed object into string input
+        const fileExtension = this.getFileExtension(blobUrl);
+        let message  = "";
+        let content: String | undefined;
+        if(fileExtension == 'wav'){
+          content = this.documentText;
+        }else{
+         message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+         content = JSON.stringify(message); // Convert analyzed object into string input
+        }
+        
         const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
-        this.fetchMessageContent(content, true, !isRequirementDoc);
+        this.fetchMessageContent(content.toString(), true, !isRequirementDoc);
       }
     }
     catch (error) {
@@ -487,5 +497,10 @@ async downloadDocument() {
     } else {
       this.router.navigate(['/requirements']);
     }
+  }
+
+  getFileExtension(fileName: String) {
+    const index = fileName.lastIndexOf('.');
+    return index !== -1 ? fileName.substring(index + 1).toLowerCase() : '';
   }
 }

@@ -37,7 +37,8 @@ export class RequirementGatheringComponent {
     { fileName: 'audio1.mp3', url: 'assets/audio1.mp3', isStatic: true, isActive: true, file: null },
   ];
 
-
+ selectedFile: File | null = null;
+  fileData: ArrayBuffer | null = null;
 
   ngOnInit(): void {
     this.adminService.getProjects().subscribe((data: any) => {
@@ -110,24 +111,49 @@ export class RequirementGatheringComponent {
 
   async submitForm(): Promise<void> {
     console.log('Form submitted:', this.requirementData);
+const uploadedUrls: string[] = [];
 
     if (this.selectedType !== 'Documents') {
+      if (!this.selectedFile || !this.fileData) return;
+
+    // Create FormData if your API expects multipart form upload
+    // const formData = new FormData();
+    //    formData.append('file', this.selectedFile, this.selectedFile.name);
+    //    formData.append('ShouldConvertSpeech', 'true');
+       try{
+        const res = await firstValueFrom(this.requirementService.uploadDocument(this.selectedFile));
+        if (res) {
+          uploadedUrls.push(this.selectedFile.name);
+          console.log("FileName:", this.selectedFile.name);
+          const parsedResp = JSON.parse(res.data);
+          if (parsedResp.combinedPhrases && Array.isArray(parsedResp.combinedPhrases)) {
+            this.requirementData.documentText = parsedResp.combinedPhrases?.[0]?.text;
+          }
+          
+          this.requirementData.isDocumentsPreview = true;
+        }
+      } catch (error) {
+        console.error(`Upload failed for ${this.selectedFile.name}:`, error);
+      }
+  
+      this.requirementData.documents = uploadedUrls;
+      this.requirementData.isDocumentsPreview = true;
+    console.log("FileName requirements:", this.requirementData.documents);
       this.dataService.setRequirementData(this.requirementData);
       this.router.navigate(['/preview-download']);
       return;
-    }
+      }
+    
+  
 
     if (this.documents.length === 0) return;
 
-    const uploadedUrls: string[] = [];
-
+    
     for (const doc of this.documents) {
       if (!doc.file) {
         uploadedUrls.push(doc.fileName);
         continue;
       }
-
-
 
       try {
         const res = await firstValueFrom(this.requirementService.uploadDocument(doc.file));
@@ -138,7 +164,7 @@ export class RequirementGatheringComponent {
         console.error(`Upload failed for ${doc.fileName}:`, error);
       }
     }
-
+  
     this.requirementData.documents = uploadedUrls;
     this.requirementData.isDocumentsPreview = true;
 
@@ -152,15 +178,27 @@ export class RequirementGatheringComponent {
 
   onUploadAudio(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (!input.files) return;
+    if (!input.files?.length) {
+      this.selectedFile = null;
+      this.fileData = null;
+      return;
+    }
 
     Array.from(input.files).forEach(file => {
       const url = URL.createObjectURL(file);
       this.audios.push({ fileName: file.name, url, isStatic: false, isActive: true, file });
     });
-    if (!this.projectNameIsPractice) {
-      this.audios = this.audios.filter(a => !a.isStatic);
-    }
+    // if (!this.projectNameIsPractice) {
+    //   this.audios = this.audios.filter(a => !a.isStatic);
+    // }
+    this.selectedFile = input.files[0];
+    // Read the file as ArrayBuffer (raw binary)
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.fileData = reader.result as ArrayBuffer;
+      console.log('WAV file loaded, size:', this.fileData.byteLength);
+    };
+    reader.readAsArrayBuffer(this.selectedFile);  
   }
 
   get projectNameIsPractice(): boolean {

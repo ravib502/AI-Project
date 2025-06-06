@@ -7,7 +7,8 @@ import { Observable } from 'rxjs';
 })
 
 export class RequirementService {
-  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Requirement/'; // Update with your actual API URL
+   private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Requirement/'; // Update with your actual API URL
+   
 
   constructor(private http: HttpClient) {}
 
@@ -27,10 +28,18 @@ export class RequirementService {
 
   uploadDocument(file: File): Observable<any> {
     const formData = new FormData();
+    const extension = this.getFileExtension(file);
     formData.append('file', file);
+    if(extension =="wav")formData.append('ShouldConvertSpeech', 'true');
+      else
+    formData.append('ShouldConvertSpeech', 'false');
     return this.http.post(`${this.apiUrl}UploadDocument`, formData);
   }
-
+getFileExtension(file: File): string {
+  const name = file.name;
+  const index = name.lastIndexOf('.');
+  return index !== -1 ? name.substring(index + 1).toLowerCase() : '';
+}
   analyzeDocument(blobFileUrl: string): Observable<any> {
     var params = new HttpParams().set('blobFileUrl', blobFileUrl);
     return this.http.post(`${this.apiUrl}AnalyzeDocumentUsingIntelligence`, null, { params });
