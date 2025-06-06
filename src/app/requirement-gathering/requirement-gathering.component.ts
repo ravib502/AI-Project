@@ -114,6 +114,7 @@ export class RequirementGatheringComponent {
 const uploadedUrls: string[] = [];
 
     if (this.selectedType !== 'Documents') {
+      if(this.selectedType === 'Audio') {
       if (!this.selectedFile || !this.fileData) return;
 
     // Create FormData if your API expects multipart form upload
@@ -143,6 +144,13 @@ const uploadedUrls: string[] = [];
       this.router.navigate(['/preview-download']);
       return;
       }
+      else{
+          this.dataService.setRequirementData(this.requirementData);
+      this.router.navigate(['/preview-download']);
+      return;
+      }
+    }
+
     
   
 

@@ -23,14 +23,6 @@ export class HomeComponent implements OnInit {
       allowedRoles: [1,2,3,5,6]
     },
     {
-      title: 'Provisioning',
-      description: 'Configuring systems and resources to enable smooth operations.',
-      image: 'assets/icons/ipod.png',
-      background: 'pink-bg',
-      action: () => this.navigateToProvisioning(),
-          allowedRoles: [1,2,3,6]
-    },
-    {
       title: 'Development',
       description: 'Define system behavior and designs for effective implementation.',
       image: 'assets/icons/analysis.png',
@@ -41,10 +33,18 @@ export class HomeComponent implements OnInit {
     {
       title: 'Testing',
       description: 'Ensure quality and reliability through rigorous testing.',
-      image: 'assets/icons/folder.png',
-      background: 'yellow-bg',
+      image: 'assets/icons/ipod.png',
+      background: 'pink-bg',
       action: () => this.navigateToTesting(),
           allowedRoles: [1,2,4,5,6]
+    },
+    {
+      title: 'Provisioning',
+      description: 'Configuring systems and resources to enable smooth operations.',
+      image: 'assets/icons/folder.png',
+      background: 'yellow-bg',
+      action: () => this.navigateToProvisioning(),
+          allowedRoles: [1,2,3,6]
     },
     {
       title: 'Analysis & Design',
@@ -77,6 +77,14 @@ export class HomeComponent implements OnInit {
       background: 'green-bg',
       action: () => this.navigateToSupport(),
           allowedRoles: [1,2,4,5,3,6]
+    },
+       {
+      title: 'EWS Dashboard',
+      description: 'Evoke Workspace Dashboard',
+      image: 'assets/icons/folder.png',
+      background: 'yellow-bg',
+      action: () => this.navigateToEWS(),
+          allowedRoles: [1,2,6]
     }
   ];
   role: string | null = null;
@@ -263,6 +271,10 @@ updateVisibleCatalogues(): void {
 
   navigateToSupport(): void {
     console.log('Navigate to Support');
+  }
+
+   navigateToEWS(): void {
+    console.log('Navigate to EWS Dashboard');
   }
   
   logout(): void {
