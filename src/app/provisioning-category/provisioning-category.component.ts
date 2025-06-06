@@ -28,7 +28,7 @@ export class ProvisioningCategoryComponent implements OnInit {
   isCustomEnv: boolean = false;
   envSelected: boolean = false;
   serviceOpted: number = 1;
-  constructor(private route: ActivatedRoute, private fb: FormBuilder, private provision: ProvisionService, private router: Router) { }
+  constructor(private route: ActivatedRoute, private fb: FormBuilder, private provision: ProvisionService, private router: Router) {}
 
   ngOnInit(): void {
 
@@ -74,76 +74,10 @@ export class ProvisioningCategoryComponent implements OnInit {
       }
     });
     //New form 
-    this.provisioningForm = this.fb.group({
-      projectDetails: this.fb.group({
-        projectName: ['', [Validators.required, Validators.minLength(3)]],
-        subscriptionId: ['', Validators.required],
-        tenantId: ['', Validators.required],
-        environment: ['', Validators.required],
-        customEnvironment: ['']
-      }),
-      resourceGroup: this.fb.group({
-        name: [''],
-        region: ['', [Validators.required]]
-      }),
-      keyOffering: this.fb.group({
-        KeyOfferings: ['']
-      }),
-      storageAccount: this.fb.group({
-        accountName: [''],
-        sku: ['', Validators.required],
-        replication: ['', Validators.required]
-      }),
-      appServicePlan: this.fb.group({
-        appPlanName: ['', Validators.required],
-        planSku: ['', Validators.required]
-      }),
-      appService: this.fb.group({
-        appName: [''],
-        os: ['', Validators.required],
-        languageStack: ['', Validators.required],
-        planSku: ['', Validators.required],
-        deploytype: ['', Validators.required]
-      }),
-      aks: this.fb.group({
-        clusterName: [''],
-        nodeCount: [0, [Validators.required, Validators.min(0), Validators.max(3), Validators.pattern("^[0-9]*$")]],
-        dns: ['', [Validators.required]],
-        nodevmsize: ['', [Validators.required]]
-      }),
-      acr: this.fb.group({
-        registryName: ['', Validators.required],
-        sku: ['', Validators.required]
-      }),
-      keyVault: this.fb.group({
-        vaultName: ['']
-      }),
-      appInsights: this.fb.group({
-        name: ['']
-      }),
-      monitor: this.fb.group({
-        workspaceName: ['']
-      }),
-      cognitiveSearch: this.fb.group({
-        searchName: [''],
-        sku: ['', Validators.required]
-      }),
-      cosmosDb: this.fb.group({
-        accountName: [''],
-        api: ['', Validators.required],
-        offertype: ['', Validators.required],
-      }),
-      redisCache: this.fb.group({
-        cacheName: [''],
-        sku: ['', Validators.required] ,
-        cache: [0, [Validators.required, Validators.min(0), Validators.max(5), Validators.pattern("^[0-9]*$")]]
-      }),
-      serviceBus: this.fb.group({
-        namespaceName: [''],
-        sku: ['', Validators.required]
-      })
-    });
+    this.provisioningForm = this.createProvisioningForm();
+
   }
+ 
   //Environment Dropdown
   onSelectionChange(event: any) {
     this.envSelected = true;
@@ -211,140 +145,138 @@ export class ProvisioningCategoryComponent implements OnInit {
     return result;
   }
 
-  createServiceName(ServicedName: string) {
-    const ProjectName = this.provisioningForm.get('projectDetails.projectName').value;
+  createServiceName(serviceName: string) {
+    const projectName = this.provisioningForm.get('projectDetails.projectName')?.value ?? '';
     const env = this.environmentSelected();
 
-    switch (ServicedName) {
-      case 'storageAccount':
-        this.provisioningForm.get('storageAccount.accountName')?.setValue(`${ProjectName}${env}sa`.toLowerCase());
-        break;
-      case 'appService':
-        this.provisioningForm.get('appService.appName')?.setValue(`${ProjectName}-${env}-appsvc`);
-        break;
-      case 'appServicePlan':
-        this.provisioningForm.get('appServicePlan.appPlanName')?.setValue(`${ProjectName}-${env}-appsvcplan`);
-        break;
-      case 'aks':
-        this.provisioningForm.get('aks.clusterName')?.setValue(`${ProjectName}-${env}-aks`);
-        this.provisioningForm.get('aks.dns')?.setValue(`${ProjectName}aksdns`);
-        break;
-      case 'registryName':
-        this.provisioningForm.get('acr.registryName')?.setValue(`${ProjectName}${env}acr`.toLowerCase());
-        break;
-      case 'keyVault':
-        this.provisioningForm.get('keyVault.vaultName')?.setValue(`${ProjectName}${env}kv`.toLowerCase());
-        break;
-      case 'appInsights':
-        this.provisioningForm.get('appInsights.name')?.setValue(`${ProjectName}-${env}-ai`);
-        break;
-      case 'monitor':
-        this.provisioningForm.get('monitor.workspaceName')?.setValue(`${ProjectName}-${env}-monitor`);
-        break;
-      case 'cognitiveSearch':
-        this.provisioningForm.get('cognitiveSearch.searchName')?.setValue(`${ProjectName}${env}search`.toLowerCase());
-        break;
-      case 'cosmosDb':
-        this.provisioningForm.get('cosmosDb.accountName')?.setValue(`${ProjectName}-${env}-appsvc`.toLowerCase());
-        break;
-      case 'redisCache':
-        this.provisioningForm.get('redisCache.cacheName')?.setValue(`${ProjectName}${env}cosmos`);
-        break;
-      case 'serviceBus':
-        this.provisioningForm.get('serviceBus.namespaceName')?.setValue(`${ProjectName}-${env}-sbus`);
-        break;
-      default:
-        // Optional: Handle unknown service name case
-        console.warn('Unknown Service Name:', ServicedName);
-        break;
-    }
+    const serviceNameMap = new Map<string, () => void>([
+      ['storageAccount', () => {
+        this.provisioningForm.get('storageAccount.accountName')?.setValue(`${projectName}${env}sa`.toLowerCase());
+      }],
+      ['appService', () => {
+        this.provisioningForm.get('appService.appName')?.setValue(`${projectName}-${env}-appsvc`);
+      }],
+      ['appServicePlan', () => {
+        this.provisioningForm.get('appServicePlan.appPlanName')?.setValue(`${projectName}-${env}-plan`);
+      }],
+      ['aks', () => {
+        this.provisioningForm.get('aks.clusterName')?.setValue(`${projectName}-${env}-aks`);
+        this.provisioningForm.get('aks.dns')?.setValue(`${projectName}aksdns`);
+      }],
+      ['registryName', () => {
+        this.provisioningForm.get('acr.registryName')?.setValue(`${projectName}${env}acr`.toLowerCase());
+      }],
+      ['keyVault', () => {
+        this.provisioningForm.get('keyVault.vaultName')?.setValue(`${projectName}${env}kv`.toLowerCase());
+      }],
+      ['appInsights', () => {
+        this.provisioningForm.get('appInsights.name')?.setValue(`${projectName}-${env}-ai`);
+      }],
+      ['monitor', () => {
+        this.provisioningForm.get('monitor.workspaceName')?.setValue(`${projectName}-${env}-monitor`);
+      }],
+      ['cognitiveSearch', () => {
+        this.provisioningForm.get('cognitiveSearch.searchName')?.setValue(`${projectName}${env}search`.toLowerCase());
+      }],
+      ['cosmosDb', () => {
+        this.provisioningForm.get('cosmosDb.accountName')?.setValue(`${projectName}${env}cosmos`.toLowerCase());
+      }],
+      ['redisCache', () => {
+        this.provisioningForm.get('redisCache.cacheName')?.setValue(`${projectName}-${env}-redis`);
+      }],
+      ['serviceBus', () => {
+        this.provisioningForm.get('serviceBus.namespaceName')?.setValue(`${projectName}-${env}-sbus`);
+      }],
+    ]);
 
+    const fn = serviceNameMap.get(serviceName);
+    if (fn) {
+      fn();
+    } else {
+      console.warn('Unknown Service Name:', serviceName);
+    }
   }
+
 
   // Method to handle "Download Terraform Script" button click
   downloadTerraformScript(): void {
     const newformData = this.provisioningForm.value;
     console.log("converted Json data ", JSON.stringify(newformData))
-      this.provision.generateZip(JSON.stringify(newformData)).subscribe((response: Blob) => {
-        console.log("Response from BackEnd APi", response);
-        if (this.downloadLink) {
-          this.provision.generateZip(newformData).subscribe(
-            (response: Blob) => {
-              const url = window.URL.createObjectURL(response);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = 'terraform_workspace.zip';
-              a.click();
-              window.URL.revokeObjectURL(url);
-              this.provisioningForm.reset();
-              this.isCustomEnv = false;
-              this.selectedValue = '';
-              this.serviceOpted = 1;
-              this.selectedServices = [];
-            })
-        }
-      })
+    if (this.downloadLink) {
+      this.provision.generateZip(newformData).subscribe(
+        (response: Blob) => {
+          console.log("Response from BackEnd APi", response);
+          const url = window.URL.createObjectURL(response);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'terraform_workspace.zip';
+          a.click();
+          window.URL.revokeObjectURL(url);
+          this.provisioningForm = this.createProvisioningForm();
+          this.isCustomEnv = false;
+          this.selectedValue = '';
+          this.serviceOpted = 1;
+          this.selectedServices = [];
+          
+        })
+    }  
   }
-
-  ServicesValueReset(unCheckedService: string) {
-    switch (unCheckedService) {
-      case 'Storage Account':
+  ServicesValueReset(unCheckedService: string):void {
+    const resetMap = new Map<string, () => void>([
+      ['Storage Account', () => {
         this.provisioningForm.get('storageAccount.sku')?.reset('');
         this.provisioningForm.get('storageAccount.replication')?.reset('');
-        break;
-      case 'appServicePlan':
+      }],
+      ['appServicePlan', () => {
         this.provisioningForm.get('appServicePlan.planSku')?.reset('');
-        break;
-      case 'AppService':
+      }],
+      ['AppService', () => {
         this.provisioningForm.get('appService.os')?.reset('');
         this.provisioningForm.get('appService.languageStack')?.reset('');
         this.provisioningForm.get('appService.planSku')?.reset('');
         this.provisioningForm.get('appService.deploytype')?.reset('');
-        break;
-      case 'Azure Kubernetes Service (AKS)':
+      }],
+      ['Azure Kubernetes Service (AKS)', () => {
         this.provisioningForm.get('aks.nodeCount')?.reset('');
-        break;
-      case 'Azure Container Registry':
-        this.provisioningForm.get('acr.registryName') ?.reset('');
-        this.provisioningForm.get('acr.sku') ?.reset('');
-        break;
-      case 'Azure Key Vault':
+      }],
+      ['Azure Container Registry', () => {
+        this.provisioningForm.get('acr.registryName')?.reset('');
+        this.provisioningForm.get('acr.sku')?.reset('');
+      }],
+      ['Azure Key Vault', () => {
         this.provisioningForm.get('keyVault.vaultName')?.reset('');
-        break;
-      case 'Application Insights':
+      }],
+      ['Application Insights', () => {
         this.provisioningForm.get('appInsights.name')?.reset('');
-        break;
-      case 'Azure Monitor':
+      }],
+      ['Azure Monitor', () => {
         this.provisioningForm.get('monitor.workspaceName')?.reset('');
-        break;
-      case 'Azure Cognitive Search':
+      }],
+      ['Azure Cognitive Search', () => {
         this.provisioningForm.get('cognitiveSearch.sku')?.reset('');
-        break;
-      case 'Cosmos DB':
+      }],
+      ['Cosmos DB', () => {
         this.provisioningForm.get('cosmosDb.api')?.reset('');
         this.provisioningForm.get('cosmosDb.offertype')?.reset('');
         this.provisioningForm.get('cosmosDb.policy')?.reset('');
-        break;
-      case 'Azure Redis Cache':
+      }],
+      ['Azure Redis Cache', () => {
         this.provisioningForm.get('redisCache.sku')?.reset('');
         this.provisioningForm.get('redisCache.cache')?.reset('');
-        break;
-      case 'Azure Service Bus':
+      }],
+      ['Azure Service Bus', () => {
         this.provisioningForm.get('serviceBus.sku')?.reset('');
-        break;
-      default:
-        // Optional: You can add a default case if needed
-        console.warn('Unknown Service Name:', unCheckedService);
-        break;
+      }]
+    ]);
+
+    const resetFn = resetMap.get(unCheckedService);
+    if (resetFn) {
+      resetFn();
+    } else {
+      console.warn('Unknown Service Name:', unCheckedService);
     }
-
   }
 
-  isChecked(value: string): boolean {
-    return false; //this.provisioningForm.value.keyOffering.includes(value);
-  }
-
-  // Method to handle "Provision to DevOps" button click
   provisionToDevOps(): void {
     console.log('Provisioning to DevOps...');
     this.provisioningForm.markAllAsTouched();
@@ -354,5 +286,76 @@ export class ProvisioningCategoryComponent implements OnInit {
 
   navigateToProvision() {
     this.router.navigate(['/provisioning']);
+  }
+  private createProvisioningForm(): FormGroup {
+    return this.fb.group({
+      projectDetails: this.fb.group({
+        projectName: ['', [Validators.required, Validators.minLength(3)]],
+        subscriptionId: ['', Validators.required],
+        tenantId: ['', Validators.required],
+        environment: ['', Validators.required],
+        customEnvironment: ['']
+      }),
+      resourceGroup: this.fb.group({
+        name: [''],
+        region: ['', Validators.required]
+      }),
+      keyOffering: this.fb.group({
+        KeyOfferings: ['']
+      }),
+      storageAccount: this.fb.group({
+        accountName: [''],
+        sku: ['', Validators.required],
+        replication: ['', Validators.required]
+      }),
+      appServicePlan: this.fb.group({
+        appPlanName: ['', Validators.required],
+        planSku: ['', Validators.required]
+      }),
+      appService: this.fb.group({
+        appName: [''],
+        os: ['', Validators.required],
+        languageStack: ['', Validators.required],
+        planSku: ['', Validators.required],
+        deploytype: ['', Validators.required]
+      }),
+      aks: this.fb.group({
+        clusterName: [''],
+        nodeCount: [0, [Validators.required, Validators.min(0), Validators.max(3), Validators.pattern("^[0-9]*$")]],
+        dns: ['', Validators.required],
+        nodevmsize: ['', Validators.required]
+      }),
+      acr: this.fb.group({
+        registryName: ['', Validators.required],
+        sku: ['', Validators.required]
+      }),
+      keyVault: this.fb.group({
+        vaultName: ['']
+      }),
+      appInsights: this.fb.group({
+        name: ['']
+      }),
+      monitor: this.fb.group({
+        workspaceName: ['']
+      }),
+      cognitiveSearch: this.fb.group({
+        searchName: [''],
+        sku: ['', Validators.required]
+      }),
+      cosmosDb: this.fb.group({
+        accountName: [''],
+        api: ['', Validators.required],
+        offertype: ['', Validators.required],
+      }),
+      redisCache: this.fb.group({
+        cacheName: [''],
+        sku: ['', Validators.required],
+        cache: [0, [Validators.required, Validators.min(0), Validators.max(5), Validators.pattern("^[0-9]*$")]]
+      }),
+      serviceBus: this.fb.group({
+        namespaceName: [''],
+        sku: ['', Validators.required]
+      })
+    });
   }
 }
