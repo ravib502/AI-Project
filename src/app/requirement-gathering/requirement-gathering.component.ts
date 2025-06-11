@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, NgZone } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RequirementDataService } from '../services/requirement-data.service';
@@ -17,11 +17,43 @@ import { AdminDashboardService } from '../services/admin-dashboard.service';
 })
 export class RequirementGatheringComponent {
   projects: string[] = [];
-  startVoiceInput() {
-    throw new Error('Method not implemented.');
-  }
+ 
   displayDocuments = false;
-  constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
+  recognition: any;
+  constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router, 
+    private requirementService: RequirementService, 
+    private boardsService: BoardsService,
+    private ngZone: NgZone) {
+       const { webkitSpeechRecognition }: any = window as any;
+    this.recognition = new webkitSpeechRecognition();
+    this.recognition.continuous = false;
+    this.recognition.lang = 'en-US';
+    this.recognition.interimResults = false;
+    this.recognition.maxAlternatives = 1;
+    this.recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      this.ngZone.run(() => {
+         if (this.requirementData.manualInput) {
+      // Append with a space
+      this.requirementData.manualInput += ' ' + transcript;
+    } else {
+      // Set it directly if it's empty or undefined
+      this.requirementData.manualInput = transcript;
+    }
+      });
+    };
+    this.recognition.onerror = (event: any) => {
+      console.error(event.error);
+      this.ngZone.run;
+    };
+    this.recognition.onend = () => {
+      this.ngZone.run;
+    };
+  }
+ startListening(): void {
+    this.recognition.start();
+  }
+     
 
   selectedFiles: { file: File; name: string; size: number; progress: number }[] = [];
   requirementData: any = {
@@ -67,9 +99,6 @@ selectionError = false;
 
   ngOnInit(): void {
     this.adminService.getProjects().subscribe((data: any) => {
-      console.log('Projects API response:', data);
-      // Now inspect the structure in the browser console
-      // For example, if data is { data: [...] }
       this.projects = Array.isArray(data)
         ? data.map(project => project.project_name)
         : Array.isArray(data?.data)
@@ -77,7 +106,11 @@ selectionError = false;
           : [];
     });
   }
-
+onChangeToClear(event: Event): void {
+     this.requirementData.manualInput = '';
+     this.requirementData.selectedUseCase = '';
+     (event.target as HTMLSelectElement).value = '';
+}
   onUseCaseChange(event: Event): void {
     const checkbox = event.target as HTMLInputElement;
     const selectedValue = (event.target as HTMLSelectElement).value;
@@ -176,11 +209,6 @@ const uploadedUrls: string[] = [];
     if (this.selectedType !== 'Documents') {
       if(this.selectedType === 'Audio') {
       if (!this.selectedFile || !this.fileData) return;
-
-    // Create FormData if your API expects multipart form upload
-    // const formData = new FormData();
-    //    formData.append('file', this.selectedFile, this.selectedFile.name);
-    //    formData.append('ShouldConvertSpeech', 'true');
        try{
         const res = await firstValueFrom(this.requirementService.uploadDocument(this.selectedFile));
         if (res) {

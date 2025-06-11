@@ -19,13 +19,13 @@
           <label class="form-label">Content Type</label>
           <div class="radio-group">
             <label class="radio-option">
-              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Text" />
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Text" (change)="onChangeToClear($event)" />
               <span class="custom-radio"></span>
               Text
             </label>
 
             <label class="radio-option">
-              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Audio" />
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Audio" (change)="onChangeToClear($event)"/>
               <span class="custom-radio"></span>
               Audio
             </label>
@@ -152,7 +152,7 @@
 
         <div class="form-group mt-2">
           <div class="form-group mt-2">
-            <label class="form-label">Choose Output Type</label>
+            <label class="form-label">Choose Output Type<span style="color: red;">*</span></label>
             <select class="form-control" [(ngModel)]="requirementData.selectedUseCase" name="selectedUseCase"
               (change)="onUseCaseChange($event)">
               <option *ngFor="let useCase of useCases" [value]="useCase">{{ useCase }}</option>
@@ -183,13 +183,13 @@
     Please select at least one requirement type (functional or non-functional).
   </div>
 </div>
-          <div  *ngIf="selectedType === 'Text'" class="form-group mt-2">
+          <div  *ngIf="selectedType === 'Text' || selectedType === 'Audio'" class="form-group mt-2">
             <label for="manualInput" class="form-label">Write Context</label>
             <div class="input-group">
               <textarea id="manualInput" class="form-control" [(ngModel)]="requirementData.manualInput"
                 name="manualInput" rows="3" placeholder="Enter your input" required
                 #manualInputTextareaControl="ngModel"></textarea>
-              <button class="btn btn-outline-secondary" type="button" (click)="startVoiceInput()">
+              <button class="btn btn-outline-secondary" type="button" (click)="startListening()">
                 <i class="bi bi-mic"></i>
               </button>
             </div>
