@@ -486,7 +486,7 @@ async downloadDocument() {
     const footerParagraph = new Paragraph({
       children: [
         new TextRun({
-          text: `© ${new Date().getFullYear()} Your Company Name. All rights reserved.`,
+          text: `© ${new Date().getFullYear()} Evoke Technologies. All rights reserved.`,
           size: 20,
           color: '666666',
         }),
