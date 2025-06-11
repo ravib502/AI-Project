@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, NgZone } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RequirementDataService } from '../services/requirement-data.service';
@@ -21,8 +21,39 @@ export class RequirementGatheringComponent {
     throw new Error('Method not implemented.');
   }
   displayDocuments = false;
-  constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router, private requirementService: RequirementService, private boardsService: BoardsService) { }
+  recognition: any;
+  isListening : boolean = false;
+  constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router,
+     private requirementService: RequirementService, 
+     private boardsService: BoardsService,private ngZone: NgZone) {
+    const { webkitSpeechRecognition }: any = window as any;
+    this.recognition = new webkitSpeechRecognition();
+    this.recognition.continuous = false;
+    this.recognition.lang = 'en-US';
+    this.recognition.interimResults = false;
+    this.recognition.maxAlternatives = 1;
 
+    this.recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      this.ngZone.run(() => {
+        this.requirementData.manualInput = transcript;
+        this.isListening = false;
+      });
+    };
+
+    this.recognition.onerror = (event: any) => {
+      console.error(event.error);
+      this.ngZone.run(() => (this.isListening = false));
+    };
+
+    this.recognition.onend = () => {
+      this.ngZone.run(() => (this.isListening = false));
+    };
+  }
+ startListening(): void {
+    this.isListening = true;
+    this.recognition.start();
+  }
   selectedFiles: { file: File; name: string; size: number; progress: number }[] = [];
   requirementData: any = {
     documents: null,
@@ -116,16 +147,10 @@ const uploadedUrls: string[] = [];
     if (this.selectedType !== 'Documents') {
       if(this.selectedType === 'Audio') {
       if (!this.selectedFile || !this.fileData) return;
-
-    // Create FormData if your API expects multipart form upload
-    // const formData = new FormData();
-    //    formData.append('file', this.selectedFile, this.selectedFile.name);
-    //    formData.append('ShouldConvertSpeech', 'true');
        try{
         const res = await firstValueFrom(this.requirementService.uploadDocument(this.selectedFile));
         if (res) {
           uploadedUrls.push(this.selectedFile.name);
-          console.log("FileName:", this.selectedFile.name);
           const parsedResp = JSON.parse(res.data);
           if (parsedResp.combinedPhrases && Array.isArray(parsedResp.combinedPhrases)) {
             this.requirementData.documentText = parsedResp.combinedPhrases?.[0]?.text;
