@@ -39,6 +39,31 @@ export class RequirementGatheringComponent {
 
  selectedFile: File | null = null;
   fileData: ArrayBuffer | null = null;
+  functionalOptions: string[] = [
+  'User Authentication & Authorization',
+  'CRUD Operations',
+  'Role-Based Access Control (RBAC)',
+  'Reporting & Analytics',
+  'Data Entry & Validation',
+  'Integration with External Systems (APIs)',
+  'Workflow Management',
+  'Notifications & Alerts'
+];
+
+nonFunctionalOptions: string[] = [
+  'Performance',
+  'Security',
+  'Usability / Accessibility',
+  'Scalability',
+  'Availability / Uptime',
+  'Reliability / Fault Tolerance',
+  'Maintainability',
+  'Compliance & Regulatory Requirements'
+];
+
+selectedFunctional: { [key: string]: boolean } = {};
+selectedNonFunctional: { [key: string]: boolean } = {};
+selectionError = false;
 
   ngOnInit(): void {
     this.adminService.getProjects().subscribe((data: any) => {
@@ -63,6 +88,11 @@ export class RequirementGatheringComponent {
       else {
         this.requirementData.manualInput = 'Generate requirement document for ';
       }
+
+       // Clear checkbox selections if not "Generate Requirement Document"
+  if (selectedValue !== 'Generate Requirement Document') {
+    this.clearRequirementSelections();
+  }
   }
 
   removeHTMLTagsUsingTextContent(html: string): string {
@@ -109,7 +139,37 @@ export class RequirementGatheringComponent {
     });
   }
 
+  clearRequirementSelections(): void {
+  this.selectedFunctional = {};
+  this.selectedNonFunctional = {};
+  this.selectionError = false;
+}
+
   async submitForm(): Promise<void> {
+    const selectedUseCase = this.requirementData.selectedUseCase?.[0];
+    if (selectedUseCase === 'Generate Requirement Document') {
+const selectedFunc = Object.keys(this.selectedFunctional).filter(k => this.selectedFunctional[k]);
+  const selectedNonFunc = Object.keys(this.selectedNonFunctional).filter(k => this.selectedNonFunctional[k]);
+
+  if (this.selectedType === 'Text' && selectedFunc.length + selectedNonFunc.length === 0) {
+    this.selectionError = true;
+    return;
+  } else {
+    this.selectionError = false;
+  }
+
+  const selectedSummary = [
+    selectedFunc.length ? `Functional Requirements include ${selectedFunc.join(', ')}` : '',
+    selectedNonFunc.length ? `Non-Functional Requirements include ${selectedNonFunc.join(', ')}` : ''
+  ].filter(Boolean).join('\n\n');
+
+   this.requirementData.manualInput += `\n\n${selectedSummary}`;
+}
+
+  // Continue with your existing navigation logic
+  this.dataService.setRequirementData(this.requirementData);
+  
+
     console.log('Form submitted:', this.requirementData);
 const uploadedUrls: string[] = [];
 

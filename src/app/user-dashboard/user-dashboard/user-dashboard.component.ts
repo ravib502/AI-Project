@@ -132,6 +132,7 @@ export class UserDashboardComponent implements OnInit {
 
       const strA = aValue.toString().toLowerCase();
       const strB = bValue.toString().toLowerCase();
+      
 
       return this.sortDirection === 'asc'
         ? strA.localeCompare(strB)
