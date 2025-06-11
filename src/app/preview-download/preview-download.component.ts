@@ -3,7 +3,7 @@ import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-brows
 import { RequirementService } from '../services/requirement.service';
 import { RequirementDataService } from '../services/requirement-data.service';
 import { firstValueFrom } from 'rxjs';
-import { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, Header } from 'docx';
+import { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, Header, Table, TableRow, TableCell, Footer, AlignmentType, WidthType } from 'docx';
 import { CommonModule } from '@angular/common';
 import { Router,ActivatedRoute } from '@angular/router';
 import { marked } from 'marked';
@@ -315,26 +315,19 @@ async downloadDocument() {
   }
 
   try {
-    // Assume messageContent contains safe HTML from GPT (not markdown)
+    // Sanitize HTML
+    const sanitizedHtml = this.messageContent.replace(/<(style|script|meta|link|head)[^>]*>[\s\S]*?<\/\1>/gi, '');
     const tempDiv = document.createElement('div');
-    tempDiv.innerHTML = this.messageContent;
+    tempDiv.innerHTML = sanitizedHtml;
 
     const formattedContent: Paragraph[] = [];
 
     const processNode = (node: ChildNode) => {
-      if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.textContent?.trim();
-        if (text) {
-          formattedContent.push(
-            new Paragraph({
-              children: [new TextRun({ text, size: 24 })],
-              spacing: { after: 200 },
-            })
-          );
-        }
-      } else if (node.nodeType === Node.ELEMENT_NODE) {
+      if (node.nodeType === Node.ELEMENT_NODE) {
         const el = node as HTMLElement;
         const tag = el.tagName.toLowerCase();
+        if (['style', 'script', 'meta', 'head', 'link'].includes(tag)) return;
+
         const text = el.innerText.trim();
         if (!text) return;
 
@@ -345,25 +338,28 @@ async downloadDocument() {
             paragraph = new Paragraph({
               text,
               heading: HeadingLevel.HEADING_1,
-              spacing: { after: 200 },
+              spacing: { before: 200, after: 200 },
+              alignment: AlignmentType.LEFT,
             });
             break;
+
           case 'h2':
             paragraph = new Paragraph({
-              text,
-              heading: HeadingLevel.HEADING_2,
-              spacing: { after: 160 },
+              children: [new TextRun({ text, bold: true, size: 28 })],
+              spacing: { before: 200, after: 150 },
+              alignment: AlignmentType.LEFT,
             });
             break;
+
           case 'h3':
             paragraph = new Paragraph({
-              text,
-              heading: HeadingLevel.HEADING_3,
-              spacing: { after: 120 },
+              children: [new TextRun({ text, bold: true, size: 26 })],
+              spacing: { before: 150, after: 120 },
+              alignment: AlignmentType.LEFT,
             });
             break;
+
           case 'ul':
-          case 'ol':
             el.querySelectorAll('li').forEach(li => {
               const liText = li.textContent?.trim();
               if (liText) {
@@ -371,113 +367,160 @@ async downloadDocument() {
                   new Paragraph({
                     text: liText,
                     bullet: { level: 0 },
-                    spacing: { after: 100 },
+                    spacing: { before: 50, after: 50 },
+                    alignment: AlignmentType.LEFT,
                   })
                 );
               }
             });
             return;
-          case 'b':
+
+          case 'ol':
+            let index = 1;
+            el.querySelectorAll('li').forEach(li => {
+              const liText = li.textContent?.trim();
+              if (liText) {
+                formattedContent.push(
+                  new Paragraph({
+                    children: [new TextRun({ text: `${index++}. ${liText}`, size: 24 })],
+                    spacing: { before: 50, after: 50 },
+                    alignment: AlignmentType.LEFT,
+                  })
+                );
+              }
+            });
+            return;
+
           case 'strong':
+          case 'b':
             paragraph = new Paragraph({
               children: [new TextRun({ text, bold: true, size: 24 })],
-              spacing: { after: 150 },
+              spacing: { before: 100, after: 100 },
+              alignment: AlignmentType.LEFT,
             });
             break;
-          case 'i':
+
           case 'em':
+          case 'i':
             paragraph = new Paragraph({
               children: [new TextRun({ text, italics: true, size: 24 })],
-              spacing: { after: 150 },
+              spacing: { before: 100, after: 100 },
+              alignment: AlignmentType.LEFT,
             });
             break;
-          case 'span':
-            if (el.classList.contains('highlight')) {
-              paragraph = new Paragraph({
-                children: [new TextRun({ text, bold: true, color: '1D4ED8', size: 26 })], // Highlight: blue, bold
-                spacing: { after: 150 },
-              });
-            } else {
-              paragraph = new Paragraph({ text, spacing: { after: 150 } });
-            }
-            break;
+
           default:
-            paragraph = new Paragraph({ text, spacing: { after: 150 } });
+            paragraph = new Paragraph({
+              children: [new TextRun({ text, size: 24 })],
+              spacing: { before: 100, after: 100 },
+              alignment: AlignmentType.LEFT,
+            });
         }
 
         formattedContent.push(paragraph);
-
-        // Recursively process child nodes
-        node.childNodes.forEach(processNode);
       }
     };
 
-    tempDiv.childNodes.forEach(processNode);
+    Array.from(tempDiv.children).forEach(processNode);
 
-    // Load logo image
+    // Load Logo
     const imageUrl = 'assets/logos/logo2.png';
     const response = await fetch(imageUrl);
     const imageBlob = await response.blob();
     const imageArrayBuffer = await imageBlob.arrayBuffer();
     const imageUint8Array = new Uint8Array(imageArrayBuffer);
 
-    const logoParagraph = new Paragraph({
-  children: [
-    new ImageRun({
-      data: imageUint8Array,
-      transformation: { width: 120, height: 120 },
-      type: 'png',
-    }),
-  ],
-  spacing: { after: 300 },
-});
-
-    const doc = new Document({
-      sections: [
-        {
-           properties: {
-        // Enable different headers for first and default pages
+    // Header: Left - Text | Right - Logo
+    const headerTable = new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: {
+        top: { style: "none", size: 0, color: 'FFFFFF' },
+        bottom: { style: "none", size: 0, color: 'FFFFFF' },
+        left: { style: "none", size: 0, color: 'FFFFFF' },
+        right: { style: "none", size: 0, color: 'FFFFFF' },
+        insideHorizontal: { style: "none", size: 0, color: 'FFFFFF' },
+        insideVertical: { style: "none", size: 0, color: 'FFFFFF' },
       },
-          headers: {
-            default: new Header({
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  children: [
+                    new TextRun({
+                      text: 'For Internal Use Only',
+                      bold: true,
+                      color: '999999',
+                      size: 20,
+                    }),
+                  ],
+                  alignment: AlignmentType.LEFT,
+                }),
+              ],
+              margins: { top: 0, bottom: 0, left: 0, right: 0 },
+              borders: {},
+            }),
+            new TableCell({
               children: [
                 new Paragraph({
                   children: [
                     new ImageRun({
                       data: imageUint8Array,
-                      transformation: { width: 120, height: 100 },
+                      transformation: { width: 40, height: 40 },
                       type: 'png',
                     }),
                   ],
+                  alignment: AlignmentType.RIGHT,
                 }),
               ],
+              margins: { top: 0, bottom: 0, left: 0, right: 0 },
+              borders: {},
             }),
+          ],
+        }),
+      ],
+    });
+
+    // Footer: Copyright text
+    const footerParagraph = new Paragraph({
+      children: [
+        new TextRun({
+          text: `© ${new Date().getFullYear()} Your Company Name. All rights reserved.`,
+          size: 20,
+          color: '666666',
+        }),
+      ],
+      alignment: AlignmentType.CENTER,
+    });
+
+    const doc = new Document({
+      sections: [
+        {
+          headers: {
+            default: new Header({ children: [headerTable] }),
+          },
+          footers: {
+            default: new Footer({ children: [footerParagraph] }),
           },
           children: formattedContent,
-      // Removed invalid properties.headerType as HeaderReferenceType does not exist in docx
         },
       ],
     });
 
-    // Export and download the document
-    Packer.toBlob(doc)
-      .then(blob => {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'UseCase_Document.docx';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+    const blob = await Packer.toBlob(doc);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'Requirements_Document.docx';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
 
-        if (this.documentDownloaded) {
-          this.documentDownloaded.emit();
-        }
-      })
-      .catch(err => {
-        console.error('Error generating document:', err);
-      });
+    if (this.documentDownloaded) {
+      this.documentDownloaded.emit();
+    }
 
   } catch (error) {
     console.error('Unexpected error during document creation:', error);
