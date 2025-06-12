@@ -19,13 +19,15 @@
           <label class="form-label">Content Type</label>
           <div class="radio-group">
             <label class="radio-option">
-              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Text" (change)="onChangeToClear($event)" />
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Text"
+                (change)="onChangeToClear($event)" />
               <span class="custom-radio"></span>
               Text
             </label>
 
             <label class="radio-option">
-              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Audio" (change)="onChangeToClear($event)"/>
+              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Audio"
+                (change)="onChangeToClear($event)" />
               <span class="custom-radio"></span>
               Audio
             </label>
@@ -94,37 +96,14 @@
           </ng-container>
 
           <!-- Hidden file input -->
-        <input type="file" #uploadInput style="display: none" (change)="onUploadSelected($event)" multiple />
+          <input type="file" #uploadInput style="display: none" (change)="onUploadSelected($event)" multiple />
         </div>
 
         <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedType === 'Audio'">
-               <ng-container *ngIf="projectNameIsPractice">
-          <div class="document-list-wrapper">
-            <div class="document-item" *ngFor="let audio of audios; let i = index">
-              <input type="checkbox" checked="doc.isActive" />
-              <a (click)="downloadDocument(audio)" class="document-link">
-                {{ audio.fileName }}
-              </a>
-                  <button type="button" class="delete-btn" (click)="removeAudio(i)">
-                    🗑️
-                  </button>
-            </div>
-
-            <div class="document-item upload-more" (click)="uploadAudio.click()">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
-                <path
-                  d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
-                  stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span>Upload Audio</span>
-            </div>
-          </div>
-         </ng-container>
-            <ng-container *ngIf="!projectNameIsPractice">
-          <div class="document-list-wrapper">
-            <div *ngFor="let audio of audios; let i = index">
-              <div class="document-item" *ngIf="!audio.isStatic">
-                <input type="checkbox" [checked]="audio.isActive" />
+          <ng-container *ngIf="projectNameIsPractice">
+            <div class="document-list-wrapper">
+              <div class="document-item" *ngFor="let audio of audios; let i = index">
+                <input type="checkbox" checked="doc.isActive" />
                 <a (click)="downloadDocument(audio)" class="document-link">
                   {{ audio.fileName }}
                 </a>
@@ -132,18 +111,41 @@
                   🗑️
                 </button>
               </div>
-            </div>
 
-            <div class="document-item upload-more" (click)="uploadAudio.click()">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
-                <path
-                  d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
-                  stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-              <span>Upload Audio</span>
+              <div class="document-item upload-more" (click)="uploadAudio.click()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
+                  <path
+                    d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
+                    stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Upload Audio</span>
+              </div>
             </div>
-          </div>
-         </ng-container>
+          </ng-container>
+          <ng-container *ngIf="!projectNameIsPractice">
+            <div class="document-list-wrapper">
+              <div *ngFor="let audio of audios; let i = index">
+                <div class="document-item" *ngIf="!audio.isStatic">
+                  <input type="checkbox" [checked]="audio.isActive" />
+                  <a (click)="downloadDocument(audio)" class="document-link">
+                    {{ audio.fileName }}
+                  </a>
+                  <button type="button" class="delete-btn" (click)="removeAudio(i)">
+                    🗑️
+                  </button>
+                </div>
+              </div>
+
+              <div class="document-item upload-more" (click)="uploadAudio.click()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
+                  <path
+                    d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
+                    stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Upload Audio</span>
+              </div>
+            </div>
+          </ng-container>
           <!-- Hidden file input -->
           <input type="file" #uploadAudio (change)="onUploadAudio($event)" accept="audio/*" hidden multiple />
 
@@ -158,32 +160,74 @@
               <option *ngFor="let useCase of useCases" [value]="useCase">{{ useCase }}</option>
             </select>
           </div>
+          
           <div *ngIf="requirementData.selectedUseCase?.[0] === 'Generate Requirement Document'" class="form-group mt-3">
-  <label class="form-label">Select Requirement Categories <span class="text-danger">*</span></label>
-  <div class="row cat-border" >
-    <!-- Functional -->
-    <div class="col-md-6">
-      <h6>Functional Requirements</h6>
-  <div class="form-check mb-2" *ngFor="let item of functionalOptions">
-  <input class="form-check-input" type="checkbox" [id]="item" [(ngModel)]="selectedFunctional[item]" name="functional_{{item}}" />
-  <label class="form-check-label" [for]="item">{{ item }}</label>
-</div>
-    </div>
+            <label class="form-label">Select Requirement Categories <span class="text-danger">*</span></label>
+            <div class="row cat-border">
+              <!-- Functional -->
+              <div class="col-md-3">
+                <h6>Functional Requirements</h6>
+                <div class="form-check mb-2" *ngFor="let item of functionalOptions">
+                  <input class="form-check-input" type="checkbox" [id]="item" [(ngModel)]="selectedFunctional[item]"
+                    name="functional_{{item}}" />
+                  <label class="form-check-label" [for]="item">{{ item }}</label>
+                </div>
+              </div>
 
-    <!-- Non-Functional -->
-    <div class="col-md-6">
-      <h6>Non-Functional Requirements</h6>
-    <div class="form-check mb-2" *ngFor="let item of nonFunctionalOptions">
-  <input class="form-check-input" type="checkbox" [id]="item" [(ngModel)]="selectedNonFunctional[item]" name="nonFunctional_{{item}}" />
-  <label class="form-check-label" [for]="item">{{ item }}</label>
-</div>
-    </div>
-  </div>
-  <div class="text-danger mt-2" *ngIf="selectionError">
-    Please select at least one requirement type (functional or non-functional).
-  </div>
-</div>
-          <div  *ngIf="selectedType === 'Text' || selectedType === 'Audio'" class="form-group mt-2">
+              <!-- Non-Functional -->
+              <div class="col-md-3">
+                <h6>Non-Functional Requirements</h6>
+                <div class="form-check mb-2" *ngFor="let item of nonFunctionalOptions">
+                  <input class="form-check-input" type="checkbox" [id]="item" [(ngModel)]="selectedNonFunctional[item]"
+                    name="nonFunctional_{{item}}" />
+                  <label class="form-check-label" [for]="item">{{ item }}</label>
+                </div>
+              </div>
+
+              <!-- Project Context -->
+              <div class="col-md-3">
+                <h6>Project Context</h6>
+                <div class="form-check mb-2" *ngFor="let item of projectContextOptions">
+                  <input class="form-check-input" type="checkbox" [id]="item" [(ngModel)]="selectedProjectContext[item]"
+                    name="Custom_{{item}}" />
+                  <label class="form-check-label" [for]="item">{{ item }}</label>
+                </div>
+
+                 <h6>Technical Details</h6>
+                <div class="form-check mb-2" *ngFor="let item of technicalDetailsOptions">
+                  <input class="form-check-input" type="checkbox" [id]="item" [(ngModel)]="selectTechnicalDetails[item]"
+                    name="Custom_{{item}}" />
+                  <label class="form-check-label" [for]="item">{{ item }}</label>
+                </div>
+              </div>
+
+              <div  class="col-md-3">
+                <h6>Others</h6>
+                <div>
+                  <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" [(ngModel)]="customRequirementEnabled"
+                      name="customRequirementEnabled" />
+                       <label class="form-check-label" for="customRequirement">
+      Add Custom Requirement
+    </label>
+                    
+                     <div *ngIf="customRequirementEnabled" class="mt-2">
+                    <textarea type="text" class="form-control" placeholder="Enter Other requirements" multiple
+                      [(ngModel)]="customRequirementText" name="customRequirementText"
+                      [disabled]="!customRequirementEnabled" > </textarea>
+                      </div>
+                  </div>
+                </div>
+                <div>
+
+                </div>
+              </div>
+            </div>
+            <div class="text-danger mt-2" *ngIf="selectionError">
+              Please select at least one requirement type (functional or non-functional).
+            </div>
+          </div>
+          <div *ngIf="selectedType === 'Text' || selectedType === 'Audio'" class="form-group mt-2">
             <label for="manualInput" class="form-label">Write Context</label>
             <div class="input-group">
               <textarea id="manualInput" class="form-control" [(ngModel)]="requirementData.manualInput"
