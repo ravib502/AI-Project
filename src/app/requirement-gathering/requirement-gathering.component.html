@@ -15,65 +15,25 @@
           </select>
         </div>
 
-        <div class="form-group">
-          <label class="form-label">Content Type</label>
-          <div class="radio-group">
-            <label class="radio-option">
-              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Text"
-                (change)="onChangeToClear($event)" />
-              <span class="custom-radio"></span>
-              Text
-            </label>
+<div class="form-group">
+  <label class="form-label">Content Type</label>
+  <div class="form-check" *ngFor="let type of contentTypes">
+    <input type="checkbox" class="form-check-input" [id]="type"
+           [(ngModel)]="selectedContentTypes[type]" name="contentType_{{ type }}"
+           (change)="onContentTypeChange()" />
+    <label class="form-check-label" [for]="type">{{ type }}</label>
+  </div>
+  </div>
 
-            <label class="radio-option">
-              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Audio"
-                (change)="onChangeToClear($event)" />
-              <span class="custom-radio"></span>
-              Audio
-            </label>
+        <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedTypes?.includes('Documents')">
 
-            <label class="radio-option">
-              <input type="radio" name="dataType" [(ngModel)]="selectedType" value="Documents" />
-              <span class="custom-radio"></span>
-              Documents
-            </label>
-          </div>
-        </div>
-
-        <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedType === 'Documents'">
-          <ng-container *ngIf="projectNameIsPractice">
-            <div class="document-list-wrapper">
-
-              <div class="document-item" *ngFor="let doc of documents; let i = index">
-                <input type="checkbox" [checked]="doc.isActive" />
-                <a (click)="downloadDocument(doc)" class="document-link">
-                  {{ doc.fileName }}
-                </a>
-                <button type="button" class="delete-btn" (click)="removeDocument(i)">
-                  🗑️
-                </button>
-              </div>
-
-
-              <div class="document-item upload-more" (click)="uploadInput.click()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
-                  <path
-                    d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
-                    stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Upload documents</span>
-              </div>
-
-            </div>
-          </ng-container>
-
-          <ng-container *ngIf="!projectNameIsPractice">
+          <ng-container>
             <div class="document-list-wrapper">
 
               <ng-container *ngFor="let doc of documents; let i = index">
                 <div class="document-item" *ngIf="!doc.isStatic">
                   <input type="checkbox" [checked]="doc.isActive" />
-                  <a (click)="downloadDocument(doc)" class="document-link">
+                  <a class="document-link">
                     {{ doc.fileName }}
                   </a>
                   <button type="button" class="delete-btn" (click)="removeDocument(i)">
@@ -99,35 +59,13 @@
           <input type="file" #uploadInput style="display: none" (change)="onUploadSelected($event)" multiple />
         </div>
 
-        <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedType === 'Audio'">
-          <ng-container *ngIf="projectNameIsPractice">
-            <div class="document-list-wrapper">
-              <div class="document-item" *ngFor="let audio of audios; let i = index">
-                <input type="checkbox" checked="doc.isActive" />
-                <a (click)="downloadDocument(audio)" class="document-link">
-                  {{ audio.fileName }}
-                </a>
-                <button type="button" class="delete-btn" (click)="removeAudio(i)">
-                  🗑️
-                </button>
-              </div>
-
-              <div class="document-item upload-more" (click)="uploadAudio.click()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
-                  <path
-                    d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
-                    stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Upload Audio</span>
-              </div>
-            </div>
-          </ng-container>
-          <ng-container *ngIf="!projectNameIsPractice">
+        <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedTypes?.includes('Audio')">
+          <ng-container>
             <div class="document-list-wrapper">
               <div *ngFor="let audio of audios; let i = index">
                 <div class="document-item" *ngIf="!audio.isStatic">
                   <input type="checkbox" [checked]="audio.isActive" />
-                  <a (click)="downloadDocument(audio)" class="document-link">
+                  <a class="document-link">
                     {{ audio.fileName }}
                   </a>
                   <button type="button" class="delete-btn" (click)="removeAudio(i)">
@@ -227,7 +165,7 @@
               Please select at least one requirement type (functional or non-functional).
             </div>
           </div>
-          <div *ngIf="selectedType === 'Text' || selectedType === 'Audio'" class="form-group mt-2">
+          <div *ngIf="selectedTypes?.includes('Text')" class="form-group mt-2">
             <label for="manualInput" class="form-label">Write Context</label>
             <div class="input-group">
               <textarea id="manualInput" class="form-control" [(ngModel)]="requirementData.manualInput"

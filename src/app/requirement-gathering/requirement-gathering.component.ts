@@ -17,7 +17,12 @@ import { AdminDashboardService } from '../services/admin-dashboard.service';
 })
 export class RequirementGatheringComponent {
   projects: string[] = [];
- 
+  contentTypes: string[] = ['Text', 'Audio', 'Documents'];
+selectedContentTypes: { [key: string]: boolean } = {
+  Text: false,
+  Audio: false,
+  Documents: false
+};
   displayDocuments = false;
   recognition: any;
   constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router, 
@@ -63,10 +68,15 @@ export class RequirementGatheringComponent {
     fromPage: `requirement-gathering`
   };
   isDragOver = false;
-  selectedType: string = 'Text';
+get selectedTypes(): string[] {
+  return Object.keys(this.selectedContentTypes).filter(key => this.selectedContentTypes[key]);
+}
+onContentTypeChange() {
+  // You can perform actions based on selectedTypes
+  console.log('Selected Content Types:', this.selectedTypes);
+}
   useCases: string[] = ['Generate Requirement Document', 'Generate User stories'];
   audios: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null }[] = [
-    { fileName: 'audio1.mp3', url: 'assets/audio1.mp3', isStatic: true, isActive: true, file: null },
   ];
 
  selectedFile: File | null = null;
@@ -158,20 +168,6 @@ onChangeToClear(_: any): void {
   }
 
   documents: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null }[] = [
-    {
-      fileName: 'file1.pdf',
-      url: 'assets/evoke_ai_prompts_library.pdf',
-      isStatic: true,
-      isActive: true,
-      file: null // Placeholder for the actual file reference
-    },
-    {
-      fileName: 'file2.pdf',
-      url: '/path/to/file2.pdf',
-      isStatic: true,
-      isActive: true,
-      file: null // Placeholder for the actual file reference
-    }
   ];
 
   onUploadSelected(event: Event): void {
@@ -189,9 +185,6 @@ onChangeToClear(_: any): void {
         isStatic: false, // Set to false for uploaded files
         file // Added actual file reference for upload
       });
-      if (!this.projectNameIsPractice) {
-        this.documents = this.documents.filter(doc => !doc.isStatic);
-      }
     });
   }
 
@@ -319,7 +312,7 @@ async submitForm(): Promise<void> {
 
     // Validation: Require at least one selection or custom text
     if (
-      this.selectedType === 'Text' &&
+      this.selectedTypes.includes('Text') &&
       selectedFunc.length + selectedNonFunc.length + selectedContext.length + selectedTech.length === 0 &&
       !hasCustomText
     ) {
@@ -343,7 +336,7 @@ async submitForm(): Promise<void> {
 
   // Handle custom requirement for other use cases
   else if (
-    this.selectedType === 'Text' &&
+    this.selectedTypes.includes('Text') &&
     this.customRequirementEnabled &&
     this.customRequirementText?.trim().length > 0
   ) {
@@ -355,8 +348,7 @@ async submitForm(): Promise<void> {
   console.log('Form submitted:', this.requirementData);
 
   // Audio upload path
-  if (this.selectedType !== 'Documents') {
-    if (this.selectedType === 'Audio') {
+    if (this.selectedTypes.includes('Audio')) {
       if (!this.selectedFile || !this.fileData) return;
 
       try {
@@ -374,16 +366,16 @@ async submitForm(): Promise<void> {
       }
 
       this.requirementData.documents = uploadedUrls;
-      this.dataService.setRequirementData(this.requirementData);
-      this.router.navigate(['/preview-download']);
-      return;
-    } else {
-      this.dataService.setRequirementData(this.requirementData);
-      this.router.navigate(['/preview-download']);
-      return;
+    } 
+       // Handle virtual text document if present
+    if (this.selectedTypes.includes('Text') && this.requirementData.manualInput?.trim()) {
+      const virtualDocName = 'manual-text-input.txt';
+      uploadedUrls.push(virtualDocName);
+      this.requirementData.virtualTextDocument = {
+        fileName: virtualDocName,
+        content: this.requirementData.manualInput.trim()
+      };
     }
-  }
-
   // Document upload path
   if (this.documents.length === 0) return;
 
@@ -439,9 +431,6 @@ async submitForm(): Promise<void> {
     reader.readAsArrayBuffer(this.selectedFile);  
   }
 
-  get projectNameIsPractice(): boolean {
-    return this.requirementData.projectName === 'Pratice';
-  }
   removeDocument(index: number): void {
     this.documents.splice(index, 1);
   }
@@ -449,39 +438,4 @@ async submitForm(): Promise<void> {
     this.audios.splice(index, 1);
   }
 
-
-  download(doc: { url: string; fileName: string }) {
-    const link = document.createElement('a');
-    link.href = doc.url;
-    link.download = doc.fileName;
-    link.click();
-  }
-
-  downloadDocument(doc: any) {
-    // Use FileSaver or simple anchor download
-    const link = document.createElement('a');
-    link.href = doc.url;
-    link.download = doc.name;
-    link.click();
-    fetch(doc.url)
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`Failed to fetch the file: ${response.statusText}`);
-        }
-        return response.blob(); // Convert the response to a Blob
-      })
-      .then(blob => {
-        // Create a temporary anchor element to trigger the download
-        const anchor = document.createElement('a');
-        const objectUrl = URL.createObjectURL(blob);
-        anchor.href = objectUrl;
-        anchor.download = 'evoke_ai_prompts_library.pdf'; // Name the file
-        anchor.click();
-        URL.revokeObjectURL(objectUrl); // Cleanup after download
-      })
-      .catch(error => {
-        console.error('Error downloading the file:', error);
-      });
-
-  }
 }
