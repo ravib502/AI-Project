@@ -1,19 +1,22 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, computed, inject } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router,ActivatedRoute, Route } from '@angular/router';
 import { ProvisionService } from '../services/provision.service';
+import { LoaderService } from '../services/loader.service';
+import { LoaderComponent } from '../loader/loader.component';
 
 
 @Component({
   selector: 'app-provisioning-category',
   standalone: true,
-  imports: [FormsModule, CommonModule, ReactiveFormsModule],
+  imports: [FormsModule, CommonModule, ReactiveFormsModule, LoaderComponent],
   templateUrl: './provisioning-category.component.html',
   styleUrl: './provisioning-category.component.css'
 })
 export class ProvisioningCategoryComponent implements OnInit {
+  @ViewChild('top') top!: ElementRef;
 
   category: string | null = null;
   downloadLink: string | null = null;
@@ -28,10 +31,13 @@ export class ProvisioningCategoryComponent implements OnInit {
   isCustomEnv: boolean = false;
   envSelected: boolean = false;
   serviceOpted: number = 1;
-  constructor(private route: ActivatedRoute, private fb: FormBuilder, private provision: ProvisionService, private router: Router) {}
+  constructor(private route: ActivatedRoute, private fb: FormBuilder, private provision: ProvisionService, private router: Router, private loader: LoaderService) {}
+  isLoading(): boolean {
+    return this.loader.loading();
+  }
 
   ngOnInit(): void {
-
+    
     // Retrieve the category from query parameters
     this.route.queryParams.subscribe(params => {
       this.category = params['category'];
@@ -77,7 +83,12 @@ export class ProvisioningCategoryComponent implements OnInit {
     this.provisioningForm = this.createProvisioningForm();
 
   }
- 
+  
+
+  scrollToTop(): void {
+    this.top?.nativeElement?.scrollIntoView({ behavior: 'smooth' });
+  }
+
   //Environment Dropdown
   onSelectionChange(event: any) {
     this.envSelected = true;
@@ -203,6 +214,7 @@ export class ProvisioningCategoryComponent implements OnInit {
     const newformData = this.provisioningForm.value;
     console.log("converted Json data ", JSON.stringify(newformData))
     if (this.downloadLink) {
+      this.loader.show();
       this.provision.generateZip(newformData).subscribe(
         (response: Blob) => {
           console.log("Response from BackEnd APi", response);
@@ -217,7 +229,7 @@ export class ProvisioningCategoryComponent implements OnInit {
           this.selectedValue = '';
           this.serviceOpted = 1;
           this.selectedServices = [];
-          
+          this.loader.hide();
         })
     }  
   }
