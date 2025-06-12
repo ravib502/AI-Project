@@ -45,6 +45,8 @@ span{
 .service-box .form-check-input {
   margin-right: 0.5rem; /* gap between checkbox and label */
 }
-
+.main-layout {
+  position: relative;
+}
 
 
