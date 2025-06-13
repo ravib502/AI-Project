@@ -367,7 +367,7 @@ async submitForm(): Promise<void> {
 
       this.requirementData.documents = uploadedUrls;
     } 
-       // Handle virtual text document if present
+      // Handle virtual text document if present
     if (this.selectedTypes.includes('Text') && this.requirementData.manualInput?.trim()) {
       const virtualDocName = 'manual-text-input.txt';
       uploadedUrls.push(virtualDocName);
@@ -376,8 +376,19 @@ async submitForm(): Promise<void> {
         content: this.requirementData.manualInput.trim()
       };
     }
+//     if (
+//   this.selectedTypes.includes('Text') &&
+//   this.requirementData.manualInput?.trim() &&
+//   !this.requirementData.virtualTextDocument
+// ) {
+//   const virtualDocName = 'manual-text-input.txt';
+//   this.requirementData.virtualTextDocument = {
+//     fileName: virtualDocName,
+//     content: this.requirementData.manualInput.trim()
+//   };
+// }
   // Document upload path
-  if (this.documents.length === 0) return;
+  // if (this.documents.length === 0) return;
 
   for (const doc of this.documents) {
     if (!doc.file) {

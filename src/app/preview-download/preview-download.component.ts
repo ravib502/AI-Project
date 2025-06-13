@@ -32,9 +32,10 @@ export class PreviewDownloadComponent implements OnInit {
   documents: any[] = [];
   isautomated: boolean = false;
   result: any = null;
-  requirementData: any;
+  requirementData: any =null;
   selectedUseCase: string = '';
   documentText: string = '';
+  textContent: string = '';
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -44,7 +45,21 @@ export class PreviewDownloadComponent implements OnInit {
   ) { }
 
   ngOnInit() {
+      // Try to get from service, fallback to localStorage if not present
       this.requirementData = this.dataService.getRequirementData();
+      if (
+        this.requirementData == undefined ||
+        this.requirementData == null ||
+        (typeof this.requirementData === 'object' && Object.keys(this.requirementData).length === 0)
+      ) {
+        const stored = localStorage.getItem('requirementData');
+        if (stored) {
+        this.requirementData = JSON.parse(stored);
+        }
+      } else {
+        // Save to localStorage for persistence
+        localStorage.setItem('requirementData', JSON.stringify(this.requirementData));
+      }
       this.selectedUseCase = this.requirementData.selectedUseCase || '';
     const useCaseInput = this.requirementData.manualInput;
     this.isautomated = this.requirementData.automatedTestCase;
@@ -52,8 +67,9 @@ export class PreviewDownloadComponent implements OnInit {
     this.blobUrls = this.requirementData.documents || [];
     this.isDocumentsPreview = this.requirementData.isDocumentsPreview || false;
     this.documentText = this.requirementData.documentText || null;
+    this.textContent = this.requirementData?.virtualTextDocument?.content || null;
 
-    if( this.blobUrls.length === 0) {
+    if( this.blobUrls.length === 0   ) {
       if (this.selectedUseCase?.includes('Generate Test Cases for Use Case')) {
         this.fetchMessageContent(useCaseInput, false, true);
       } else if (this.selectedUseCase?.includes('Generate Requirement Document')) {
@@ -222,6 +238,67 @@ generateRequirementForMultipleDocuments(
   });
 }
 
+// async analyzeAllDocuments() {
+//   try {
+//     if (this.blobUrls.length === 0) return;
+
+//     this.isLoaded = false;
+//     const allAnalyzedContents: string[] = [];
+
+//     for (const blobUrl of this.blobUrls) {
+//       const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+//       allAnalyzedContents.push(JSON.stringify(analyzed));
+//     }
+
+//     // Combine all analyzed contents into one payload (can use separator if needed)
+//     const combinedInput = allAnalyzedContents.join('\n---\n');
+
+//     // Call generateRequirements ONCE
+//      const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+//     this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
+//       next: (data) => {
+//         const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+//         const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+//         this.messageContent = cleanMessage;
+
+//         // Generate preview
+//         const fullHtml = `
+//           <!DOCTYPE html>
+//           <html>
+//           <head>
+//             <meta charset="UTF-8">
+//             <style>
+//               body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+//               .section { margin-bottom: 20px; }
+//               h2 { color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+//               ul, ol { margin-left: 20px; }
+//             </style>
+//           </head>
+//           <body>
+//             ${cleanMessage}
+//           </body>
+//           </html>
+//         `;
+
+//         const blob = new Blob([fullHtml], { type: 'text/html' });
+//         const url = URL.createObjectURL(blob);
+
+//         this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+//         this.isDocumentsPreview = false;
+//         this.isLoaded = true;
+//       },
+//       error: (error) => {
+//         console.error('Error generating requirements:', error);
+//         this.isLoaded = true;
+//       }
+//     });
+
+//   } catch (error) {
+//     console.error('Error analyzing documents:', error);
+//     this.isLoaded = true;
+//   }
+// }
+
 async analyzeAllDocuments() {
   try {
     if (this.blobUrls.length === 0) return;
@@ -230,15 +307,25 @@ async analyzeAllDocuments() {
     const allAnalyzedContents: string[] = [];
 
     for (const blobUrl of this.blobUrls) {
-      const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-      allAnalyzedContents.push(JSON.stringify(analyzed));
+      const fileExtension = this.getFileExtension(blobUrl);
+      let analyzedContent: string = '';
+
+      if (fileExtension === 'wav') {
+        analyzedContent = this.documentText || '';
+      } else if (fileExtension === 'txt') {
+        analyzedContent = this.textContent || '';
+      } else {
+        const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+        analyzedContent = JSON.stringify(analyzed);
+      }
+
+      allAnalyzedContents.push(analyzedContent);
     }
 
-    // Combine all analyzed contents into one payload (can use separator if needed)
+    // Join all contents with separator (e.g., "---") to form a single input
     const combinedInput = allAnalyzedContents.join('\n---\n');
 
-    // Call generateRequirements ONCE
-     const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+    const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
     this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
       next: (data) => {
         const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
@@ -293,7 +380,11 @@ async analyzeSingleDocument(blobUrl: string) {
         let content: String | undefined;
         if(fileExtension == 'wav'){
           content = this.documentText;
-        }else{
+        }
+        else if(fileExtension == 'txt'){
+         content = this.textContent;
+        }
+        else{
          message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
          content = JSON.stringify(message); // Convert analyzed object into string input
         }
@@ -487,7 +578,7 @@ async downloadDocument() {
       children: [
         new TextRun({
           text: `© ${new Date().getFullYear()} Evoke Technologies. All rights reserved.`,
-          size: 20,
+          size: 20, 
           color: '666666',
         }),
       ],
