@@ -326,7 +326,10 @@ async analyzeAllDocuments() {
     }
 
     // Join all contents with separator (e.g., "---") to form a single input
-    const combinedInput = allAnalyzedContents.join('\n---\n');
+    let combinedInput = allAnalyzedContents.join('\n---\n');
+     if(this.requirementData?.virtualTextDocument == null || this.requirementData?.virtualTextDocument == undefined){
+ combinedInput= combinedInput  + " and "+ this.requirementData.manualInput;
+ }
 
     const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
     this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
