@@ -90,6 +90,9 @@ export class PreviewDownloadComponent implements OnInit {
  
 fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean) {
  // this.isLoaded = false;
+ if(this.requirementData?.virtualTextDocument == null || this.requirementData?.virtualTextDocument == undefined){
+ input= input  + " and "+ this.requirementData.manualInput;
+ }
 
   this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
     next: (data) => {
