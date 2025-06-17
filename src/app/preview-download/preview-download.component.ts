@@ -629,6 +629,10 @@ async downloadDocument() {
     console.log('Syncing document to Azure DevOps...');
     alert('Sync to DevOps functionality coming soon!');
   }
+  backtoPreviousPage() {
+this.isDocumentsPreview = true;
+    this.isLoaded = true;
+  }
 
   back() {
     console.log(this.fromPage);

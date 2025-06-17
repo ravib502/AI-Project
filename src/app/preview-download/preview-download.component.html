@@ -30,8 +30,14 @@
                         </tr>
                     </tbody>
                 </table>
-                <button *ngIf="blobUrls.length > 1" class="btn btn-primary mt-4" [disabled]="!isLoaded"
-                    (click)="analyzeAllDocuments()">{{ selectedUseCase.includes('Generate Requirement Document') ? 'Analyze All & Generate Requirements' : 'Analyze All & Generate User Stories' }}</button>
+           <div>
+  <button class="btn btn-primary mt-4 me-2" (click)="back()">Back</button>
+  <button *ngIf="blobUrls.length > 1" class="btn btn-primary mt-4" [disabled]="!isLoaded"
+    (click)="analyzeAllDocuments()">
+    {{ selectedUseCase.includes('Generate Requirement Document') ? 'Analyze All & Generate Requirements' : 'Analyze All & Generate User Stories' }}
+  </button>
+</div>
+                    
             </div>
             <!-- Preview Requirements Section (After Analyze or Manual Input) -->
             <div *ngIf="!isDocumentsPreview && isLoaded">
@@ -42,7 +48,7 @@
                      <div class="output-box" *ngIf="result" [innerHTML]="formattedResult"></div>
 
                 <div class="mt-4 d-flex justify-content-between align-items-center">
-                    <button class="btn btn-primary" (click)="back()">Back</button>
+                    <button class="btn btn-primary" (click)="backtoPreviousPage()">Back</button>
                     <div>
                         <button class="btn btn-success" *ngIf="!isautomated"  (click)="downloadDocument()">Download Document</button>
                         <span style="margin-left: 10px;"></span>
