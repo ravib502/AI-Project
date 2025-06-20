@@ -261,7 +261,7 @@ generateRequirementForMultipleDocuments(
 //     this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
 //       next: (data) => {
 //         const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
-//         const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+//         const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim;
 //         this.messageContent = cleanMessage;
 
 //         // Generate preview
@@ -417,108 +417,172 @@ async downloadDocument() {
     const tempDiv = document.createElement('div');
     tempDiv.innerHTML = sanitizedHtml;
 
-    const formattedContent: Paragraph[] = [];
+    // Use (Paragraph | Table)[] for section children
+    const sectionChildren: (Paragraph | Table)[] = [];
+
+    // Add padding to the top of the content
+    sectionChildren.push(new Paragraph({
+      text: '',
+      spacing: { before: 400, after: 100 },
+    }));
 
     const processNode = (node: ChildNode) => {
       if (node.nodeType === Node.ELEMENT_NODE) {
         const el = node as HTMLElement;
         const tag = el.tagName.toLowerCase();
-        if (['style', 'script', 'meta', 'head', 'link'].includes(tag)) return;
+        if (["style", "script", "meta", "head", "link"].includes(tag)) return;
 
-        const text = el.innerText.trim();
+        // Table support
+        if (tag === 'table') {
+          const rows = Array.from(el.querySelectorAll('tr')).map(tr => {
+            const cells = Array.from(tr.querySelectorAll('th,td')).map(cell =>
+              new TableCell({
+                children: [new Paragraph({ text: cell.textContent || '', style: 'MyContentStyle' })],
+                margins: { top: 100, bottom: 100, left: 100, right: 100 },
+              })
+            );
+            return new TableRow({ children: cells });
+          });
+          sectionChildren.push(new Paragraph({ text: '', spacing: { before: 200, after: 200 } }));
+          sectionChildren.push(new Table({
+            rows,
+            width: { size: 100, type: WidthType.PERCENTAGE },
+          }));
+          sectionChildren.push(new Paragraph({ text: '', spacing: { before: 200, after: 200 } }));
+          return;
+        }
+
+        // Image support (base64 or static URLs only, sync)
+        if (tag === 'img' && el.getAttribute('src')) {
+          const src = el.getAttribute('src');
+          if (src && src.startsWith('data:image/')) {
+            // Only support PNG/JPEG base64
+            const base64Data = src.split(',')[1];
+            const mime = src.split(';')[0].split(':')[1];
+            const byteString = atob(base64Data);
+            const arrayBuffer = new ArrayBuffer(byteString.length);
+            const intArray = new Uint8Array(arrayBuffer);
+            for (let i = 0; i < byteString.length; i++) {
+              intArray[i] = byteString.charCodeAt(i);
+            }
+            sectionChildren.push(new Paragraph({
+              children: [
+                new ImageRun({
+                  data: intArray,
+                  transformation: { width: 200, height: 120 },
+                  type: mime.includes('png') ? 'png' : 'jpg',
+                })
+              ],
+              alignment: AlignmentType.CENTER,
+            }));
+          }
+          return;
+        }
+
+        const text = el.textContent?.trim() || '';
         if (!text) return;
+
+        // Normalize spaces after '.', ',', and ':' to a single space
+        const normalizedText = text.replace(/([.,:])(\s)*/g, '$1 ');
 
         let paragraph: Paragraph;
 
         switch (tag) {
           case 'h1':
             paragraph = new Paragraph({
-              text,
-              heading: HeadingLevel.HEADING_1,
-              spacing: { before: 200, after: 200 },
+              children: [new TextRun({ text: normalizedText, bold: true, size: 48, color: '2d3748' })],
+              spacing: { before: 300, after: 200 },
               alignment: AlignmentType.LEFT,
+              style: 'MyContentStyle',
             });
             break;
-
           case 'h2':
             paragraph = new Paragraph({
-              children: [new TextRun({ text, bold: true, size: 28 })],
+              children: [new TextRun({ text: normalizedText, bold: true, size: 36, color: '374151' })],
               spacing: { before: 200, after: 150 },
               alignment: AlignmentType.LEFT,
+              style: 'MyContentStyle',
             });
             break;
-
           case 'h3':
             paragraph = new Paragraph({
-              children: [new TextRun({ text, bold: true, size: 26 })],
+              children: [new TextRun({ text: normalizedText, bold: true, size: 30, color: '4b5563' })],
               spacing: { before: 150, after: 120 },
               alignment: AlignmentType.LEFT,
+              style: 'MyContentStyle',
             });
             break;
-
           case 'ul':
             el.querySelectorAll('li').forEach(li => {
-              const liText = li.textContent?.trim();
+              const liText = (li.textContent?.trim() || '').replace(/([.,:])(\s)*/g, '$1 ');
               if (liText) {
-                formattedContent.push(
+                sectionChildren.push(
                   new Paragraph({
                     text: liText,
                     bullet: { level: 0 },
                     spacing: { before: 50, after: 50 },
                     alignment: AlignmentType.LEFT,
+                    style: 'MyContentStyle',
+                    indent: { left: 720 },
                   })
                 );
               }
             });
             return;
-
           case 'ol':
             let index = 1;
             el.querySelectorAll('li').forEach(li => {
-              const liText = li.textContent?.trim();
+              const liText = (li.textContent?.trim() || '').replace(/([.,:])(\s)*/g, '$1 ');
               if (liText) {
-                formattedContent.push(
+                sectionChildren.push(
                   new Paragraph({
                     children: [new TextRun({ text: `${index++}. ${liText}`, size: 24 })],
                     spacing: { before: 50, after: 50 },
                     alignment: AlignmentType.LEFT,
+                    style: 'MyContentStyle',
+                    indent: { left: 720 },
                   })
                 );
               }
             });
             return;
-
           case 'strong':
           case 'b':
             paragraph = new Paragraph({
-              children: [new TextRun({ text, bold: true, size: 24 })],
+              children: [new TextRun({ text: normalizedText, bold: true, size: 24 })],
               spacing: { before: 100, after: 100 },
               alignment: AlignmentType.LEFT,
+              style: 'MyContentStyle',
             });
             break;
-
           case 'em':
           case 'i':
             paragraph = new Paragraph({
-              children: [new TextRun({ text, italics: true, size: 24 })],
+              children: [new TextRun({ text: normalizedText, italics: true, size: 24 })],
               spacing: { before: 100, after: 100 },
               alignment: AlignmentType.LEFT,
+              style: 'MyContentStyle',
             });
             break;
-
           default:
             paragraph = new Paragraph({
-              children: [new TextRun({ text, size: 24 })],
+              children: [new TextRun({ text: normalizedText, size: 24 })],
               spacing: { before: 100, after: 100 },
               alignment: AlignmentType.LEFT,
+              style: 'MyContentStyle',
             });
         }
-
-        formattedContent.push(paragraph);
+        sectionChildren.push(paragraph);
       }
     };
 
     Array.from(tempDiv.children).forEach(processNode);
+
+    // Add padding to the bottom of the content
+    sectionChildren.push(new Paragraph({
+      text: '',
+      spacing: { before: 100, after: 400 },
+    }));
 
     // Load Logo
     const imageUrl = 'assets/logos/logo2.png';
@@ -527,12 +591,12 @@ async downloadDocument() {
     const imageArrayBuffer = await imageBlob.arrayBuffer();
     const imageUint8Array = new Uint8Array(imageArrayBuffer);
 
-    // Header: Left - Text | Right - Logo
+    // Header: Left - Text | Right - Logo | Bottom border
     const headerTable = new Table({
       width: { size: 100, type: WidthType.PERCENTAGE },
       borders: {
         top: { style: "none", size: 0, color: 'FFFFFF' },
-        bottom: { style: "none", size: 0, color: 'FFFFFF' },
+        bottom: { style: "single", size: 6, color: 'e5e7eb' },
         left: { style: "none", size: 0, color: 'FFFFFF' },
         right: { style: "none", size: 0, color: 'FFFFFF' },
         insideHorizontal: { style: "none", size: 0, color: 'FFFFFF' },
@@ -579,28 +643,70 @@ async downloadDocument() {
       ],
     });
 
-    // Footer: Copyright text
-    const footerParagraph = new Paragraph({
-      children: [
-        new TextRun({
-          text: `© ${new Date().getFullYear()} Evoke Technologies. All rights reserved.`,
-          size: 20, 
-          color: '666666',
+    // Footer: Copyright text with top border
+    const footerTable = new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      borders: {
+        top: { style: "single", size: 6, color: 'e5e7eb' },
+        bottom: { style: "none", size: 0, color: 'FFFFFF' },
+        left: { style: "none", size: 0, color: 'FFFFFF' },
+        right: { style: "none", size: 0, color: 'FFFFFF' },
+        insideHorizontal: { style: "none", size: 0, color: 'FFFFFF' },
+        insideVertical: { style: "none", size: 0, color: 'FFFFFF' },
+      },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              children: [
+                new Paragraph({
+                  children: [
+                    new TextRun({
+                      text: `© ${new Date().getFullYear()} Evoke Technologies. All rights reserved.`,
+                      size: 20,
+                      color: '666666',
+                    }),
+                  ],
+                  alignment: AlignmentType.CENTER,
+                }),
+              ],
+              margins: { top: 0, bottom: 0, left: 0, right: 0 },
+              borders: {},
+            }),
+          ],
         }),
       ],
-      alignment: AlignmentType.CENTER,
     });
 
     const doc = new Document({
+      styles: {
+        paragraphStyles: [
+          {
+            id: 'MyContentStyle',
+            name: 'MyContentStyle',
+            basedOn: 'Normal',
+            next: 'Normal',
+            quickFormat: true,
+            run: {
+              font: 'Arial',
+              size: 24,
+              color: '333333',
+            },
+            paragraph: {
+              spacing: { before: 100, after: 100 },
+            },
+          },
+        ],
+      },
       sections: [
         {
           headers: {
             default: new Header({ children: [headerTable] }),
           },
           footers: {
-            default: new Footer({ children: [footerParagraph] }),
+            default: new Footer({ children: [footerTable] }),
           },
-          children: formattedContent,
+          children: sectionChildren,
         },
       ],
     });
@@ -647,4 +753,97 @@ this.isDocumentsPreview = true;
     const index = fileName.lastIndexOf('.');
     return index !== -1 ? fileName.substring(index + 1).toLowerCase() : '';
   }
+
+  // Add these methods to enable download as Word and PDF
+
+/**
+ * Download the requirements/result as a Word document (.docx)
+ */
+downloadWord() {
+  this.downloadDocument();
+}
+
+/**
+ * Download the requirements/result as a PDF file
+ * Uses html2pdf.js (make sure to install html2pdf.js via npm and add to angular.json if not already)
+ */
+downloadPdf() {
+  let contentHtml = '';
+  if (this.result) {
+    contentHtml = this.result;
+  } else if (this.messageContent) {
+    contentHtml = this.messageContent;
+  } else {
+    alert('No content available to download as PDF.');
+    return;
+  }
+
+  // Create a temporary element to render the HTML
+  const tempDiv = document.createElement('div');
+  tempDiv.style.background = '#fff';
+  tempDiv.style.position = 'relative';
+  tempDiv.style.margin = '24px auto';
+  tempDiv.style.maxWidth = '900px';
+  tempDiv.style.padding = '0';
+
+  // Header: flex row, left text, right logo
+  const headerDiv = document.createElement('div');
+  headerDiv.style.display = 'flex';
+  headerDiv.style.justifyContent = 'space-between';
+  headerDiv.style.alignItems = 'center';
+  headerDiv.style.padding = '24px 32px 12px 32px';
+  headerDiv.style.borderBottom = '1px solid #e5e7eb';
+
+  const leftHeader = document.createElement('div');
+  leftHeader.textContent = 'For Internal Use Only';
+  leftHeader.style.fontWeight = 'bold';
+  leftHeader.style.color = '#999';
+  leftHeader.style.fontSize = '18px';
+
+  const rightHeader = document.createElement('div');
+  const logoImg = document.createElement('img');
+  logoImg.src = 'assets/logos/logo2.png';
+  logoImg.style.width = '60px';
+  logoImg.style.height = '60px';
+  logoImg.style.display = 'block';
+  rightHeader.appendChild(logoImg);
+
+  headerDiv.appendChild(leftHeader);
+  headerDiv.appendChild(rightHeader);
+  tempDiv.appendChild(headerDiv);
+
+  // Main content
+  const contentDiv = document.createElement('div');
+  contentDiv.innerHTML = contentHtml;
+  contentDiv.style.padding = '32px';
+  tempDiv.appendChild(contentDiv);
+
+  // Footer
+  const footerDiv = document.createElement('div');
+  footerDiv.style.textAlign = 'center';
+  footerDiv.style.padding = '16px 0 8px 0';
+  footerDiv.style.color = '#666';
+  footerDiv.style.fontSize = '14px';
+  footerDiv.style.borderTop = '1px solid #e5e7eb';
+  footerDiv.textContent = `© ${new Date().getFullYear()} Evoke Technologies. All rights reserved.`;
+  tempDiv.appendChild(footerDiv);
+
+  document.body.appendChild(tempDiv);
+
+  // @ts-ignore
+  import('html2pdf.js').then((html2pdf) => {
+    html2pdf.default()
+      .from(tempDiv)
+      .set({
+        margin: 0.5,
+        filename: 'Requirements_Document.pdf',
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      })
+      .save()
+      .then(() => {
+        document.body.removeChild(tempDiv);
+      });
+  });
+}
 }

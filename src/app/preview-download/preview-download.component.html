@@ -50,7 +50,8 @@
                 <div class="mt-4 d-flex justify-content-between align-items-center">
                     <button class="btn btn-primary" (click)="backtoPreviousPage()">Back</button>
                     <div>
-                        <button class="btn btn-success" *ngIf="!isautomated"  (click)="downloadDocument()">Download Document</button>
+                        <button class="btn btn-success me-2" *ngIf="!isautomated" (click)="downloadWord()">Download as Word</button>
+                        <button class="btn btn-success" *ngIf="!isautomated" (click)="downloadPdf()">Download as PDF</button>
                         <span style="margin-left: 10px;"></span>
                         <button class="btn btn-success" *ngIf="!isautomated"  (click)="syncToDevOps()">Sync to DevOps</button>
                     </div>

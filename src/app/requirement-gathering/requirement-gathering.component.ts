@@ -82,12 +82,12 @@ onContentTypeChange() {
  selectedFile: File | null = null;
   fileData: ArrayBuffer | null = null;
   functionalOptions: string[] = [
-  'User Authentication & Authorization',
+  'User Access Management',
   'CRUD Operations',
-  'Role-Based Access Control (RBAC)',
+  'Role-Based Access Control',
   'Reporting & Analytics',
   'Data Entry & Validation',
-  'Integration with External Systems (APIs)',
+  'External API Integration',
   'Workflow Management',
   'Notifications & Alerts'
 ];
@@ -105,15 +105,15 @@ nonFunctionalOptions: string[] = [
 
 projectContextOptions: string[] = [
   'Project Overview',
+  'System Architecture',
   'Support & Maintenance',
   'Stakeholder Identification',
   'Glossary / Terminology'
 ];
 
 technicalDetailsOptions: string[] = [
-  'System Architecture',
   'Data Requirements',
-  'Deployment & Environment Setup',
+  'Build & Release Setup',
   'Backup & Disaster Recovery',
   'Audit & Logging Requirements'
 ];
@@ -447,6 +447,24 @@ async submitForm(): Promise<void> {
   }
   removeAudio(index: number): void {
     this.audios.splice(index, 1);
+  }
+
+  // Returns true if all checkboxes in all categories are selected
+  areAllSectionsSelected(): boolean {
+    const allFunctional = this.functionalOptions.every(opt => this.selectedFunctional[opt]);
+    const allNonFunctional = this.nonFunctionalOptions.every(opt => this.selectedNonFunctional[opt]);
+    const allProjectContext = this.projectContextOptions.every(opt => this.selectedProjectContext[opt]);
+    const allTechnical = this.technicalDetailsOptions.every(opt => this.selectTechnicalDetails[opt]);
+    return allFunctional && allNonFunctional && allProjectContext && allTechnical;
+  }
+
+  // Selects or deselects all checkboxes in all categories
+  toggleSelectAllSections(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    this.functionalOptions.forEach(opt => this.selectedFunctional[opt] = checked);
+    this.nonFunctionalOptions.forEach(opt => this.selectedNonFunctional[opt] = checked);
+    this.projectContextOptions.forEach(opt => this.selectedProjectContext[opt] = checked);
+    this.technicalDetailsOptions.forEach(opt => this.selectTechnicalDetails[opt] = checked);
   }
 
 }
