@@ -49,11 +49,18 @@
 
                 <div class="mt-4 d-flex justify-content-between align-items-center">
                     <button class="btn btn-primary" (click)="backtoPreviousPage()">Back</button>
-                    <div>
-                        <button class="btn btn-success me-2" *ngIf="!isautomated" (click)="downloadWord()">Download as Word</button>
-                        <button class="btn btn-success" *ngIf="!isautomated" (click)="downloadPdf()">Download as PDF</button>
+                    <div class="d-flex align-items-center">
+                        <div class="dropdown" *ngIf="!isautomated">
+                            <button class="btn btn-success dropdown-toggle" type="button" id="downloadMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                Download
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="downloadMenuButton">
+                                <li><a class="dropdown-item" href="#" (click)="downloadWord(); $event.preventDefault();">Download as Word</a></li>
+                                <li><a class="dropdown-item" href="#" (click)="downloadPdf(); $event.preventDefault();">Download as PDF</a></li>
+                            </ul>
+                        </div>
                         <span style="margin-left: 10px;"></span>
-                        <button class="btn btn-success" *ngIf="!isautomated"  (click)="syncToDevOps()">Sync to DevOps</button>
+                        <button class="btn btn-success" *ngIf="!isautomated" (click)="syncToDevOps()">Sync to DevOps</button>
                     </div>
                 </div>
             </div>
