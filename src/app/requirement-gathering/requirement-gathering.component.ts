@@ -5,7 +5,6 @@ import { Router } from '@angular/router';
 import { RequirementDataService } from '../services/requirement-data.service';
 import { RequirementService } from '../services/requirement.service';
 import { firstValueFrom } from 'rxjs';
-import { BoardsService } from '../services/boards.service';
 import { AdminDashboardService } from '../services/admin-dashboard.service';
 
 @Component({
@@ -77,7 +76,7 @@ export class RequirementGatheringComponent {
     console.log('Selected Content Types:', this.selectedTypes);
   }
   useCases: string[] = ['Generate Requirement Document', 'Generate User stories'];
-  audios: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null }[] = [
+  audios: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null; uploading?: boolean; progress?: number; intervalRef?: any }[] = [
   ];
 
   selectedFile: File | null = null;
@@ -202,6 +201,66 @@ export class RequirementGatheringComponent {
       this.handleFiles(files);
     }
     event.target.value = '';
+  }
+
+  // Returns the correct accept string for the unified file input
+  getUnifiedAcceptTypes(): string {
+    const types = this.selectedTypes;
+    if (types.length === 1 && types[0] === 'Documents') {
+      return '.pdf,.docx,.txt';
+    } else if (types.length === 1 && types[0] === 'Audio') {
+      return '.wav';
+    } else if (types.includes('Documents') && types.includes('Audio')) {
+      return '.pdf,.docx,.txt,.wav';
+    } else if (types.length === 1 && types[0] === 'Text') {
+      return '';
+    } else if (types.length === 2 && types.includes('Text') && types.includes('Audio')) {
+      return '.wav';
+    } else if (types.length === 2 && types.includes('Text') && types.includes('Documents')) {
+      return '.pdf,.docx,.txt';
+    }
+    return '';
+  }
+
+  // Handles file selection from the unified input
+  onUnifiedUploadSelected(event: any): void {
+    const files: FileList = event.target.files;
+    if (files) {
+      this.handleUnifiedFiles(files);
+    }
+    event.target.value = '';
+  }
+
+  // Handles file drop from the unified dropzone
+  onUnifiedFileDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.isDragOver = false;
+    const files = event.dataTransfer?.files;
+    if (files) {
+      this.handleUnifiedFiles(files);
+    }
+  }
+
+  // Dispatches files to the correct handler based on type/extension
+  handleUnifiedFiles(files: FileList): void {
+    Array.from(files).forEach((file: File) => {
+      const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+      const isDoc = this.acceptedDocTypes.includes(file.type) || this.acceptedDocExtensions.includes(ext);
+      const isAudio = file.type.startsWith('audio/');
+      if (isDoc && this.selectedTypes.includes('Documents')) {
+        // Use existing document handler
+        this.handleFiles([file] as any);
+      } else if (isAudio && this.selectedTypes.includes('Audio')) {
+        // Use existing audio handler
+        // Simulate input event for onUploadAudio
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        const fakeEvent = { target: { files: dt.files } } as any;
+        this.onUploadAudio(fakeEvent);
+      } else {
+        alert('Invalid file format. Only PDF, DOCX, TXT, and audio files are allowed.');
+      }
+    });
   }
 
   handleFiles(files: FileList): void {
@@ -388,11 +447,10 @@ export class RequirementGatheringComponent {
 
     Array.from(input.files).forEach(file => {
       const url = URL.createObjectURL(file);
-      this.audios.push({ fileName: file.name, url, isStatic: false, isActive: true, file });
+      const audioObj = { fileName: file.name, url, isStatic: false, isActive: true, file, uploading: true, progress: 0, intervalRef: null };
+      this.audios.push(audioObj);
+      this.simulateAudioUploadProgress(audioObj);
     });
-    // if (!this.projectNameIsPractice) {
-    //   this.audios = this.audios.filter(a => !a.isStatic);
-    // }
     this.selectedFile = input.files[0];
     // Read the file as ArrayBuffer (raw binary)
     const reader = new FileReader();
@@ -403,10 +461,27 @@ export class RequirementGatheringComponent {
     reader.readAsArrayBuffer(this.selectedFile);
   }
 
+  simulateAudioUploadProgress(audio: any): void {
+    const interval = setInterval(() => {
+      if (audio.progress >= 100) {
+        audio.uploading = false;
+        clearInterval(interval);
+      } else {
+        audio.progress += 10 + Math.random() * 15;
+        if (audio.progress > 100) audio.progress = 100;
+      }
+    }, 200);
+    audio.intervalRef = interval;
+  }
+
   removeDocument(index: number): void {
     this.documents.splice(index, 1);
   }
   removeAudio(index: number): void {
+    const audio = this.audios[index];
+    if (audio && audio.intervalRef) {
+      clearInterval(audio.intervalRef);
+    }
     this.audios.splice(index, 1);
   }
 
@@ -426,6 +501,32 @@ export class RequirementGatheringComponent {
     this.nonFunctionalOptions.forEach(opt => this.selectedNonFunctional[opt] = checked);
     this.projectContextOptions.forEach(opt => this.selectedProjectContext[opt] = checked);
     this.technicalDetailsOptions.forEach(opt => this.selectTechnicalDetails[opt] = checked);
+  }
+
+  // Returns a unified list of uploaded files (documents and audios) for the UI
+  getAllUploadedFiles() {
+    const docs = this.documents.map((doc, idx) => ({
+      ...doc,
+      isAudio: false,
+      index: idx
+    }));
+    const auds = this.audios.map((audio, idx) => ({
+      fileName: audio.fileName,
+      size: audio.file?.size ? Math.round(audio.file.size / 1024) : undefined,
+      uploading: audio.uploading,
+      progress: audio.progress,
+      isAudio: true,
+      index: idx
+    }));
+    return [...docs, ...auds];
+  }
+
+  
+  hasMultipleNonTextTypes(): boolean {
+    // Assumes you have a selectedTypes array containing selected content types
+    if (!this.selectedTypes) return false;
+    const nonTextTypes = this.selectedTypes.filter(type => type === 'Audio' || type === 'Documents');
+    return nonTextTypes.length > 1;
   }
 
 }
