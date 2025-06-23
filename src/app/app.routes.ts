@@ -15,6 +15,7 @@ import { DevelopementComponent } from './developement/developement.component';
 import { ResetPasswordComponent } from './reset-password/reset-password.component';
 import { TestingComponent } from './testing/testing.component';
 import { UserDashboardComponent } from './user-dashboard/user-dashboard/user-dashboard.component';
+import { EwsPackagingComponent } from './EWS/ews-packaging/ews-packaging.component';
 
 export const routes: Routes = [
     // Public routes
@@ -34,6 +35,7 @@ export const routes: Routes = [
             { path: 'requirements', component: RequirementGatheringComponent },
             { path: 'preview-download', component: PreviewDownloadComponent },
             { path: 'provisioning', component: ProvisioningComponent },
+             { path: 'ews-packaging', component: EwsPackagingComponent },
             { path: 'admin-dashboard', component: AdminDashboardComponent },
             { path: 'user-dashboard', component:UserDashboardComponent},
             { path: 'provisioning-category', component: ProvisioningCategoryComponent },
