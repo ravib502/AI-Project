@@ -24,11 +24,13 @@
           </div>
         </div>
 
-        <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedTypes?.includes('Audio') || selectedTypes?.includes('Documents')">
+        <div style="margin-top: 30px; margin-left: 5px;"
+          *ngIf="selectedTypes?.includes('Audio') || selectedTypes?.includes('Documents')">
           <div class="upload-section mt-4">
             <label class="form-label">Upload Files:</label>
             <!-- Unified Dropzone -->
-            <div class="upload-dropzone" (drop)="onUnifiedFileDrop($event)" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)">
+            <div class="upload-dropzone" (drop)="onUnifiedFileDrop($event)" (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)">
               <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
                 <path
                   d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
@@ -41,8 +43,7 @@
                 <b *ngIf="selectedTypes.length === 1 && selectedTypes[0] === 'Audio'">WAV</b>
                 <b *ngIf="selectedTypes.length > 1">PDF, DOCX, TXT, WAV</b>
               </div>
-              <input #unifiedFileInput type="file"
-                [attr.accept]="getUnifiedAcceptTypes()"
+              <input #unifiedFileInput type="file" [attr.accept]="getUnifiedAcceptTypes()"
                 (change)="onUnifiedUploadSelected($event)" multiple hidden>
             </div>
 
@@ -58,8 +59,10 @@
                   </div>
                 </div>
                 <div class="file-actions">
-                  <button *ngIf="file.uploading" class="btn-cancel" (click)="file.isAudio ? removeAudio(file.index) : cancelUpload(file)">✖</button>
-                  <button *ngIf="!file.uploading" class="btn-remove" (click)="file.isAudio ? removeAudio(file.index) : removeDocument(file.index)">🗑️</button>
+                  <button *ngIf="file.uploading" class="btn-cancel"
+                    (click)="file.isAudio ? removeAudio(file.index) : cancelUpload(file)">✖</button>
+                  <button *ngIf="!file.uploading" class="btn-remove"
+                    (click)="file.isAudio ? removeAudio(file.index) : removeDocument(file.index)">🗑️</button>
                 </div>
               </div>
             </div>

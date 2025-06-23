@@ -24,7 +24,6 @@ export class RequirementGatheringComponent {
   };
   acceptedDocTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
   acceptedDocExtensions = ['.pdf', '.docx', '.txt'];
-  displayDocuments = false;
   recognition: any;
   constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router,
     private requirementService: RequirementService,
@@ -58,9 +57,6 @@ export class RequirementGatheringComponent {
   startListening(): void {
     this.recognition.start();
   }
-
-
-  selectedFiles: { file: File; name: string; size: number; progress: number }[] = [];
   requirementData: any = {
     documents: null,
     manualInput: '',
@@ -184,25 +180,6 @@ export class RequirementGatheringComponent {
   onDragLeave(event: DragEvent): void {
     this.isDragOver = false;
   }
-
-  onFileDrop(event: DragEvent): void {
-    event.preventDefault(); // Prevent default to stop browser from opening file
-    this.isDragOver = false;
-
-    const files = event.dataTransfer?.files;
-    if (files) {
-      this.handleFiles(files);
-    }
-  }
-
-  onUploadSelected(event: any): void {
-    const files: FileList = event.target.files;
-    if (files) {
-      this.handleFiles(files);
-    }
-    event.target.value = '';
-  }
-
   // Returns the correct accept string for the unified file input
   getUnifiedAcceptTypes(): string {
     const types = this.selectedTypes;
@@ -230,7 +207,6 @@ export class RequirementGatheringComponent {
     }
     event.target.value = '';
   }
-
   // Handles file drop from the unified dropzone
   onUnifiedFileDrop(event: DragEvent): void {
     event.preventDefault();
@@ -240,7 +216,6 @@ export class RequirementGatheringComponent {
       this.handleUnifiedFiles(files);
     }
   }
-
   // Dispatches files to the correct handler based on type/extension
   handleUnifiedFiles(files: FileList): void {
     Array.from(files).forEach((file: File) => {
@@ -287,7 +262,6 @@ export class RequirementGatheringComponent {
       }
     });
   }
-
   simulateUploadProgress(doc: any): void {
     const interval = setInterval(() => {
       if (doc.progress >= 100) {
@@ -366,7 +340,6 @@ export class RequirementGatheringComponent {
 
       this.requirementData.manualInput += `\n\n${selectedSummary}`;
     }
-
     // Handle custom requirement for other use cases
     else if (
       this.selectedTypes.includes('Text') &&
@@ -432,7 +405,6 @@ export class RequirementGatheringComponent {
     this.router.navigate(['/preview-download']);
   }
 
-
   redirectToHome() {
     this.router.navigate(['/home']);
   }
@@ -460,7 +432,6 @@ export class RequirementGatheringComponent {
     };
     reader.readAsArrayBuffer(this.selectedFile);
   }
-
   simulateAudioUploadProgress(audio: any): void {
     const interval = setInterval(() => {
       if (audio.progress >= 100) {
@@ -473,7 +444,6 @@ export class RequirementGatheringComponent {
     }, 200);
     audio.intervalRef = interval;
   }
-
   removeDocument(index: number): void {
     this.documents.splice(index, 1);
   }
@@ -484,7 +454,6 @@ export class RequirementGatheringComponent {
     }
     this.audios.splice(index, 1);
   }
-
   // Returns true if all checkboxes in all categories are selected
   areAllSectionsSelected(): boolean {
     const allFunctional = this.functionalOptions.every(opt => this.selectedFunctional[opt]);
@@ -493,7 +462,6 @@ export class RequirementGatheringComponent {
     const allTechnical = this.technicalDetailsOptions.every(opt => this.selectTechnicalDetails[opt]);
     return allFunctional && allNonFunctional && allProjectContext && allTechnical;
   }
-
   // Selects or deselects all checkboxes in all categories
   toggleSelectAllSections(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
@@ -502,7 +470,6 @@ export class RequirementGatheringComponent {
     this.projectContextOptions.forEach(opt => this.selectedProjectContext[opt] = checked);
     this.technicalDetailsOptions.forEach(opt => this.selectTechnicalDetails[opt] = checked);
   }
-
   // Returns a unified list of uploaded files (documents and audios) for the UI
   getAllUploadedFiles() {
     const docs = this.documents.map((doc, idx) => ({
@@ -520,7 +487,6 @@ export class RequirementGatheringComponent {
     }));
     return [...docs, ...auds];
   }
-
   
   hasMultipleNonTextTypes(): boolean {
     // Assumes you have a selectedTypes array containing selected content types
