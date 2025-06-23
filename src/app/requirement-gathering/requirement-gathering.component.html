@@ -25,37 +25,46 @@
         </div>
 
         <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedTypes?.includes('Documents')">
+          <!-- Upload Section -->
+          <div class="upload-section mt-4">
+            <label class="form-label">Upload Documents:</label>
 
-          <ng-container>
-            <div class="document-list-wrapper">
-
-              <ng-container *ngFor="let doc of documents; let i = index">
-                <div class="document-item" *ngIf="!doc.isStatic">
-                  <input type="checkbox" [checked]="doc.isActive" />
-                  <a class="document-link">
-                    {{ doc.fileName }}
-                  </a>
-                  <button type="button" class="delete-btn" (click)="removeDocument(i)">
-                    🗑️
-                  </button>
-                </div>
-              </ng-container>
-
-
-              <div class="document-item upload-more" (click)="uploadInput.click()">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
-                  <path
-                    d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
-                    stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-                <span>Upload documents</span>
+            <!-- Dropzone -->
+            <div class="upload-dropzone" (drop)="onFileDrop($event)" (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="20" viewBox="0 0 22 20" fill="none">
+                <path
+                  d="M3 14.2422C1.79401 13.435 1 12.0602 1 10.5C1 8.15643 2.79151 6.23129 5.07974 6.01937C5.54781 3.17213 8.02024 1 11 1C13.9798 1 16.4522 3.17213 16.9203 6.01937C19.2085 6.23129 21 8.15643 21 10.5C21 12.0602 20.206 13.435 19 14.2422M7 14L11 10M11 10L15 14M11 10V19"
+                  stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg><br>
+              Drag & drop files here or <span class="upload-link" (click)="fileInput.click()">browse</span>
+              <div class="text-muted" style="font-size: 0.95em; margin-bottom: 6px;">
+                Accepted formats: <b>PDF, DOCX, TXT</b>
               </div>
-
+              <input #fileInput type="file" (change)="onUploadSelected($event)" multiple hidden>
             </div>
-          </ng-container>
 
-          <!-- Hidden file input -->
-          <input type="file" #uploadInput style="display: none" (change)="onUploadSelected($event)" multiple />
+            <input type="file" #uploadInput style="display: none" (change)="onUploadSelected($event)" multiple hidden />
+
+            <!-- File List -->
+            <div class="uploaded-files mt-3" *ngFor="let doc of documents; let i = index">
+              <div class="file-card">
+                <div class="file-icon">📄</div>
+                <div class="file-info">
+                  <div class="file-name">{{ doc.fileName }}</div>
+                  <div class="file-size">{{ doc.size }} KB</div>
+                  <div class="progress-bar" *ngIf="doc.uploading">
+                    <div class="progress-fill" [style.width.%]="doc.progress"></div>
+                  </div>
+                </div>
+                <div class="file-actions">
+                  <button *ngIf="doc.uploading" class="btn-cancel" (click)="cancelUpload(doc)">✖</button>
+                  <button *ngIf="!doc.uploading" class="btn-remove" (click)="removeDocument(i)">🗑️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
 
         <div style="margin-top: 30px; margin-left: 5px;" *ngIf="selectedTypes?.includes('Audio')">
@@ -170,23 +179,22 @@
             </div>
           </div>
         </div>
-                 <div *ngIf="selectedTypes?.includes('Text')" class="form-group mt-2">
-            <label for="manualInput" class="form-label">Write Context</label>
-            <div class="input-group">
-              <textarea id="manualInput" class="form-control" [(ngModel)]="requirementData.manualInput"
-                name="manualInput" rows="3" placeholder="Enter your input" required
-                #manualInputTextareaControl="ngModel"></textarea>
-              <button class="btn btn-outline-secondary" type="button" (click)="startListening()">
-                <i class="bi bi-mic"></i>
-              </button>
-            </div>
-            <div
-              *ngIf="manualInputTextareaControl.invalid && (manualInputTextareaControl.dirty || manualInputTextareaControl.touched)">
-              <div *ngIf="manualInputTextareaControl.errors?.['required']" class="error-message">
-                Provide input value is required.
-              </div>
+        <div *ngIf="selectedTypes?.includes('Text')" class="form-group mt-2">
+          <label for="manualInput" class="form-label">Write Context</label>
+          <div class="input-group">
+            <textarea id="manualInput" class="form-control" [(ngModel)]="requirementData.manualInput" name="manualInput"
+              rows="3" placeholder="Enter your input" required #manualInputTextareaControl="ngModel"></textarea>
+            <button class="btn btn-outline-secondary" type="button" (click)="startListening()">
+              <i class="bi bi-mic"></i>
+            </button>
+          </div>
+          <div
+            *ngIf="manualInputTextareaControl.invalid && (manualInputTextareaControl.dirty || manualInputTextareaControl.touched)">
+            <div *ngIf="manualInputTextareaControl.errors?.['required']" class="error-message">
+              Provide input value is required.
             </div>
           </div>
+        </div>
         <div style="margin-top: 30px;" class="button-group">
           <button type="button" class="btn-cancel" (click)="redirectToHome()">Cancel</button>
           <button type="submit" [disabled]="form.invalid" class="btn-submit">Submit</button>

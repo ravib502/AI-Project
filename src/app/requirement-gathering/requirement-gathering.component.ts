@@ -18,18 +18,19 @@ import { AdminDashboardService } from '../services/admin-dashboard.service';
 export class RequirementGatheringComponent {
   projects: string[] = [];
   contentTypes: string[] = ['Text', 'Audio', 'Documents'];
-selectedContentTypes: { [key: string]: boolean } = {
-  Text: false,
-  Audio: false,
-  Documents: false
-};
+  selectedContentTypes: { [key: string]: boolean } = {
+    Text: false,
+    Audio: false,
+    Documents: false
+  };
+  acceptedDocTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+  acceptedDocExtensions = ['.pdf', '.docx', '.txt'];
   displayDocuments = false;
   recognition: any;
-  constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router, 
-    private requirementService: RequirementService, 
-    private boardsService: BoardsService,
+  constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router,
+    private requirementService: RequirementService,
     private ngZone: NgZone) {
-       const { webkitSpeechRecognition }: any = window as any;
+    const { webkitSpeechRecognition }: any = window as any;
     this.recognition = new webkitSpeechRecognition();
     this.recognition.continuous = false;
     this.recognition.lang = 'en-US';
@@ -38,13 +39,13 @@ selectedContentTypes: { [key: string]: boolean } = {
     this.recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       this.ngZone.run(() => {
-         if (this.requirementData.manualInput) {
-      // Append with a space
-      this.requirementData.manualInput += ' ' + transcript;
-    } else {
-      // Set it directly if it's empty or undefined
-      this.requirementData.manualInput = transcript;
-    }
+        if (this.requirementData.manualInput) {
+          // Append with a space
+          this.requirementData.manualInput += ' ' + transcript;
+        } else {
+          // Set it directly if it's empty or undefined
+          this.requirementData.manualInput = transcript;
+        }
       });
     };
     this.recognition.onerror = (event: any) => {
@@ -55,10 +56,10 @@ selectedContentTypes: { [key: string]: boolean } = {
       this.ngZone.run;
     };
   }
- startListening(): void {
+  startListening(): void {
     this.recognition.start();
   }
-     
+
 
   selectedFiles: { file: File; name: string; size: number; progress: number }[] = [];
   requirementData: any = {
@@ -68,64 +69,64 @@ selectedContentTypes: { [key: string]: boolean } = {
     fromPage: `requirement-gathering`
   };
   isDragOver = false;
-get selectedTypes(): string[] {
-  return Object.keys(this.selectedContentTypes).filter(key => this.selectedContentTypes[key]);
-}
-onContentTypeChange() {
-  // You can perform actions based on selectedTypes
-  console.log('Selected Content Types:', this.selectedTypes);
-}
+  get selectedTypes(): string[] {
+    return Object.keys(this.selectedContentTypes).filter(key => this.selectedContentTypes[key]);
+  }
+  onContentTypeChange() {
+    // You can perform actions based on selectedTypes
+    console.log('Selected Content Types:', this.selectedTypes);
+  }
   useCases: string[] = ['Generate Requirement Document', 'Generate User stories'];
   audios: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null }[] = [
   ];
 
- selectedFile: File | null = null;
+  selectedFile: File | null = null;
   fileData: ArrayBuffer | null = null;
   functionalOptions: string[] = [
-  'User Access Management',
-  'CRUD Operations',
-  'Role-Based Access Control',
-  'Reporting & Analytics',
-  'Data Entry & Validation',
-  'External API Integration',
-  'Workflow Management',
-  'Notifications & Alerts'
-];
+    'User Access Management',
+    'CRUD Operations',
+    'Role-Based Access Control',
+    'Reporting & Analytics',
+    'Data Entry & Validation',
+    'External API Integration',
+    'Workflow Management',
+    'Notifications & Alerts'
+  ];
 
-nonFunctionalOptions: string[] = [
-  'Performance',
-  'Security',
-  'Usability / Accessibility',
-  'Scalability',
-  'Availability / Uptime',
-  'Reliability / Fault Tolerance',
-  'Maintainability',
-  'Compliance & Regulatory Requirements'
-];
+  nonFunctionalOptions: string[] = [
+    'Performance',
+    'Security',
+    'Usability / Accessibility',
+    'Scalability',
+    'Availability / Uptime',
+    'Reliability / Fault Tolerance',
+    'Maintainability',
+    'Compliance & Regulatory Requirements'
+  ];
 
-projectContextOptions: string[] = [
-  'Project Overview',
-  'System Architecture',
-  'Support & Maintenance',
-  'Stakeholder Identification',
-  'Glossary / Terminology'
-];
+  projectContextOptions: string[] = [
+    'Project Overview',
+    'System Architecture',
+    'Support & Maintenance',
+    'Stakeholder Identification',
+    'Glossary / Terminology'
+  ];
 
-technicalDetailsOptions: string[] = [
-  'Data Requirements',
-  'Build & Release Setup',
-  'Backup & Disaster Recovery',
-  'Audit & Logging Requirements'
-];
+  technicalDetailsOptions: string[] = [
+    'Data Requirements',
+    'Build & Release Setup',
+    'Backup & Disaster Recovery',
+    'Audit & Logging Requirements'
+  ];
 
-selectedFunctional: { [key: string]: boolean } = {};
-selectedNonFunctional: { [key: string]: boolean } = {};
-selectedProjectContext: { [key: string]: boolean } = {};
-selectTechnicalDetails: { [key: string]: boolean } = {};
-selectionError = false;
+  selectedFunctional: { [key: string]: boolean } = {};
+  selectedNonFunctional: { [key: string]: boolean } = {};
+  selectedProjectContext: { [key: string]: boolean } = {};
+  selectTechnicalDetails: { [key: string]: boolean } = {};
+  selectionError = false;
 
-customRequirementEnabled: boolean = false;
-customRequirementText: string = '';
+  customRequirementEnabled: boolean = false;
+  customRequirementText: string = '';
 
   ngOnInit(): void {
     this.adminService.getProjects().subscribe((data: any) => {
@@ -136,7 +137,7 @@ customRequirementText: string = '';
           : [];
     });
   }
-onChangeToClear(_: any): void {
+  onChangeToClear(_: any): void {
     this.selectedFunctional = {};
     this.selectedNonFunctional = {};
     this.selectedProjectContext = {};
@@ -148,17 +149,17 @@ onChangeToClear(_: any): void {
     const checkbox = event.target as HTMLInputElement;
     const selectedValue = (event.target as HTMLSelectElement).value;
     this.requirementData.selectedUseCase = [selectedValue];
-      if (selectedValue === 'Generate User stories') {
-        this.requirementData.manualInput = 'Generate user stories for ';
-      }
-      else {
-        this.requirementData.manualInput = 'Generate requirement document for ';
-      }
+    if (selectedValue === 'Generate User stories') {
+      this.requirementData.manualInput = 'Generate user stories for ';
+    }
+    else {
+      this.requirementData.manualInput = 'Generate requirement document for ';
+    }
 
-       // Clear checkbox selections if not "Generate Requirement Document"
-  if (selectedValue !== 'Generate Requirement Document') {
-    this.clearRequirementSelections();
-  }
+    // Clear checkbox selections if not "Generate Requirement Document"
+    if (selectedValue !== 'Generate Requirement Document') {
+      this.clearRequirementSelections();
+    }
   }
 
   removeHTMLTagsUsingTextContent(html: string): string {
@@ -167,187 +168,160 @@ onChangeToClear(_: any): void {
     return tempDiv.textContent || tempDiv.innerText || '';
   }
 
-  documents: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null }[] = [
-  ];
+  documents: Array<{
+    file: File;
+    fileName: string;
+    size: number;
+    uploading?: boolean;
+    progress?: number;
+    isStatic?: boolean;
+    isActive?: boolean;
+  }> = [];
+  onDragOver(event: DragEvent): void {
+    event.preventDefault(); // Prevent default to allow drop
+    this.isDragOver = true;
+  }
 
-  onUploadSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (!input.files?.length) return;
+  onDragLeave(event: DragEvent): void {
+    this.isDragOver = false;
+  }
 
-    const selectedFiles = Array.from(input.files);
-    selectedFiles.forEach(file => {
-      const url = URL.createObjectURL(file);
+  onFileDrop(event: DragEvent): void {
+    event.preventDefault(); // Prevent default to stop browser from opening file
+    this.isDragOver = false;
 
-      this.documents.push({
-        fileName: file.name,
-        url,
-        isActive: true,
-        isStatic: false, // Set to false for uploaded files
-        file // Added actual file reference for upload
-      });
+    const files = event.dataTransfer?.files;
+    if (files) {
+      this.handleFiles(files);
+    }
+  }
+
+  onUploadSelected(event: any): void {
+    const files: FileList = event.target.files;
+    if (files) {
+      this.handleFiles(files);
+    }
+    event.target.value = '';
+  }
+
+  handleFiles(files: FileList): void {
+    Array.from(files).forEach((file: File) => {
+      const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+      if (
+        this.acceptedDocTypes.includes(file.type) ||
+        this.acceptedDocExtensions.includes(ext)
+      ) {
+        const doc = {
+          file,
+          fileName: file.name,
+          size: Math.round(file.size / 1024),
+          uploading: true,
+          progress: 0,
+          isStatic: false,
+          isActive: true,
+          intervalRef: null // track interval so we can cancel
+        };
+        this.documents.push(doc);
+        this.simulateUploadProgress(doc);
+      } else {
+        alert('Invalid file format. Only PDF, DOCX, and TXT files are allowed.');
+      }
     });
   }
 
+  simulateUploadProgress(doc: any): void {
+    const interval = setInterval(() => {
+      if (doc.progress >= 100) {
+        doc.uploading = false;
+        clearInterval(interval);
+      } else {
+        doc.progress += 10 + Math.random() * 15;
+        if (doc.progress > 100) doc.progress = 100;
+      }
+    }, 200);
+
+    doc.intervalRef = interval;
+  }
+  cancelUpload(doc: any): void {
+    if (doc.intervalRef) {
+      clearInterval(doc.intervalRef);
+    }
+    // Remove the document from the documents array
+    const index = this.documents.indexOf(doc);
+    if (index > -1) {
+      this.documents.splice(index, 1);
+    }
+  }
+
   clearRequirementSelections(): void {
-  this.selectedFunctional = {};
-  this.selectedNonFunctional = {};
-  this.selectionError = false;
-}
+    this.selectedFunctional = {};
+    this.selectedNonFunctional = {};
+    this.selectionError = false;
+  }
 
-//   async submitForm(): Promise<void> {
-//     const selectedUseCase = this.requirementData.selectedUseCase?.[0];
-//     if (selectedUseCase === 'Generate Requirement Document') {
-// const selectedFunc = Object.keys(this.selectedFunctional).filter(k => this.selectedFunctional[k]);
-//   const selectedNonFunc = Object.keys(this.selectedNonFunctional).filter(k => this.selectedNonFunctional[k]);
+  async submitForm(): Promise<void> {
+    const selectedUseCase = this.requirementData.selectedUseCase?.[0];
+    const uploadedUrls: string[] = [];
 
-//   if (this.selectedType === 'Text' && selectedFunc.length + selectedNonFunc.length === 0) {
-//     this.selectionError = true;
-//     return;
-//   } else {
-//     this.selectionError = false;
-//   }
+    if (selectedUseCase === 'Generate Requirement Document') {
+      const selectedFunc = Object.keys(this.selectedFunctional).filter(k => this.selectedFunctional[k]);
+      const selectedNonFunc = Object.keys(this.selectedNonFunctional).filter(k => this.selectedNonFunctional[k]);
+      const selectedContext = Object.keys(this.selectedProjectContext).filter(k => this.selectedProjectContext[k]);
+      const selectedTech = Object.keys(this.selectTechnicalDetails).filter(k => this.selectTechnicalDetails[k]);
 
-//   const selectedSummary = [
-//     selectedFunc.length ? `Functional Requirements include ${selectedFunc.join(', ')}` : '',
-//     selectedNonFunc.length ? `Non-Functional Requirements include ${selectedNonFunc.join(', ')}` : ''
-//   ].filter(Boolean).join('\n\n');
-
-//    this.requirementData.manualInput += `\n\n${selectedSummary}`;
-// }
-
-//   // Continue with your existing navigation logic
-//   this.dataService.setRequirementData(this.requirementData);
-  
-
-//     console.log('Form submitted:', this.requirementData);
-// const uploadedUrls: string[] = [];
-
-//     if (this.selectedType !== 'Documents') {
-//       if(this.selectedType === 'Audio') {
-//       if (!this.selectedFile || !this.fileData) return;
-//        try{
-//         const res = await firstValueFrom(this.requirementService.uploadDocument(this.selectedFile));
-//         if (res) {
-//           uploadedUrls.push(this.selectedFile.name);
-//           console.log("FileName:", this.selectedFile.name);
-//           const parsedResp = JSON.parse(res.data);
-//           if (parsedResp.combinedPhrases && Array.isArray(parsedResp.combinedPhrases)) {
-//             this.requirementData.documentText = parsedResp.combinedPhrases?.[0]?.text;
-//           }
-          
-//           this.requirementData.isDocumentsPreview = true;
-//         }
-//       } catch (error) {
-//         console.error(`Upload failed for ${this.selectedFile.name}:`, error);
-//       }
-  
-//       this.requirementData.documents = uploadedUrls;
-//       this.requirementData.isDocumentsPreview = true;
-//     console.log("FileName requirements:", this.requirementData.documents);
-//       this.dataService.setRequirementData(this.requirementData);
-//       this.router.navigate(['/preview-download']);
-//       return;
-//       }
-//       else{
-//           this.dataService.setRequirementData(this.requirementData);
-//       this.router.navigate(['/preview-download']);
-//       return;
-//       }
-//     }
-
-    
-  
-
-//     if (this.documents.length === 0) return;
-
-    
-//     for (const doc of this.documents) {
-//       if (!doc.file) {
-//         uploadedUrls.push(doc.fileName);
-//         continue;
-//       }
-
-//       try {
-//         const res = await firstValueFrom(this.requirementService.uploadDocument(doc.file));
-//         if (res?.url) {
-//           uploadedUrls.push(doc.fileName);
-//         }
-//       } catch (error) {
-//         console.error(`Upload failed for ${doc.fileName}:`, error);
-//       }
-//     }
-  
-//     this.requirementData.documents = uploadedUrls;
-//     this.requirementData.isDocumentsPreview = true;
-
-//     this.dataService.setRequirementData(this.requirementData);
-//     this.router.navigate(['/preview-download']);
-//   }
-  
-
-async submitForm(): Promise<void> {
-  const selectedUseCase = this.requirementData.selectedUseCase?.[0];
-  const uploadedUrls: string[] = [];
-
-  if (selectedUseCase === 'Generate Requirement Document') {
-    const selectedFunc = Object.keys(this.selectedFunctional).filter(k => this.selectedFunctional[k]);
-    const selectedNonFunc = Object.keys(this.selectedNonFunctional).filter(k => this.selectedNonFunctional[k]);
-    const selectedContext = Object.keys(this.selectedProjectContext).filter(k => this.selectedProjectContext[k]);
-    const selectedTech = Object.keys(this.selectTechnicalDetails).filter(k => this.selectTechnicalDetails[k]);
-
-    //const hasCustomText = this.customRequirementEnabled && this.customRequirementText?.trim().length > 0;
+      //const hasCustomText = this.customRequirementEnabled && this.customRequirementText?.trim().length > 0;
 
       // If customRequirementText is a comma-separated string, treat each as a separate custom requirement
-    let hasCustomText = false;
-    if (this.customRequirementEnabled && this.customRequirementText?.trim().length > 0) {
-      // Split by comma, trim each, and filter out empty strings
-      const customItems = this.customRequirementText
-      .split(',')
-      .map(item => item.trim())
-      .filter(item => item.length > 0);
-      hasCustomText = customItems.length > 0;
-      // Optionally, join back as a single string for summary
-      this.customRequirementText = customItems.join(', ');
+      let hasCustomText = false;
+      if (this.customRequirementEnabled && this.customRequirementText?.trim().length > 0) {
+        // Split by comma, trim each, and filter out empty strings
+        const customItems = this.customRequirementText
+          .split(',')
+          .map(item => item.trim())
+          .filter(item => item.length > 0);
+        hasCustomText = customItems.length > 0;
+        // Optionally, join back as a single string for summary
+        this.customRequirementText = customItems.join(', ');
+      }
+
+      // Validation: Require at least one selection or custom text
+      if (
+        this.selectedTypes.includes('Text') &&
+        selectedFunc.length + selectedNonFunc.length + selectedContext.length + selectedTech.length === 0 &&
+        !hasCustomText
+      ) {
+        this.selectionError = true;
+        return;
+      } else {
+        this.selectionError = false;
+      }
+
+      // Build summary text
+      const selectedSummary = [
+        selectedFunc.length ? `Functional Requirements include ${selectedFunc.join(', ')}` : '',
+        selectedNonFunc.length ? `Non-Functional Requirements include ${selectedNonFunc.join(', ')}` : '',
+        selectedContext.length ? `Project Context includes ${selectedContext.join(', ')}` : '',
+        selectedTech.length ? `Technical Details include ${selectedTech.join(', ')}` : '',
+        hasCustomText ? `Other Requirements: ${this.customRequirementText.trim()}` : ''
+      ].filter(Boolean).join('\n\n');
+
+      this.requirementData.manualInput += `\n\n${selectedSummary}`;
     }
 
-    // Validation: Require at least one selection or custom text
-    if (
+    // Handle custom requirement for other use cases
+    else if (
       this.selectedTypes.includes('Text') &&
-      selectedFunc.length + selectedNonFunc.length + selectedContext.length + selectedTech.length === 0 &&
-      !hasCustomText
+      this.customRequirementEnabled &&
+      this.customRequirementText?.trim().length > 0
     ) {
-      this.selectionError = true;
-      return;
-    } else {
-      this.selectionError = false;
+      this.requirementData.manualInput += `\n\nCustom Requirement: ${this.customRequirementText.trim()}`;
     }
 
-    // Build summary text
-    const selectedSummary = [
-      selectedFunc.length ? `Functional Requirements include ${selectedFunc.join(', ')}` : '',
-      selectedNonFunc.length ? `Non-Functional Requirements include ${selectedNonFunc.join(', ')}` : '',
-      selectedContext.length ? `Project Context includes ${selectedContext.join(', ')}` : '',
-      selectedTech.length ? `Technical Details include ${selectedTech.join(', ')}` : '',
-      hasCustomText ? `Other Requirements: ${this.customRequirementText.trim()}` : ''
-    ].filter(Boolean).join('\n\n');
+    // Save basic data and proceed
+    this.dataService.setRequirementData(this.requirementData);
+    console.log('Form submitted:', this.requirementData);
 
-    this.requirementData.manualInput += `\n\n${selectedSummary}`;
-  }
-
-  // Handle custom requirement for other use cases
-  else if (
-    this.selectedTypes.includes('Text') &&
-    this.customRequirementEnabled &&
-    this.customRequirementText?.trim().length > 0
-  ) {
-    this.requirementData.manualInput += `\n\nCustom Requirement: ${this.customRequirementText.trim()}`;
-  }
-
-  // Save basic data and proceed
-  this.dataService.setRequirementData(this.requirementData);
-  console.log('Form submitted:', this.requirementData);
-
-  // Audio upload path
+    // Audio upload path
     if (this.selectedTypes.includes('Audio')) {
       if (!this.selectedFile || !this.fileData) return;
 
@@ -366,8 +340,8 @@ async submitForm(): Promise<void> {
       }
 
       this.requirementData.documents = uploadedUrls;
-    } 
-      // Handle virtual text document if present
+    }
+    // Handle virtual text document if present
     if (this.selectedTypes.includes('Text') && this.requirementData.manualInput?.trim()) {
       const virtualDocName = 'manual-text-input.txt';
       uploadedUrls.push(virtualDocName);
@@ -376,41 +350,28 @@ async submitForm(): Promise<void> {
         content: this.requirementData.manualInput.trim()
       };
     }
-//     if (
-//   this.selectedTypes.includes('Text') &&
-//   this.requirementData.manualInput?.trim() &&
-//   !this.requirementData.virtualTextDocument
-// ) {
-//   const virtualDocName = 'manual-text-input.txt';
-//   this.requirementData.virtualTextDocument = {
-//     fileName: virtualDocName,
-//     content: this.requirementData.manualInput.trim()
-//   };
-// }
-  // Document upload path
-  // if (this.documents.length === 0) return;
 
-  for (const doc of this.documents) {
-    if (!doc.file) {
-      uploadedUrls.push(doc.fileName);
-      continue;
-    }
-
-    try {
-      const res = await firstValueFrom(this.requirementService.uploadDocument(doc.file));
-      if (res?.url) {
+    for (const doc of this.documents) {
+      if (!doc.file) {
         uploadedUrls.push(doc.fileName);
+        continue;
       }
-    } catch (error) {
-      console.error(`Upload failed for ${doc.fileName}:`, error);
-    }
-  }
 
-  this.requirementData.documents = uploadedUrls;
-  this.requirementData.isDocumentsPreview = true;
-  this.dataService.setRequirementData(this.requirementData);
-  this.router.navigate(['/preview-download']);
-}
+      try {
+        const res = await firstValueFrom(this.requirementService.uploadDocument(doc.file));
+        if (res?.url) {
+          uploadedUrls.push(doc.fileName);
+        }
+      } catch (error) {
+        console.error(`Upload failed for ${doc.fileName}:`, error);
+      }
+    }
+
+    this.requirementData.documents = uploadedUrls;
+    this.requirementData.isDocumentsPreview = true;
+    this.dataService.setRequirementData(this.requirementData);
+    this.router.navigate(['/preview-download']);
+  }
 
 
   redirectToHome() {
@@ -439,7 +400,7 @@ async submitForm(): Promise<void> {
       this.fileData = reader.result as ArrayBuffer;
       console.log('WAV file loaded, size:', this.fileData.byteLength);
     };
-    reader.readAsArrayBuffer(this.selectedFile);  
+    reader.readAsArrayBuffer(this.selectedFile);
   }
 
   removeDocument(index: number): void {
