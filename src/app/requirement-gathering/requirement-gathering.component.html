@@ -37,12 +37,10 @@
                   stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg><br>
               Drag & drop files here or <span class="upload-link" (click)="unifiedFileInput.click()">browse</span>
-              <div class="text-muted" style="font-size: 0.95em; margin-bottom: 6px;">
+                <div class="text-muted" style="font-size: 0.95em; margin-bottom: 6px;">
                 Accepted formats:
-                <b *ngIf="selectedTypes.length === 1 && selectedTypes[0] === 'Documents'">PDF, DOCX, TXT</b>
-                <b *ngIf="selectedTypes.length === 1 && selectedTypes[0] === 'Audio'">WAV</b>
-                <b *ngIf="selectedTypes.length > 1">PDF, DOCX, TXT, WAV</b>
-              </div>
+                <b>{{ getUnifiedAcceptTypes()}}</b>
+                </div>
               <input #unifiedFileInput type="file" [attr.accept]="getUnifiedAcceptTypes()"
                 (change)="onUnifiedUploadSelected($event)" multiple hidden>
             </div>

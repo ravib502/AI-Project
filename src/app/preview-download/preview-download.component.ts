@@ -230,7 +230,7 @@ export class PreviewDownloadComponent implements OnInit {
         const fileExtension = this.getFileExtension(blobUrl);
         let analyzedContent: string = '';
 
-        if (fileExtension === 'wav') {
+        if (fileExtension === 'wav' || fileExtension === 'mp3') {
           analyzedContent += (this.documentText || '');
         } 
         if (fileExtension === 'txt') {
@@ -302,7 +302,7 @@ export class PreviewDownloadComponent implements OnInit {
         const fileExtension = this.getFileExtension(blobUrl);
         let message = "";
         let content: String | undefined;
-        if (fileExtension == 'wav') {
+         if (fileExtension === 'wav' || fileExtension === 'mp3') {
           content = this.documentText;
         }
         if (fileExtension == 'txt') {

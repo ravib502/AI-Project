@@ -31,9 +31,11 @@ export class RequirementService {
     const formData = new FormData();
     const extension = this.getFileExtension(file);
     formData.append('file', file);
-    if(extension =="wav")formData.append('ShouldConvertSpeech', 'true');
-      else
-    formData.append('ShouldConvertSpeech', 'false');
+    if (extension === "wav" || extension === "mp3") {
+      formData.append('ShouldConvertSpeech', 'true');
+    } else {
+      formData.append('ShouldConvertSpeech', 'false');
+    }
     return this.http.post(`${this.apiUrl}UploadDocument`, formData);
   }
 getFileExtension(file: File): string {

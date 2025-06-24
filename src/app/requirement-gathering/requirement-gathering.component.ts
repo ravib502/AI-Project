@@ -186,13 +186,13 @@ export class RequirementGatheringComponent {
     if (types.length === 1 && types[0] === 'Documents') {
       return '.pdf,.docx,.txt';
     } else if (types.length === 1 && types[0] === 'Audio') {
-      return '.wav';
+      return '.wav,.mp3';
     } else if (types.includes('Documents') && types.includes('Audio')) {
-      return '.pdf,.docx,.txt,.wav';
+      return '.pdf,.docx,.txt,.wav,.mp3';
     } else if (types.length === 1 && types[0] === 'Text') {
       return '';
     } else if (types.length === 2 && types.includes('Text') && types.includes('Audio')) {
-      return '.wav';
+      return '.wav,.mp3';
     } else if (types.length === 2 && types.includes('Text') && types.includes('Documents')) {
       return '.pdf,.docx,.txt';
     }
