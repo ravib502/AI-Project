@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { EwsPackagingService } from '../../services/ews-packaging.service';
 
 @Component({
   selector: 'app-ews-packaging',
@@ -12,7 +13,7 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } 
 export class EwsPackagingComponent implements OnInit {
   ewsPackagingForm!: FormGroup;
 
-  constructor(private fb: FormBuilder) {}
+  constructor(private fb: FormBuilder,private ewsService: EwsPackagingService) {}
 
   ngOnInit(): void {
     this.ewsPackagingForm = this.fb.group({
@@ -25,8 +26,10 @@ export class EwsPackagingComponent implements OnInit {
       sqlUsername: ['', Validators.required],
       sqlPassword: ['', Validators.required],
       location: ['', Validators.required],
+      clientIDName: ['', Validators.required],
       clientIDValue: ['', Validators.required],
       tenantIdKey: ['', Validators.required],
+      clientSecretName: ['', Validators.required],
       clientSecretValue: ['', Validators.required],
       storageAccountName: ['', Validators.required],
       emailApiKey: ['', Validators.required],
@@ -52,9 +55,20 @@ export class EwsPackagingComponent implements OnInit {
 }
 
   submitForm(): void {
+        const newformData = this.ewsPackagingForm.value;
     if (this.ewsPackagingForm.valid) {
-      console.log('Submitted Data:', this.ewsPackagingForm.value);
-      alert('Form submitted successfully!');
+      this.ewsService.generateEwsZip(newformData).subscribe(
+        (response: Blob) => {
+          console.log("Response from BackEnd APi", response);
+          const url = window.URL.createObjectURL(response);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'ews_workspace.zip';
+          a.click();
+          window.URL.revokeObjectURL(url);
+          console.log('Download initiated successfully');
+
+        })
       // Additional logic here (e.g., send data to API)
     } else {
       this.ewsPackagingForm.markAllAsTouched();
