@@ -1,0 +1,29 @@
+<div class="container mt-4">
+  <h3 class="text-center mb-4">EWS Packaging - Configuration Form</h3>
+
+  <form [formGroup]="ewsPackagingForm" (ngSubmit)="submitForm()">
+    <div class="row">
+      <div class="col-md-6 mb-3" *ngFor="let field of ewsPackagingForm?.controls | keyvalue">
+        <label class="form-label text-capitalize" [for]="field.key">
+          {{ field.key }}
+          <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          class="form-control"
+          [formControlName]="field.key"
+          [id]="field.key"
+          [placeholder]="'Enter ' + field.key"
+          (input)="enforceLowercase(field.key)"
+        />
+        <div *ngIf="isFieldInvalid(field.key)" class="text-danger mt-1">
+          <small>{{ field.key }} is required.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4">
+      <button type="submit" class="btn btn-primary px-4">Download</button>
+    </div>
+  </form>
+</div>

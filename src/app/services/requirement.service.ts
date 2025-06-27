@@ -12,15 +12,16 @@ export class RequirementService {
 
   constructor(private http: HttpClient) {}
 
-  generateRequirements(content: string, isRequirements: boolean, isTestCases: boolean): Observable<any> {
-    console.log('Generating requirements with content:', content,isRequirements,isTestCases);
-    const endpoint = `${this.apiUrl}GenerateRequirements`;
-    const params = new HttpParams()
-      .set('content', content)
-      .set('isRequirements', isRequirements.toString())
-      .set('isTestCases', isTestCases.toString());
-      return this.http.post<any>(endpoint, null, { params, responseType: 'json' });
-  }
+ generateRequirements(content: string, isRequirements: boolean, isTestCases: boolean): Observable<any> {
+  const endpoint = `${this.apiUrl}GenerateRequirements`;
+  const body = {
+    content,
+    isRequirements,
+    isTestCases
+  };
+
+  return this.http.post<any>(endpoint, body, { responseType: 'json' });
+}
 
   getAzureBlobs(): Observable<any> {
     return this.http.get(`${this.apiUrl}AzureBlobs`);
@@ -30,9 +31,11 @@ export class RequirementService {
     const formData = new FormData();
     const extension = this.getFileExtension(file);
     formData.append('file', file);
-    if(extension =="wav")formData.append('ShouldConvertSpeech', 'true');
-      else
-    formData.append('ShouldConvertSpeech', 'false');
+    if (extension === "wav" || extension === "mp3") {
+      formData.append('ShouldConvertSpeech', 'true');
+    } else {
+      formData.append('ShouldConvertSpeech', 'false');
+    }
     return this.http.post(`${this.apiUrl}UploadDocument`, formData);
   }
 getFileExtension(file: File): string {

@@ -274,7 +274,7 @@ updateVisibleCatalogues(): void {
   }
 
    navigateToEWS(): void {
-    console.log('Navigate to EWS Dashboard');
+     this.router.navigate(['/ews-packaging']);
   }
   
   logout(): void {

@@ -89,6 +89,7 @@
             "assets": [
               "src/assets",
               "src/favicon.ico",
+              "src/routes.json",
               {
                 "glob": "**/*",
                 "input": "public"
