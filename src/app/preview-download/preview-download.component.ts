@@ -10,6 +10,7 @@ import 'prismjs';
 import 'prismjs/components/prism-typescript';
 import 'prismjs/components/prism-javascript';
 import { StripHtmlPipe } from '../strip-html.pipe';
+import { LoaderComponent } from "../loader/loader.component";
 
 declare const Prism: any;
 
@@ -17,7 +18,7 @@ declare const Prism: any;
 @Component({
   selector: 'app-preview-download',
   standalone: true,
-  imports: [CommonModule, StripHtmlPipe],
+  imports: [CommonModule, StripHtmlPipe,LoaderComponent],
   templateUrl: './preview-download.component.html',
   styleUrls: ['./preview-download.component.css']
 })
@@ -41,6 +42,8 @@ export class PreviewDownloadComponent implements OnInit {
   apiResponseForComparison: string = '';
   showComparisonModal: boolean = false;
   public analyzedContents: string[] = [];
+  loadingText: string = '';
+  isLoading: boolean = false;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -176,6 +179,7 @@ export class PreviewDownloadComponent implements OnInit {
           this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(blobUrl);
           this.isDocumentsPreview = false;
           this.isLoaded = true;
+          this.isLoading = false;
         }
       },
       error: (error) => {
@@ -232,78 +236,85 @@ export class PreviewDownloadComponent implements OnInit {
     return this.sanitizer.bypassSecurityTrustHtml(enhancedHtml);
   }
 
-  async analyzeAllDocuments() {
-    try {
-      this.isLoaded = false;
-      const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
-      const allContents: string[] = [];
+async analyzeAllDocuments() {
+  try {
+    this.isLoaded = false;
+    this.isLoading = true;
+    this.loadingText = 'Starting analysis...';
 
-      for (let i = 0; i < this.blobUrls.length; i++) {
-        const blobUrl = this.blobUrls[i];
-        const fileExtension = this.getFileExtension(blobUrl);
-        let content: string = '';
-        let analyzedContent: string = '';
+    const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+    const allContents: string[] = [];
 
-        switch (fileExtension) {
-          case 'wav':
-          case 'mp3':
-            content = this.documentText || '';
-            analyzedContent = content;
-            break;
+    for (let i = 0; i < this.blobUrls.length; i++) {
+      const blobUrl = this.blobUrls[i];
+      const fileName = blobUrl.split('/').pop() || `File ${i + 1}`;
+      const fileExtension = this.getFileExtension(blobUrl);
 
-          case 'txt':
-            content = this.textContent || '';
-            analyzedContent = content;
-            break;
+      this.loadingText = `Analyzing ${fileName} (${i + 1} of ${this.blobUrls.length})...`;
 
-          case 'docx':
-          case 'pdf':
-            const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-            let extractedContent = '';
+      let content: string = '';
+      let analyzedContent: string = '';
 
-            if (Array.isArray(message)) {
-              extractedContent = message
-                .map(section =>
-                  section?.sentences?.map((s: any) => s.content).join(' ')
-                )
-                .join('\n\n');
-            } else if (message && typeof message === 'object' && 'content' in message) {
-              extractedContent = message.content || '';
-            } else {
-              extractedContent = JSON.stringify(message);
-            }
+      switch (fileExtension) {
+        case 'wav':
+        case 'mp3':
+          this.loadingText = `Extracting audio content from ${fileName}...`;
+          content = this.documentText || '';
+          analyzedContent = content;
+          break;
 
-            content = extractedContent || '';
-            analyzedContent = content;
-            break;
+        case 'txt':
+          this.loadingText = `Reading text from ${fileName}...`;
+          content = this.textContent || '';
+          analyzedContent = content;
+          break;
 
-          default:
-            console.warn(`Unsupported file extension: ${fileExtension}`);
-            continue;
-        }
+        case 'docx':
+        case 'pdf':
+          this.loadingText = `Sending ${fileName} for AI analysis...`;
+          const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+          let extractedContent = '';
 
-        // Save for preview per file
-        this.analyzedContents[i] = analyzedContent;
+          if (Array.isArray(message)) {
+            extractedContent = message
+              .map(section =>
+                section?.sentences?.map((s: any) => s.content).join(' ')
+              )
+              .join('\n\n');
+          } else if (message && typeof message === 'object' && 'content' in message) {
+            extractedContent = message.content || '';
+          } else {
+            extractedContent = JSON.stringify(message);
+          }
 
-        // Accumulate for final combined request
-        allContents.push(content);
+          content = extractedContent || '';
+          analyzedContent = content;
+          break;
+
+        default:
+          console.warn(`Unsupported file extension: ${fileExtension}`);
+          continue;
       }
 
-      // Final combined input
-      const combinedInput = allContents.join('\n\n') + 'and' + this.requirementData.manualInput;
-      this.userInputForComparison = combinedInput;
-      this.showComparisonModal = true;
+      this.analyzedContents[i] = analyzedContent;
+      allContents.push(content);
+    }
 
-      // Single call to generateRequirements
-      this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
-        next: (data) => {
-          const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
-          const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
-          this.apiResponseForComparison = cleanMessage;
-          this.messageContent = cleanMessage;
+    // Combine and append manual input
+    this.loadingText = 'Finalizing input and preparing requirement document...';
+    const combinedInput = allContents.join('\n\n') + '\n\nand\n\n' + this.requirementData.manualInput;
+    this.userInputForComparison = combinedInput;
+    this.showComparisonModal = true;
 
-          // Generate preview
-          const fullHtml = `
+    this.loadingText = 'Generating requirement document using AI...';
+    this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
+      next: (data) => {
+        const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+        const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+        this.apiResponseForComparison = cleanMessage;
+        this.messageContent = cleanMessage;
+
+        const fullHtml = `
           <!DOCTYPE html>
           <html>
           <head>
@@ -321,135 +332,160 @@ export class PreviewDownloadComponent implements OnInit {
           </html>
         `;
 
+        const blob = new Blob([fullHtml], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+
+        this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+        this.isDocumentsPreview = false;
+        this.isLoaded = true;
+        this.isLoading = false;
+        this.loadingText = '';
+      },
+      error: (error) => {
+        console.error('Error generating combined requirements:', error);
+        this.isLoaded = true;
+        this.isLoading = false;
+        this.loadingText = 'Error generating requirement document.';
+      }
+    });
+
+  } catch (error) {
+    console.error('Error analyzing all documents:', error);
+    this.isLoaded = true;
+    this.isLoading = false;
+    this.loadingText = 'Error analyzing documents.';
+  }
+}
+
+async analyzeSingleDocument(blobUrl: string) {
+  if (!blobUrl) {
+    console.error('Blob URL is required to analyze the document.');
+    this.loadingText = 'No document selected for analysis.';
+    return;
+  }
+
+  try {
+    this.isLoaded = false;
+    this.isLoading = true;
+    const fileName = blobUrl.split('/').pop() || 'Selected file';
+    const fileExtension = this.getFileExtension(blobUrl);
+    let content: string = '';
+    let analyzedContent: string = '';
+
+    this.loadingText = `Analyzing ${fileName} (${fileExtension.toUpperCase()})...`;
+
+    switch (fileExtension) {
+      case 'wav':
+      case 'mp3':
+        this.loadingText = `Extracting audio content from ${fileName}...`;
+        content = this.documentText || '';
+        analyzedContent = content;
+        break;
+
+      case 'txt':
+        this.loadingText = `Reading text content from ${fileName}...`;
+        content = this.textContent || '';
+        analyzedContent = content;
+        break;
+
+      case 'docx':
+      case 'pdf':
+        this.loadingText = `Sending ${fileName} for AI document analysis...`;
+        const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+        let extractedContent = '';
+
+        if (Array.isArray(message)) {
+          extractedContent = message
+            .map(section =>
+              section?.sentences?.map((s: any) => s.content).join(' ')
+            )
+            .join('\n\n');
+        } else if (message && typeof message === 'object' && 'content' in message) {
+          extractedContent = message.content || '';
+        } else {
+          extractedContent = JSON.stringify(message);
+        }
+
+        content = extractedContent + '\n\nand\n\n' + this.requirementData.manualInput || '';
+        analyzedContent = content;
+        break;
+
+      default:
+        console.warn(`Unsupported file extension: ${fileExtension}`);
+        this.loadingText = `Unsupported file type: ${fileExtension}`;
+        this.isLoaded = true;
+        this.isLoading = false;
+        return;
+    }
+
+    // Store analyzed content by index
+    const idx = this.blobUrls.indexOf(blobUrl);
+    if (idx !== -1) {
+      this.analyzedContents[idx] = analyzedContent;
+    }
+
+    const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+    this.userInputForComparison = content;
+    this.showComparisonModal = true;
+
+    if (content) {
+      this.loadingText = `Generating requirement document for ${fileName}...`;
+
+      this.requirementService.generateRequirements(content, true, !isRequirementDoc).subscribe({
+        next: (data) => {
+          const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+          const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+          this.apiResponseForComparison = cleanMessage;
+          this.messageContent = cleanMessage;
+
+          const fullHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+              <meta charset="UTF-8">
+              <style>
+                body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+                .section { margin-bottom: 20px; }
+                h2 { color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+                ul, ol { margin-left: 20px; }
+              </style>
+            </head>
+            <body>
+              ${cleanMessage}
+            </body>
+            </html>
+          `;
+
           const blob = new Blob([fullHtml], { type: 'text/html' });
           const url = URL.createObjectURL(blob);
 
           this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
           this.isDocumentsPreview = false;
+          this.loadingText = '';
           this.isLoaded = true;
+          this.isLoading = false;
         },
         error: (error) => {
-          console.error('Error generating combined requirements:', error);
+          console.error('Error fetching requirements:', error);
+          this.loadingText = 'An error occurred while generating the document.';
           this.isLoaded = true;
+          this.isLoading = false;
         }
       });
-
-    } catch (error) {
-      console.error('Error analyzing all documents:', error);
+    } else {
+      console.error('Content is empty, cannot analyze document.');
+      this.loadingText = 'Document content was empty. Nothing to analyze.';
       this.isLoaded = true;
+      this.isLoading = false;
     }
+  } catch (error) {
+    console.error('Error analyzing document:', error);
+    this.loadingText = 'An unexpected error occurred during document analysis.';
+    this.isLoaded = true;
+    this.isLoading = false;
   }
+}
 
-  async analyzeSingleDocument(blobUrl: string) {
-    if (!blobUrl) {
-      console.error('Blob URL is required to analyze the document.');
-      return;
-    }
-
-    try {
-      this.isLoaded = false;
-      const fileExtension = this.getFileExtension(blobUrl);
-      let content: string = '';
-      let analyzedContent: string = '';
-
-      switch (fileExtension) {
-        case 'wav':
-        case 'mp3':
-          content = this.documentText || '';
-          analyzedContent = content;
-          break;
-
-        case 'txt':
-          content = this.textContent || '';
-          analyzedContent = content;
-          break;
-
-        case 'docx':
-        case 'pdf':
-          const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-          let extractedContent = '';
-
-          if (Array.isArray(message)) {
-            // Extract 'text' from each sentence in the array
-            extractedContent = message
-              .map(section =>
-                section?.sentences?.map((s: any) => s.content).join(' ')
-              )
-              .join('\n\n');
-          } else if (message && typeof message === 'object' && 'content' in message) {
-            extractedContent = message.content || '';
-          } else {
-            extractedContent = JSON.stringify(message);
-          }
-
-          content = extractedContent + 'and' + this.requirementData.manualInput || '';
-          analyzedContent = content;
-          break;
-
-        default:
-          console.warn(`Unsupported file extension: ${fileExtension}`);
-          this.isLoaded = true;
-          return;
-      }
-
-      // Update analyzed content for preview under filename
-      const idx = this.blobUrls.indexOf(blobUrl);
-      if (idx !== -1) {
-        this.analyzedContents[idx] = analyzedContent;
-      }
-
-      const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
-      this.userInputForComparison = content;
-      this.showComparisonModal = true;
-
-      if (content) {
-        this.requirementService.generateRequirements(content, true, !isRequirementDoc).subscribe({
-          next: (data) => {
-            const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
-            const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
-            this.apiResponseForComparison = cleanMessage;
-            this.messageContent = cleanMessage;
-
-            // Generate preview HTML (same as in analyzeAllDocuments)
-            const fullHtml = `
-              <!DOCTYPE html>
-              <html>
-              <head>
-          <meta charset="UTF-8">
-          <style>
-            body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
-            .section { margin-bottom: 20px; }
-            h2 { color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
-            ul, ol { margin-left: 20px; }
-          </style>
-              </head>
-              <body>
-          ${cleanMessage}
-              </body>
-              </html>
-            `;
-
-            const blob = new Blob([fullHtml], { type: 'text/html' });
-            const url = URL.createObjectURL(blob);
-
-            this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-            this.isDocumentsPreview = false;
-            this.isLoaded = true;
-          },
-          error: (error) => {
-            console.error('Error fetching requirements:', error);
-            this.isLoaded = true;
-          }
-        });
-      } else {
-        console.error('Content is empty, cannot analyze document.');
-        this.isLoaded = true;
-      }
-    } catch (error) {
-      console.error('Error analyzing document:', error);
-      this.isLoaded = true;
-    }
-  }
 
   async downloadDocument() {
     if (!this.messageContent) {
