@@ -6,10 +6,10 @@ import { firstValueFrom } from 'rxjs';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, Header, Table, TableRow, TableCell, Footer, AlignmentType, WidthType } from 'docx';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
-import { marked } from 'marked';
 import 'prismjs';
 import 'prismjs/components/prism-typescript';
 import 'prismjs/components/prism-javascript';
+import { StripHtmlPipe } from '../strip-html.pipe';
 
 declare const Prism: any;
 
@@ -17,7 +17,7 @@ declare const Prism: any;
 @Component({
   selector: 'app-preview-download',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, StripHtmlPipe],
   templateUrl: './preview-download.component.html',
   styleUrls: ['./preview-download.component.css']
 })
@@ -36,6 +36,11 @@ export class PreviewDownloadComponent implements OnInit {
   selectedUseCase: string = '';
   documentText: string = '';
   textContent: string = '';
+  showComparison: boolean = false;
+  userInputForComparison: string = '';
+  apiResponseForComparison: string = '';
+  showComparisonModal: boolean = false;
+  public analyzedContents: string[] = [];
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -89,15 +94,15 @@ export class PreviewDownloadComponent implements OnInit {
   }
 
   fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean) {
-    // this.isLoaded = false;
     if (this.requirementData?.virtualTextDocument == null || this.requirementData?.virtualTextDocument == undefined) {
       input = input + " and " + this.requirementData.manualInput;
     }
-
+    this.userInputForComparison = input;
+    this.showComparisonModal = true;
     this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
       next: (data) => {
         const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
-        if (this.isautomated) {
+                if (this.isautomated) {
 
           this.result = rawMessage;
 
@@ -106,13 +111,10 @@ export class PreviewDownloadComponent implements OnInit {
 
         }
         else {
-
-
-
-          const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim(); // Remove code fences
-
-          this.messageContent += `\n\n${cleanMessage}`;
-          const previewHTML = `
+        const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+        this.apiResponseForComparison = cleanMessage;
+        this.messageContent = cleanMessage;
+        const previewHTML = `
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -183,6 +185,17 @@ export class PreviewDownloadComponent implements OnInit {
     });
   }
 
+  confirmComparison() {
+    this.showComparisonModal = false;
+    this.isDocumentsPreview = false;
+    // The preview section will be visible as isLoaded is true
+  }
+
+  closeComparisonModal() {
+    this.showComparisonModal = false;
+    this.isDocumentsPreview = false;
+  }
+
   get formattedResult(): SafeHtml {
     if (!this.result) return '';
 
@@ -221,40 +234,72 @@ export class PreviewDownloadComponent implements OnInit {
 
   async analyzeAllDocuments() {
     try {
-      if (this.blobUrls.length === 0) return;
-
       this.isLoaded = false;
-      const allAnalyzedContents: string[] = [];
+      const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+      const allContents: string[] = [];
 
-      for (const blobUrl of this.blobUrls) {
+      for (let i = 0; i < this.blobUrls.length; i++) {
+        const blobUrl = this.blobUrls[i];
         const fileExtension = this.getFileExtension(blobUrl);
+        let content: string = '';
         let analyzedContent: string = '';
 
-        if (fileExtension === 'wav' || fileExtension === 'mp3') {
-          analyzedContent += (this.documentText || '');
-        } 
-        if (fileExtension === 'txt') {
-          analyzedContent += (this.textContent || '');
-        }
-        if (fileExtension === 'docx' || fileExtension === 'pdf') {
-          const analyzed = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-          analyzedContent += JSON.stringify(analyzed);
+        switch (fileExtension) {
+          case 'wav':
+          case 'mp3':
+            content = this.documentText || '';
+            analyzedContent = content;
+            break;
+
+          case 'txt':
+            content = this.textContent || '';
+            analyzedContent = content;
+            break;
+
+          case 'docx':
+          case 'pdf':
+            const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+            let extractedContent = '';
+
+            if (Array.isArray(message)) {
+              extractedContent = message
+                .map(section =>
+                  section?.sentences?.map((s: any) => s.content).join(' ')
+                )
+                .join('\n\n');
+            } else if (message && typeof message === 'object' && 'content' in message) {
+              extractedContent = message.content || '';
+            } else {
+              extractedContent = JSON.stringify(message);
+            }
+
+            content = extractedContent || '';
+            analyzedContent = content;
+            break;
+
+          default:
+            console.warn(`Unsupported file extension: ${fileExtension}`);
+            continue;
         }
 
-        allAnalyzedContents.push(analyzedContent);
+        // Save for preview per file
+        this.analyzedContents[i] = analyzedContent;
+
+        // Accumulate for final combined request
+        allContents.push(content);
       }
 
-      // Join all contents with separator (e.g., "---") to form a single input
-      let combinedInput = allAnalyzedContents.join('\n---\n');
-      if (this.requirementData?.virtualTextDocument == null || this.requirementData?.virtualTextDocument == undefined) {
-        combinedInput = combinedInput + " and " + this.requirementData.manualInput;
-      }
+      // Final combined input
+      const combinedInput = allContents.join('\n\n') + 'and' + this.requirementData.manualInput;
+      this.userInputForComparison = combinedInput;
+      this.showComparisonModal = true;
 
-      const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+      // Single call to generateRequirements
       this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
         next: (data) => {
           const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
           const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+          this.apiResponseForComparison = cleanMessage;
           this.messageContent = cleanMessage;
 
           // Generate preview
@@ -284,46 +329,124 @@ export class PreviewDownloadComponent implements OnInit {
           this.isLoaded = true;
         },
         error: (error) => {
-          console.error('Error generating requirements:', error);
+          console.error('Error generating combined requirements:', error);
           this.isLoaded = true;
         }
       });
 
     } catch (error) {
-      console.error('Error analyzing documents:', error);
+      console.error('Error analyzing all documents:', error);
       this.isLoaded = true;
     }
   }
 
   async analyzeSingleDocument(blobUrl: string) {
-    try {
-      if (blobUrl) {
-        this.isLoaded = false;
-        const fileExtension = this.getFileExtension(blobUrl);
-        let message = "";
-        let content: String | undefined;
-         if (fileExtension === 'wav' || fileExtension === 'mp3') {
-          content = this.documentText;
-        }
-        if (fileExtension == 'txt') {
-          content = this.textContent;
-        }
-        if(fileExtension === 'docx' || fileExtension === 'pdf') {
-          message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-          content = JSON.stringify(message); // Convert analyzed object into string input
-        }
-
-        const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
-        if (content !== undefined && content !== null) {
-          this.fetchMessageContent(content.toString(), true, !isRequirementDoc);
-        } else {
-          console.error('Content is undefined or null, cannot analyze document.');
-          this.isLoaded = true;
-        }
-      }
+    if (!blobUrl) {
+      console.error('Blob URL is required to analyze the document.');
+      return;
     }
-    catch (error) {
-      console.error('Error analyzing documents:', error);
+
+    try {
+      this.isLoaded = false;
+      const fileExtension = this.getFileExtension(blobUrl);
+      let content: string = '';
+      let analyzedContent: string = '';
+
+      switch (fileExtension) {
+        case 'wav':
+        case 'mp3':
+          content = this.documentText || '';
+          analyzedContent = content;
+          break;
+
+        case 'txt':
+          content = this.textContent || '';
+          analyzedContent = content;
+          break;
+
+        case 'docx':
+        case 'pdf':
+          const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+          let extractedContent = '';
+
+          if (Array.isArray(message)) {
+            // Extract 'text' from each sentence in the array
+            extractedContent = message
+              .map(section =>
+                section?.sentences?.map((s: any) => s.content).join(' ')
+              )
+              .join('\n\n');
+          } else if (message && typeof message === 'object' && 'content' in message) {
+            extractedContent = message.content || '';
+          } else {
+            extractedContent = JSON.stringify(message);
+          }
+
+          content = extractedContent + 'and' + this.requirementData.manualInput || '';
+          analyzedContent = content;
+          break;
+
+        default:
+          console.warn(`Unsupported file extension: ${fileExtension}`);
+          this.isLoaded = true;
+          return;
+      }
+
+      // Update analyzed content for preview under filename
+      const idx = this.blobUrls.indexOf(blobUrl);
+      if (idx !== -1) {
+        this.analyzedContents[idx] = analyzedContent;
+      }
+
+      const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+      this.userInputForComparison = content;
+      this.showComparisonModal = true;
+
+      if (content) {
+        this.requirementService.generateRequirements(content, true, !isRequirementDoc).subscribe({
+          next: (data) => {
+            const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+            const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+            this.apiResponseForComparison = cleanMessage;
+            this.messageContent = cleanMessage;
+
+            // Generate preview HTML (same as in analyzeAllDocuments)
+            const fullHtml = `
+              <!DOCTYPE html>
+              <html>
+              <head>
+          <meta charset="UTF-8">
+          <style>
+            body { font-family: Arial, sans-serif; padding: 20px; line-height: 1.6; }
+            .section { margin-bottom: 20px; }
+            h2 { color: #333; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
+            ul, ol { margin-left: 20px; }
+          </style>
+              </head>
+              <body>
+          ${cleanMessage}
+              </body>
+              </html>
+            `;
+
+            const blob = new Blob([fullHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+
+            this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+            this.isDocumentsPreview = false;
+            this.isLoaded = true;
+          },
+          error: (error) => {
+            console.error('Error fetching requirements:', error);
+            this.isLoaded = true;
+          }
+        });
+      } else {
+        console.error('Content is empty, cannot analyze document.');
+        this.isLoaded = true;
+      }
+    } catch (error) {
+      console.error('Error analyzing document:', error);
       this.isLoaded = true;
     }
   }
@@ -758,5 +881,46 @@ export class PreviewDownloadComponent implements OnInit {
           document.body.removeChild(tempDiv);
         });
     });
+  }
+
+  public getTextContentForBlob(blob: string, index: number): string {
+    const ext = this.getFileExtension(blob);
+    if (ext === 'wav' || ext === 'mp3') {
+      return this.documentText || '';
+    }
+    if (ext === 'txt') {
+      return this.textContent || '';
+    }
+    if (ext === 'docx' || ext === 'pdf') {
+      if (this.analyzedContents && this.analyzedContents[index]) {
+        try {
+          const parsed = JSON.parse(this.analyzedContents[index]);
+          if (parsed && typeof parsed === 'object' && parsed.content) {
+            return parsed.content;
+          }
+        } catch (e) {
+          // Not JSON, just return as is
+          return this.analyzedContents[index];
+        }
+        return this.analyzedContents[index];
+      }
+      return '';
+    }
+    return '';
+  }
+
+  // Utility to extract only text content from a JSON string (for use in comparison modal)
+  public extractTextContent(input: string): string {
+    if (!input) return '';
+    try {
+      const parsed = JSON.parse(input);
+      if (parsed && typeof parsed === 'object' && parsed.content) {
+        return parsed.content;
+      }
+    } catch (e) {
+      // Not JSON, just return as is
+      return input;
+    }
+    return input;
   }
 }

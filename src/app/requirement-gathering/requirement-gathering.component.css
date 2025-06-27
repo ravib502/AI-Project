@@ -400,3 +400,28 @@ padding: 10px;
   color: #e3342f;
 }
 
+
+.upload-section-margin {
+  margin-top: 30px;
+  margin-left: 5px;
+}
+.upload-accept-info {
+  font-size: 0.95em;
+  margin-bottom: 6px;
+}
+.required-star {
+  color: red;
+}
+.select-all-label {
+  font-weight: 600;
+  font-size: 1rem;
+}
+.section-divider {
+  margin: 0 0 16px 0;
+  border-top: 2px solid #dee2e6;
+}
+.button-group-margin {
+  margin-top: 30px;
+}
+
+

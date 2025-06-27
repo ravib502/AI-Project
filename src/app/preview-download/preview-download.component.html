@@ -9,7 +9,7 @@
                 <p>Loading preview...</p>
             </div>
 
-            <div *ngIf="isDocumentsPreview && isLoaded">
+            <div *ngIf="isDocumentsPreview && isLoaded && !showComparisonModal">
                 <h5>Uploaded Files:</h5>
                 <table class="table table-bordered">
                     <thead class="thead-light">
@@ -22,49 +22,89 @@
                         <tr *ngFor="let blob of blobUrls">
                             <td>{{ blob }}</td>
                             <td>
-                                <button type="submit" class="btn btn-primary"
-                                    (click)="analyzeSingleDocument(blob)">
+                                <button type="submit" class="btn btn-primary" (click)="analyzeSingleDocument(blob)">
                                     {{ selectedUseCase.includes('Generate Requirement Document') ? 'Analyze & Generate Requirements' : 'Analyze & Generate User Stories' }}
                                 </button>
                             </td>
                         </tr>
                     </tbody>
                 </table>
-           <div>
-  <button class="btn btn-primary mt-4 me-2" (click)="back()">Back</button>
-  <button *ngIf="blobUrls.length > 1" class="btn btn-primary mt-4" [disabled]="!isLoaded"
-    (click)="analyzeAllDocuments()">
-    {{ selectedUseCase.includes('Generate Requirement Document') ? 'Analyze All & Generate Requirements' : 'Analyze All & Generate User Stories' }}
-  </button>
-</div>
-                    
+                <div>
+                    <button class="btn btn-primary mt-4 me-2" (click)="back()">Back</button>
+                    <button *ngIf="blobUrls.length > 1" class="btn btn-primary mt-4" [disabled]="!isLoaded"
+                        (click)="analyzeAllDocuments()">
+                        {{ selectedUseCase.includes('Generate Requirement Document') ? 'Analyze All & Generate Requirements' : 'Analyze All & Generate User Stories' }}
+                    </button>
+                </div>
+
             </div>
             <!-- Preview Requirements Section (After Analyze or Manual Input) -->
-            <div *ngIf="!isDocumentsPreview && isLoaded">
+            <div *ngIf="!isDocumentsPreview && isLoaded && !showComparisonModal">
                 <h5>Preview:</h5>
-                <iframe *ngIf="!isautomated"  [src]="previewContent" width="100%" height="600px" (load)="onIframeLoad()"
-                    style="border: 1px solid #ccc; border-radius: 4px;"></iframe>
-
-                     <div class="output-box" *ngIf="result" [innerHTML]="formattedResult"></div>
-
+                <iframe *ngIf="!isautomated && previewContent" [src]="previewContent" width="100%" height="600px"
+                    (load)="onIframeLoad()" style="border: 1px solid #ccc; border-radius: 4px;"></iframe>
+                <div class="output-box" *ngIf="!previewContent && messageContent" [innerHTML]="messageContent"></div>
+                <div class="output-box" *ngIf="result" [innerHTML]="formattedResult"></div>
                 <div class="mt-4 d-flex justify-content-between align-items-center">
                     <button class="btn btn-primary" (click)="backtoPreviousPage()">Back</button>
                     <div class="d-flex align-items-center">
                         <div class="dropdown" *ngIf="!isautomated">
-                            <button class="btn btn-success dropdown-toggle" type="button" id="downloadMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                            <button class="btn btn-success dropdown-toggle" type="button" id="downloadMenuButton"
+                                data-bs-toggle="dropdown" aria-expanded="false">
                                 Download
                             </button>
                             <ul class="dropdown-menu" aria-labelledby="downloadMenuButton">
-                                <li><a class="dropdown-item" href="#" (click)="downloadWord(); $event.preventDefault();">Download as Word</a></li>
-                                <li><a class="dropdown-item" href="#" (click)="downloadPdf(); $event.preventDefault();">Download as PDF</a></li>
+                                <li><a class="dropdown-item" href="#"
+                                        (click)="downloadWord(); $event.preventDefault();">Download as Word</a></li>
+                                <li><a class="dropdown-item" href="#"
+                                        (click)="downloadPdf(); $event.preventDefault();">Download as PDF</a></li>
                             </ul>
                         </div>
                         <span style="margin-left: 10px;"></span>
-                        <button class="btn btn-success" *ngIf="!isautomated" (click)="syncToDevOps()">Sync to DevOps</button>
+                        <button class="btn btn-success" *ngIf="!isautomated" (click)="syncToDevOps()">Sync to
+                            DevOps</button>
                     </div>
                 </div>
             </div>
+
+            <!-- Comparison Modal -->
+            <div *ngIf="showComparisonModal && isLoaded" class="modal fade show d-block" tabindex="-1"
+                style="background: rgba(0,0,0,0.4);">
+                <div class="modal-dialog modal-xl modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Compare Your Input and Generated Output</h5>
+                            <button type="button" class="btn-close" aria-label="Close"
+                                (click)="closeComparisonModal()"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Your Input</h6>
+                                    <div *ngIf="blobUrls && blobUrls.length > 0">
+                                        <div *ngFor="let blob of blobUrls; let i = index" style="margin-bottom: 12px;">
+                                            <strong>{{ blob }}</strong>
+                                            <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 8px; border-radius: 6px; min-height: 60px; margin-bottom: 0;">
+{{ getTextContentForBlob(blob, i) }}</pre>
+                                        </div>
+                                    </div>
+                                    <div *ngIf="!blobUrls || blobUrls.length === 0">
+                                        <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 16px; border-radius: 8px; min-height: 200px;">{{ userInputForComparison }}</pre>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Generated Output</h6>
+                                    <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 16px; border-radius: 8px; min-height: 200px;">{{ apiResponseForComparison | stripHtml }}</pre>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" (click)="confirmComparison()">Confirm & Continue</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End Comparison Modal -->
         </div>
     </div>
 </div>
-
