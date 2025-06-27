@@ -45,7 +45,7 @@ getFileExtension(file: File): string {
 }
   analyzeDocument(blobFileUrl: string): Observable<any> {
     var params = new HttpParams().set('blobFileUrl', blobFileUrl);
-    return this.http.post(`${this.apiUrl}AnalyzeDocumentUsingIntelligence`, null, { params });
+    return this.http.post(`${this.apiUrl}AnalyzeDocumentUsingIntelligenceNew`, null, { params });
   }
 
   
