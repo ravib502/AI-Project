@@ -41,7 +41,8 @@ requirementData: any = {
 generateTestCases: boolean = false;
 selectedTaskId: string | null = null;
   useCases: string[] = ['Generate Requirements from Project Goal', 'Generate Requirements from Documents', 'Generate User stories', 'Generate Test Cases for Use Case'];
-
+selectedTech: string = '';
+  technologies: string[] = ['Angular', '.NetCore', 'Python', 'Java', 'Node.js'];
 ngOnInit(): void {
   this.adminService.getProjects().subscribe((data: any) => {
     console.log('Projects API response:', data);
@@ -129,11 +130,18 @@ const selectedStory = this.userStories.find(
   this.closeAzureDialog();
 
   }
+ onChange(event: Event) {
+  const newVal = (event.target as HTMLSelectElement).value;
+  console.log('Changed to:', newVal);
+  this.selectedTech = newVal;
+}
 
   async submitForm() {
     if(this.requirementData.automatedTestCase)
     { 
-this.requirementData.manualInput= 'automated : Generate automated scripts in phyton test cases for ' + this.requirementData.manualInput;
+      this.requirementData.manualInput= 'automate for : ' + this.requirementData.manualInput + "in " + this.selectedTech;
+
+      //this.requirementData.manualInput = 'automated:' + "Generate automated test cases for the following Python user registration flow:Implement tests for user registration that triggers a registration email with a temporary password and a login link. Verify that the login link redirects to a change password screen, and ensure that after changing the password, the user can successfully log in."
     }
     else 
     {

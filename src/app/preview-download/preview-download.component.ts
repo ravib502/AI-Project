@@ -198,7 +198,7 @@ export class PreviewDownloadComponent implements OnInit {
         const uniqueId = `code-block-${blockIdCounter++}`;
         return `
         <div class="code-wrapper" style="position: relative;">
-          <button class="copy-btn" onclick="copySingleCode1('${uniqueId}', this)" style="
+          <button class="copy-btn" onclick="copySingleCode('${uniqueId}', this)" style="
             position: absolute;
             top: 10px;
             right: 10px;

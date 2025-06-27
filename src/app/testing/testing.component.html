@@ -89,6 +89,14 @@
       </label>
     </div>
   </div>
+  <div class="d-flex align-items-center gap-3">
+    <label for="tech">Choose a technology:</label>
+    <select id="tech" class="form-select" [(ngModel)]="selectedTech" style="width: 150px;" (change)="onChange($event)" [ngModelOptions]="{standalone: true}">
+    <option *ngFor="let tech of technologies" [value]="tech">
+    {{ tech }}
+  </option>
+</select>
+  </div>
 </div>
 
             <!-- Modal for Azure DevOps -->
