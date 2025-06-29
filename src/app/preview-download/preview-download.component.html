@@ -82,14 +82,24 @@
                                 <div class="col-md-6 d-flex flex-column">
                                     <h6>Your Input</h6>
                                     <div class="flex-fill" style="overflow-y: auto;">
-                                        <div *ngIf="blobUrls && blobUrls.length > 0" style="height: 100%;">
+                                        <!-- Show single file when currentAnalyzedFile is set -->
+                                        <div *ngIf="currentAnalyzedFile && currentAnalyzedFileIndex >= 0" style="height: 100%;">
+                                            <div style="margin-bottom: 12px;">
+                                                <strong>{{ currentAnalyzedFile }}</strong>
+                                                <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 8px; border-radius: 6px; min-height: 60px; margin-bottom: 0; overflow-y: auto;">
+{{ getTextContentForBlob(currentAnalyzedFile, currentAnalyzedFileIndex) }}</pre>
+                                            </div>
+                                        </div>
+                                        <!-- Show all files when analyzing all or manual input -->
+                                        <div *ngIf="!currentAnalyzedFile && blobUrls && blobUrls.length > 0" style="height: 100%;">
                                             <div *ngFor="let blob of blobUrls; let i = index" style="margin-bottom: 12px;">
                                                 <strong>{{ blob }}</strong>
                                                 <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 8px; border-radius: 6px; min-height: 60px; margin-bottom: 0; overflow-y: auto;">
 {{ getTextContentForBlob(blob, i) }}</pre>
                                             </div>
                                         </div>
-                                        <div *ngIf="!blobUrls || blobUrls.length === 0" style="height: 100%;">
+                                        <!-- Show manual input when no files -->
+                                        <div *ngIf="!currentAnalyzedFile && (!blobUrls || blobUrls.length === 0)" style="height: 100%;">
                                             <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 16px; border-radius: 8px; height: 100%; overflow-y: auto; margin: 0;">{{ userInputForComparison }}</pre>
                                         </div>
                                     </div>

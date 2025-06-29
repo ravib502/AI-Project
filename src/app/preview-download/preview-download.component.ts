@@ -41,6 +41,8 @@ export class PreviewDownloadComponent implements OnInit {
   apiResponseForComparison: string = '';
   showComparisonModal: boolean = false;
   public analyzedContents: string[] = [];
+  currentAnalyzedFile: string = '';
+  currentAnalyzedFileIndex: number = -1;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -98,6 +100,8 @@ export class PreviewDownloadComponent implements OnInit {
       input = input + " and " + this.requirementData.manualInput;
     }
     this.userInputForComparison = input;
+    this.currentAnalyzedFile = '';
+    this.currentAnalyzedFileIndex = -1;
     this.showComparisonModal = true;
     this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
       next: (data) => {
@@ -186,14 +190,22 @@ export class PreviewDownloadComponent implements OnInit {
   }
 
   confirmComparison() {
-    this.showComparisonModal = false;
+    this.clearComparisonModal();
     this.isDocumentsPreview = false;
     // The preview section will be visible as isLoaded is true
   }
 
   closeComparisonModal() {
-    this.showComparisonModal = false;
+    this.clearComparisonModal();
     this.isDocumentsPreview = false;
+  }
+
+  clearComparisonModal() {
+    this.showComparisonModal = false;
+    this.userInputForComparison = '';
+    this.apiResponseForComparison = '';
+    this.currentAnalyzedFile = '';
+    this.currentAnalyzedFileIndex = -1;
   }
 
   get formattedResult(): SafeHtml {
@@ -292,6 +304,8 @@ export class PreviewDownloadComponent implements OnInit {
       // Final combined input
       const combinedInput = allContents.join('\n\n') + 'and' + this.requirementData.manualInput;
       this.userInputForComparison = combinedInput;
+      this.currentAnalyzedFile = '';
+      this.currentAnalyzedFileIndex = -1;
       this.showComparisonModal = true;
 
       // Single call to generateRequirements
@@ -400,6 +414,8 @@ export class PreviewDownloadComponent implements OnInit {
 
       const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
       this.userInputForComparison = content;
+      this.currentAnalyzedFile = blobUrl;
+      this.currentAnalyzedFileIndex = idx;
       this.showComparisonModal = true;
 
       if (content) {
