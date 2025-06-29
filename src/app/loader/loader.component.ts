@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { signal } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-loader',
@@ -7,4 +6,15 @@ import { signal } from '@angular/core';
   templateUrl: './loader.component.html',
   styleUrls: ['./loader.component.scss']
 })
-export class LoaderComponent { } 
+export class LoaderComponent { 
+  private _message?: string;
+
+  @Input()
+  set message(value: string | null | undefined) {
+    this._message = value ?? 'Loading, please wait...';
+  }
+
+  get message(): string {
+    return this._message!;
+  }
+}
