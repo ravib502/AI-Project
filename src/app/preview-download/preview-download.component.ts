@@ -283,7 +283,7 @@ async analyzeAllDocuments() {
 
         case 'docx':
         case 'pdf':
-          this.loadingText = `Sending ${fileName} for AI analysis...`;
+          this.loadingText = `Starting ${fileName} analysis...`;
           const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
           let extractedContent = '';
 
@@ -320,7 +320,7 @@ async analyzeAllDocuments() {
       this.currentAnalyzedFileIndex = -1;
     this.showComparisonModal = true;
 
-    this.loadingText = 'Generating requirement document using AI...';
+    this.loadingText = 'Generating requirement document...';
     this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
       next: (data) => {
         const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
@@ -404,7 +404,7 @@ async analyzeSingleDocument(blobUrl: string) {
 
       case 'docx':
       case 'pdf':
-        this.loadingText = `Sending ${fileName} for AI document analysis...`;
+        this.loadingText = `Starting ${fileName} document analysis...`;
         const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
         let extractedContent = '';
 
