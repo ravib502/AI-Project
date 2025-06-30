@@ -510,18 +510,88 @@ async analyzeSingleDocument(blobUrl: string) {
     }
 
     try {
-      // Sanitize HTML
-      const sanitizedHtml = this.messageContent.replace(/<(style|script|meta|link|head)[^>]*>[\s\S]*?<\/\1>/gi, '');
+      // Extract title from content (assume first h1 or h2 is the title)
       const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = sanitizedHtml;
+      tempDiv.innerHTML = this.messageContent;
+      
+      let titleText = 'Requirements Document';
+      let remainingContent = this.messageContent;
+      
+      // Try to extract title from first heading
+      const firstH1 = tempDiv.querySelector('h1');
+      const firstH2 = tempDiv.querySelector('h2');
+      
+      if (firstH1) {
+        titleText = firstH1.textContent || titleText;
+        firstH1.remove();
+        remainingContent = tempDiv.innerHTML;
+      } else if (firstH2) {
+        titleText = firstH2.textContent || titleText;
+        firstH2.remove();
+        remainingContent = tempDiv.innerHTML;
+      }
+
+      // Sanitize the remaining HTML content
+      const sanitizedHtml = remainingContent.replace(/<(style|script|meta|link|head)[^>]*>[\s\S]*?<\/\1>/gi, '');
+      const contentDiv = document.createElement('div');
+      contentDiv.innerHTML = sanitizedHtml;
+
+      // Load company logo
+      const logoImageUrl = 'assets/logos/logo2.png';
+      const logoResponse = await fetch(logoImageUrl);
+      const logoImageBlob = await logoResponse.blob();
+      const logoImageArrayBuffer = await logoImageBlob.arrayBuffer();
+      const logoImageUint8Array = new Uint8Array(logoImageArrayBuffer);
 
       // Use (Paragraph | Table)[] for section children
       const sectionChildren: (Paragraph | Table)[] = [];
 
-      // Add padding to the top of the content
+      // TITLE PAGE SECTION
+      // Add large spacing at the top
       sectionChildren.push(new Paragraph({
         text: '',
-        spacing: { before: 400, after: 100 },
+        spacing: { before: 2000, after: 200 },
+      }));
+
+      // Company logo centered
+      sectionChildren.push(new Paragraph({
+        children: [
+          new ImageRun({
+            data: logoImageUint8Array,
+            transformation: { width: 120, height: 120 },
+            type: 'png',
+          })
+        ],
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 200, after: 400 },
+      }));
+
+      // Document title
+      sectionChildren.push(new Paragraph({
+        children: [new TextRun({ text: titleText, bold: true, size: 72, color: '2c3e50' })],
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 400, after: 300 },
+      }));
+
+      // Generation date
+      sectionChildren.push(new Paragraph({
+        children: [new TextRun({ text: `Generated on ${new Date().toLocaleDateString()}`, size: 36, color: '7f8c8d' })],
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 200, after: 400 },
+      }));
+
+      // Company name
+      sectionChildren.push(new Paragraph({
+        children: [new TextRun({ text: 'Evoke Technologies', size: 32, color: '95a5a6' })],
+        alignment: AlignmentType.CENTER,
+        spacing: { before: 600, after: 400 },
+      }));
+
+      // Page break to start content on next page
+      sectionChildren.push(new Paragraph({
+        text: '',
+        pageBreakBefore: true,
+        spacing: { before: 400, after: 200 },
       }));
 
       const processNode = (node: ChildNode) => {
@@ -588,24 +658,49 @@ async analyzeSingleDocument(blobUrl: string) {
           switch (tag) {
             case 'h1':
               paragraph = new Paragraph({
-                children: [new TextRun({ text: normalizedText, bold: true, size: 48, color: '2d3748' })],
-                spacing: { before: 300, after: 200 },
+                children: [new TextRun({ text: normalizedText, bold: true, size: 48, color: '2c3e50' })],
+                spacing: { before: 600, after: 300 },
                 alignment: AlignmentType.LEFT,
-                style: 'MyContentStyle',
+                style: 'MyHeading1Style',
+                pageBreakBefore: true,
+                border: {
+                  bottom: {
+                    color: '3498db',
+                    space: 1,
+                    style: 'single',
+                    size: 6,
+                  },
+                },
               });
               break;
             case 'h2':
               paragraph = new Paragraph({
-                children: [new TextRun({ text: normalizedText, bold: true, size: 36, color: '374151' })],
-                spacing: { before: 200, after: 150 },
+                children: [new TextRun({ text: normalizedText, bold: true, size: 40, color: '34495e' })],
+                spacing: { before: 400, after: 250 },
                 alignment: AlignmentType.LEFT,
-                style: 'MyContentStyle',
+                style: 'MyHeading2Style',
+                border: {
+                  bottom: {
+                    color: 'bdc3c7',
+                    space: 1,
+                    style: 'single',
+                    size: 4,
+                  },
+                },
               });
               break;
             case 'h3':
               paragraph = new Paragraph({
-                children: [new TextRun({ text: normalizedText, bold: true, size: 30, color: '4b5563' })],
-                spacing: { before: 150, after: 120 },
+                children: [new TextRun({ text: normalizedText, bold: true, size: 36, color: '34495e' })],
+                spacing: { before: 350, after: 200 },
+                alignment: AlignmentType.LEFT,
+                style: 'MyHeading3Style',
+              });
+              break;
+            case 'h4':
+              paragraph = new Paragraph({
+                children: [new TextRun({ text: normalizedText, bold: true, size: 32, color: '34495e' })],
+                spacing: { before: 300, after: 150 },
                 alignment: AlignmentType.LEFT,
                 style: 'MyContentStyle',
               });
@@ -674,7 +769,7 @@ async analyzeSingleDocument(blobUrl: string) {
         }
       };
 
-      Array.from(tempDiv.children).forEach(processNode);
+      Array.from(contentDiv.children).forEach(processNode);
 
       // Add padding to the bottom of the content
       sectionChildren.push(new Paragraph({
@@ -866,71 +961,331 @@ async analyzeSingleDocument(blobUrl: string) {
       return;
     }
 
-    // Create a temporary element to render the HTML
+    // Create a temporary element to render the HTML with page-specific styling
     const tempDiv = document.createElement('div');
     tempDiv.style.background = '#fff';
     tempDiv.style.position = 'relative';
-    tempDiv.style.margin = '24px auto';
-    tempDiv.style.maxWidth = '900px';
-    tempDiv.style.padding = '0';
+    tempDiv.style.fontFamily = 'Arial, sans-serif';
 
-    // Header: flex row, left text, right logo
-    const headerDiv = document.createElement('div');
-    headerDiv.style.display = 'flex';
-    headerDiv.style.justifyContent = 'space-between';
-    headerDiv.style.alignItems = 'center';
-    headerDiv.style.padding = '24px 32px 12px 32px';
-    headerDiv.style.borderBottom = '1px solid #e5e7eb';
+    // Add CSS for headers and footers on each page
+    const styleElement = document.createElement('style');
+    styleElement.textContent = `
+      @media print {
+        @page {
+          margin: 1in 0.5in 1in 0.5in;
+          size: A4;
+          
+          @top-left {
+            content: "For Internal Use Only";
+            font-weight: bold;
+            color: #999;
+            font-size: 12px;
+            margin-top: 0.3in;
+          }
+          
+          @top-right {
+            content: url('assets/logos/logo2.png');
+            margin-top: 0.2in;
+            width: 40px;
+            height: 40px;
+          }
+          
+          @bottom-center {
+            content: "© ${new Date().getFullYear()} Evoke Technologies. All rights reserved.";
+            font-size: 10px;
+            color: #666;
+            margin-bottom: 0.3in;
+          }
+        }
+        
+        /* Hide headers/footers on title page */
+        @page :first {
+          @top-left { content: none; }
+          @top-right { content: none; }
+          @bottom-center { content: none; }
+        }
+        
+        .title-page {
+          page-break-after: always;
+        }
+        
+        .content-area {
+          margin-top: 80px;
+          margin-bottom: 60px;
+          padding: 20px;
+        }
+        
+        .page-break {
+          page-break-before: always;
+        }
+        
+        /* Section styling */
+        h1 {
+          page-break-before: auto;
+          page-break-after: avoid;
+          page-break-inside: avoid;
+        }
+        
+        h2, h3, h4 {
+          page-break-after: avoid;
+          page-break-inside: avoid;
+        }
+        
+        p, li {
+          page-break-inside: avoid;
+          orphans: 3;
+          widows: 3;
+        }
+        
+        table {
+          page-break-inside: avoid;
+        }
+      }
+      
+      .pdf-container {
+        max-width: 8.5in;
+        margin: 0 auto;
+        background: white;
+        position: relative;
+        font-family: 'Arial', sans-serif;
+      }
+      
+      .title-page {
+        page-break-after: always;
+        margin: 0;
+        padding: 0;
+      }
+      
+      .content-area {
+        padding: 0 20px;
+        line-height: 1.6;
+      }
+      
+      /* Enhanced content styling */
+      .content-area h1 {
+        color: #2c3e50;
+        font-size: 24px;
+        margin-top: 40px;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #3498db;
+        padding-bottom: 10px;
+        page-break-before: always;
+      }
+      
+      .content-area h2 {
+        color: #34495e;
+        font-size: 20px;
+        margin-top: 30px;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #bdc3c7;
+        padding-bottom: 8px;
+      }
+      
+      .content-area h3 {
+        color: #34495e;
+        font-size: 18px;
+        margin-top: 25px;
+        margin-bottom: 12px;
+        font-weight: bold;
+      }
+      
+      .content-area p {
+        margin-bottom: 12px;
+        text-align: justify;
+        line-height: 1.6;
+      }
+      
+      .content-area ul, .content-area ol {
+        margin: 15px 0;
+        padding-left: 25px;
+      }
+      
+      .content-area li {
+        margin-bottom: 8px;
+        line-height: 1.5;
+      }
+      
+      .content-area table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        border: 1px solid #ddd;
+      }
+      
+      .content-area th, .content-area td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: left;
+      }
+      
+      .content-area th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+      }
+    `;
+    
+    // Add the style to the document head temporarily
+    document.head.appendChild(styleElement);
 
-    const leftHeader = document.createElement('div');
-    leftHeader.textContent = 'For Internal Use Only';
-    leftHeader.style.fontWeight = 'bold';
-    leftHeader.style.color = '#999';
-    leftHeader.style.fontSize = '18px';
+    // Create the PDF container with proper structure
+    tempDiv.className = 'pdf-container';
+    
+    // Extract title from content (assume first h1 or h2 is the title)
+    const tempContentDiv = document.createElement('div');
+    tempContentDiv.innerHTML = contentHtml;
+    
+    let titleText = 'Requirements Document';
+    let remainingContent = contentHtml;
+    
+    // Try to extract title from first heading
+    const firstH1 = tempContentDiv.querySelector('h1');
+    const firstH2 = tempContentDiv.querySelector('h2');
+    
+    if (firstH1) {
+      titleText = firstH1.textContent || titleText;
+      firstH1.remove();
+      remainingContent = tempContentDiv.innerHTML;
+    } else if (firstH2) {
+      titleText = firstH2.textContent || titleText;
+      firstH2.remove();
+      remainingContent = tempContentDiv.innerHTML;
+    }
+    
+    // Format remaining content with proper section styling
+    const formattedContent = remainingContent
+      .replace(/<h1([^>]*)>/g, '<h1$1 style="page-break-before: always; margin-top: 40px; margin-bottom: 20px; color: #2c3e50; font-size: 24px; font-weight: bold; border-bottom: 2px solid #3498db; padding-bottom: 10px;">')
+      .replace(/<h2([^>]*)>/g, '<h2$1 style="margin-top: 30px; margin-bottom: 15px; color: #34495e; font-size: 20px; font-weight: bold; border-bottom: 1px solid #bdc3c7; padding-bottom: 8px;">')
+      .replace(/<h3([^>]*)>/g, '<h3$1 style="margin-top: 25px; margin-bottom: 12px; color: #34495e; font-size: 18px; font-weight: bold;">')
+      .replace(/<h4([^>]*)>/g, '<h4$1 style="margin-top: 20px; margin-bottom: 10px; color: #34495e; font-size: 16px; font-weight: bold;">')
+      .replace(/<p>/g, '<p style="margin-bottom: 12px; line-height: 1.6; text-align: justify;">')
+      .replace(/<ul>/g, '<ul style="margin: 15px 0; padding-left: 25px;">')
+      .replace(/<ol>/g, '<ol style="margin: 15px 0; padding-left: 25px;">')
+      .replace(/<li>/g, '<li style="margin-bottom: 8px; line-height: 1.5;">')
+      .replace(/<table>/g, '<table style="width: 100%; border-collapse: collapse; margin: 20px 0; border: 1px solid #ddd;">')
+      .replace(/<th>/g, '<th style="border: 1px solid #ddd; padding: 12px; background-color: #f2f2f2; font-weight: bold; text-align: left;">')
+      .replace(/<td>/g, '<td style="border: 1px solid #ddd; padding: 12px;">');
 
-    const rightHeader = document.createElement('div');
-    const logoImg = document.createElement('img');
-    logoImg.src = 'assets/logos/logo2.png';
-    logoImg.style.width = '60px';
-    logoImg.style.height = '60px';
-    logoImg.style.display = 'block';
-    rightHeader.appendChild(logoImg);
-
-    headerDiv.appendChild(leftHeader);
-    headerDiv.appendChild(rightHeader);
-    tempDiv.appendChild(headerDiv);
-
-    // Main content
-    const contentDiv = document.createElement('div');
-    contentDiv.innerHTML = contentHtml;
-    contentDiv.style.padding = '32px';
-    tempDiv.appendChild(contentDiv);
-
-    // Footer
-    const footerDiv = document.createElement('div');
-    footerDiv.style.textAlign = 'center';
-    footerDiv.style.padding = '16px 0 8px 0';
-    footerDiv.style.color = '#666';
-    footerDiv.style.fontSize = '14px';
-    footerDiv.style.borderTop = '1px solid #e5e7eb';
-    footerDiv.textContent = `© ${new Date().getFullYear()} Evoke Technologies. All rights reserved.`;
-    tempDiv.appendChild(footerDiv);
+    tempDiv.innerHTML = `
+      <!-- Title Page -->
+      <div class="title-page" style="height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; page-break-after: always;">
+        <div style="margin-bottom: 100px;">
+          <img src="assets/logos/logo2.png" alt="Company Logo" style="width: 120px; height: 120px; margin-bottom: 40px;" />
+          <h1 style="font-size: 36px; color: #2c3e50; margin: 30px 0; font-weight: bold; line-height: 1.2;">${titleText}</h1>
+          <p style="font-size: 18px; color: #7f8c8d; margin: 20px 0;">Generated on ${new Date().toLocaleDateString()}</p>
+          <div style="width: 200px; height: 2px; background: linear-gradient(to right, #3498db, #2ecc71); margin: 40px auto;"></div>
+          <p style="font-size: 16px; color: #95a5a6; margin-top: 40px;">Evoke Technologies</p>
+        </div>
+      </div>
+      
+      <!-- Content Pages -->
+      <div class="content-area" style="padding: 40px 30px; line-height: 1.6;">
+        ${formattedContent}
+      </div>
+    `;
 
     document.body.appendChild(tempDiv);
 
     // @ts-ignore
     import('html2pdf.js').then((html2pdf) => {
+      const opt = {
+        margin: [0.8, 0.5, 0.8, 0.5], // top, left, bottom, right
+        filename: 'Requirements_Document.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { 
+          scale: 2,
+          useCORS: true,
+          letterRendering: true,
+          logging: false
+        },
+        jsPDF: { 
+          unit: 'in', 
+          format: 'a4', 
+          orientation: 'portrait',
+          putOnlyUsedFonts: true
+        },
+        pagebreak: { 
+          mode: ['avoid-all', 'css', 'legacy'],
+          before: '.page-break',
+          after: '.page-break',
+          avoid: 'tr'
+        }
+      };
+
       html2pdf.default()
         .from(tempDiv)
-        .set({
-          margin: 0.5,
-          filename: 'Requirements_Document.pdf',
-          html2canvas: { scale: 2 },
-          jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+        .set(opt)
+        .toPdf()
+        .get('pdf')
+        .then(async (pdf: any) => {
+          const totalPages = pdf.internal.getNumberOfPages();
+          
+          // Load and convert logo to base64 for PDF
+          let logoData: string | null = null;
+          try {
+            const logoResponse = await fetch('assets/logos/logo2.png');
+            const logoBlob = await logoResponse.blob();
+            const logoBase64 = await new Promise<string>((resolve) => {
+              const reader = new FileReader();
+              reader.onloadend = () => resolve(reader.result as string);
+              reader.readAsDataURL(logoBlob);
+            });
+            logoData = logoBase64;
+          } catch (error) {
+            console.warn('Could not load logo for PDF headers:', error);
+          }
+          
+          // Add header and footer to each page (skip title page)
+          for (let i = 1; i <= totalPages; i++) {
+            pdf.setPage(i);
+            
+            // Skip headers/footers on the first page (title page)
+            if (i === 1) {
+              continue;
+            }
+            
+            // Header - Left side text
+            pdf.setFontSize(10);
+            pdf.setTextColor(153, 153, 153);
+            pdf.text('For Internal Use Only', 0.5, 0.5);
+            
+            // Header - Right side logo
+            if (logoData) {
+              try {
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                pdf.addImage(logoData, 'PNG', pageWidth - 1, 0.2, 0.4, 0.4);
+              } catch (logoError) {
+                console.warn('Error adding logo to page', i, ':', logoError);
+              }
+            }
+            
+            // Footer with adjusted page numbering (exclude title page)
+            pdf.setFontSize(8);
+            pdf.setTextColor(102, 102, 102);
+            const footerText = `© ${new Date().getFullYear()} Evoke Technologies. All rights reserved.`;
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const textWidth = pdf.getStringUnitWidth(footerText) * 8 / pdf.internal.scaleFactor;
+            const x = (pageWidth - textWidth) / 2;
+            pdf.text(footerText, x, pdf.internal.pageSize.getHeight() - 0.3);
+            
+            // Page number (content pages only, starting from 1)
+            pdf.setFontSize(8);
+            pdf.setTextColor(102, 102, 102);
+            const contentPageNumber = i - 1; // Subtract 1 to exclude title page
+            const totalContentPages = totalPages - 1;
+            pdf.text(`Page ${contentPageNumber} of ${totalContentPages}`, pageWidth - 1.5, pdf.internal.pageSize.getHeight() - 0.3);
+          }
+          
+          return pdf;
         })
         .save()
         .then(() => {
           document.body.removeChild(tempDiv);
+          document.head.removeChild(styleElement);
+        })
+        .catch((error: any) => {
+          console.error('PDF generation error:', error);
+          document.body.removeChild(tempDiv);
+          document.head.removeChild(styleElement);
         });
     });
   }
