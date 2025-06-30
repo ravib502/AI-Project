@@ -1,4 +1,4 @@
-<app-loader *ngIf="isLoading()"></app-loader>
+<app-loader *ngIf="isLoading()" [message]="loadingText" ></app-loader>
 <div class="main-layout">
   <div #top class="form-card">
     <form class="container-fluid mt-4" [formGroup]="provisioningForm">

@@ -90,9 +90,9 @@
                                         </div>
                                         <!-- Show all files when analyzing all or manual input -->
                                         <div *ngIf="!currentAnalyzedFile && blobUrls && blobUrls.length > 0" class="h-100 d-flex flex-column">
-                                            <div *ngFor="let blob of blobUrls; let i = index" class="mb-3 flex-fill">
-                                                <strong class="text-primary d-block mb-2">{{ blob }}</strong>
-                                                <div class="border rounded p-3" style="background: #f8f9fa; min-height: 150px; overflow-y: auto;">
+                                            <div *ngFor="let blob of blobUrls; let i = index" class="mb-2">
+                                                <strong class="text-primary d-block mb-1">{{ blob }}</strong>
+                                                <div class="border rounded p-3" style="background: #f8f9fa; min-height: 120px; overflow-y: auto;">
                                                     <pre class="mb-0" style="white-space: pre-wrap; word-break: break-word; background: transparent; padding: 0; border: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; line-height: 1.5;">{{ getTextContentForBlob(blob, i) }}</pre>
                                                 </div>
                                             </div>

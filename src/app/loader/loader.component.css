@@ -4,15 +4,12 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: rgba(255, 255, 255, 0.4);
-  backdrop-filter: blur(5px);  ✨ Frosted glass effect 
+  background-color: rgba(255, 255, 255, 0.9);
   z-index: 9999;
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: all;
-}
-:host {
   animation: fadeIn 0.3s ease-in-out;
 }
 
@@ -20,8 +17,65 @@
   from {
     opacity: 0;
   }
-
   to {
+    opacity: 1;
+  }
+}
+
+.loader-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.loader-logo {
+  width: 120px;
+  height: 120px;
+  animation: spin 2s linear infinite;
+  filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.1));
+  margin-bottom: 25px;
+}
+
+.loader-message {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-top: 15px;
+  text-align: center;
+  max-width: 300px;
+  line-height: 1.5;
+  opacity: 0.8;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
     opacity: 1;
   }
 }

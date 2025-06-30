@@ -31,6 +31,7 @@ export class ProvisioningCategoryComponent implements OnInit {
   isCustomEnv: boolean = false;
   envSelected: boolean = false;
   serviceOpted: number = 1;
+  loadingText: string = 'Loading... Please wait';
   constructor(private route: ActivatedRoute, private fb: FormBuilder, private provision: ProvisionService, private router: Router, private loader: LoaderService) {}
   isLoading(): boolean {
     return this.loader.loading();
