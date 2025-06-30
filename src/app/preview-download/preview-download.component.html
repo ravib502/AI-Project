@@ -77,34 +77,40 @@
                         <div class="modal-body" style="overflow-y: auto; flex: 1;">
                             <div class="row h-100">
                                 <div class="col-md-6 d-flex flex-column">
-                                    <h6>Your Input</h6>
-                                    <div class="flex-fill" style="overflow-y: auto;">
+                                    <h6 class="mb-3">Your Input</h6>
+                                    <div class="flex-fill d-flex flex-column" style="overflow-y: auto;">
                                         <!-- Show single file when currentAnalyzedFile is set -->
-                                        <div *ngIf="currentAnalyzedFile && currentAnalyzedFileIndex >= 0" style="height: 100%;">
-                                            <div style="margin-bottom: 12px;">
-                                                <strong>{{ currentAnalyzedFile }}</strong>
-                                                <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 8px; border-radius: 6px; min-height: 60px; margin-bottom: 0; overflow-y: auto;">
-{{ getTextContentForBlob(currentAnalyzedFile, currentAnalyzedFileIndex) }}</pre>
+                                        <div *ngIf="currentAnalyzedFile && currentAnalyzedFileIndex >= 0" class="h-100">
+                                            <div class="mb-3">
+                                                <strong class="text-primary d-block mb-2">{{ currentAnalyzedFile }}</strong>
+                                                <div class="border rounded p-3 h-100" style="background: #f8f9fa; overflow-y: auto;">
+                                                    <pre class="mb-0" style="white-space: pre-wrap; word-break: break-word; background: transparent; padding: 0; border: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; line-height: 1.5;">{{ getTextContentForBlob(currentAnalyzedFile, currentAnalyzedFileIndex) }}</pre>
+                                                </div>
                                             </div>
                                         </div>
                                         <!-- Show all files when analyzing all or manual input -->
-                                        <div *ngIf="!currentAnalyzedFile && blobUrls && blobUrls.length > 0" style="height: 100%;">
-                                            <div *ngFor="let blob of blobUrls; let i = index" style="margin-bottom: 12px;">
-                                                <strong>{{ blob }}</strong>
-                                                <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 8px; border-radius: 6px; min-height: 60px; margin-bottom: 0; overflow-y: auto;">
-{{ getTextContentForBlob(blob, i) }}</pre>
+                                        <div *ngIf="!currentAnalyzedFile && blobUrls && blobUrls.length > 0" class="h-100 d-flex flex-column">
+                                            <div *ngFor="let blob of blobUrls; let i = index" class="mb-3 flex-fill">
+                                                <strong class="text-primary d-block mb-2">{{ blob }}</strong>
+                                                <div class="border rounded p-3" style="background: #f8f9fa; min-height: 150px; overflow-y: auto;">
+                                                    <pre class="mb-0" style="white-space: pre-wrap; word-break: break-word; background: transparent; padding: 0; border: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; line-height: 1.5;">{{ getTextContentForBlob(blob, i) }}</pre>
+                                                </div>
                                             </div>
                                         </div>
                                         <!-- Show manual input when no files -->
-                                        <div *ngIf="!currentAnalyzedFile && (!blobUrls || blobUrls.length === 0)" style="height: 100%;">
-                                            <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 16px; border-radius: 8px; height: 100%; overflow-y: auto; margin: 0;">{{ userInputForComparison }}</pre>
+                                        <div *ngIf="!currentAnalyzedFile && (!blobUrls || blobUrls.length === 0)" class="h-100">
+                                            <div class="border rounded p-3 h-100" style="background: #f8f9fa; overflow-y: auto;">
+                                                <pre class="mb-0 h-100" style="white-space: pre-wrap; word-break: break-word; background: transparent; padding: 0; border: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; line-height: 1.5; overflow-y: auto;">{{ userInputForComparison }}</pre>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-6 d-flex flex-column">
-                                    <h6>Generated Output</h6>
-                                    <div class="flex-fill" style="overflow-y: auto;">
-                                        <pre style="white-space: pre-wrap; word-break: break-word; background: #f8f9fa; padding: 16px; border-radius: 8px; height: 100%; overflow-y: auto; margin: 0;">{{ apiResponseForComparison | stripHtml }}</pre>
+                                    <h6 class="mb-3">Generated Output</h6>
+                                    <div class="flex-fill d-flex flex-column" style="overflow-y: auto;">
+                                        <div class="border rounded p-3 h-100" style="background: #f8f9fa; overflow-y: auto;">
+                                            <pre class="mb-0 h-100" style="white-space: pre-wrap; word-break: break-word; background: transparent; padding: 0; border: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; line-height: 1.5; overflow-y: auto;">{{ apiResponseForComparison | stripHtml }}</pre>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
