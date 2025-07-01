@@ -2,18 +2,23 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { EwsPackagingService } from '../../services/ews-packaging.service';
+import { LoaderComponent } from "../../loader/loader.component";
+import { LoaderService } from '../../services/loader.service';
 
 @Component({
   selector: 'app-ews-packaging',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, LoaderComponent],
   templateUrl: './ews-packaging.component.html',
   styleUrls: ['./ews-packaging.component.css']
 })
 export class EwsPackagingComponent implements OnInit {
   ewsPackagingForm!: FormGroup;
+    loadingText: string = 'Downloading... Please wait';
 
-  constructor(private fb: FormBuilder,private ewsService: EwsPackagingService) {}
+  constructor(private fb: FormBuilder,private ewsService: EwsPackagingService,private loader: LoaderService) {
+
+  }
 
   ngOnInit(): void {
     this.ewsPackagingForm = this.fb.group({
@@ -55,6 +60,7 @@ export class EwsPackagingComponent implements OnInit {
 }
 
   submitForm(): void {
+          this.loader.show();
         const newformData = this.ewsPackagingForm.value;
     if (this.ewsPackagingForm.valid) {
       this.ewsService.generateEwsZip(newformData).subscribe(
@@ -67,11 +73,16 @@ export class EwsPackagingComponent implements OnInit {
           a.click();
           window.URL.revokeObjectURL(url);
           console.log('Download initiated successfully');
+                this.loader.hide();
 
         })
       // Additional logic here (e.g., send data to API)
     } else {
       this.ewsPackagingForm.markAllAsTouched();
+              this.loader.hide();
     }
+  }
+  isLoading(): boolean {
+    return this.loader.loading();
   }
 }
