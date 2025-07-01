@@ -8,9 +8,7 @@ import { Observable, Subscription } from 'rxjs';
 })
 export class EwsPackagingService {
 
-  //private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Ews'; // Update with your actual API URL
-
-        private apiUrl ='https://localhost:7183/api/EwsPackaging';
+  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/EwsPackaging'; // Update with your actual API URL
   private subscriptions: Subscription[] = [];
   constructor(private http: HttpClient) { }
 
