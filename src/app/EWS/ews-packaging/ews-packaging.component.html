@@ -1,26 +1,73 @@
 <div class="container mt-4">
-  <app-loader *ngIf="isLoading()" [message]="loadingText" ></app-loader>
+  <app-loader *ngIf="isLoading()" [message]="loadingText"></app-loader>
   <h3 class="text-center mb-4">EWS Packaging - Configuration Form</h3>
 
   <form [formGroup]="ewsPackagingForm" (ngSubmit)="submitForm()">
     <div class="row">
-      <div class="col-md-6 mb-3" *ngFor="let field of ewsPackagingForm?.controls | keyvalue">
-        <label class="form-label text-capitalize" [for]="field.key">
-          {{ field.key }}
-          <span class="text-danger">*</span>
-        </label>
+      <!-- Project Name -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Project Name <span class="text-danger">*</span></label>
         <input
           type="text"
           class="form-control"
-          [formControlName]="field.key"
-          [id]="field.key"
-          [placeholder]="'Enter ' + field.key"
-          (input)="enforceLowercase(field.key)"
+          formControlName="projectName"
+          placeholder="e.g., evoke-AI"
+          (input)="updateAutoFields()"
         />
-        <div *ngIf="isFieldInvalid(field.key)" class="text-danger mt-1">
-          <small>{{ field.key }} is required.</small>
+        <div *ngIf="isFieldInvalid('projectName')" class="text-danger mt-1">
+          <small>Project Name is required.</small>
         </div>
       </div>
+
+      <!-- Environment -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Environment <span class="text-danger">*</span></label>
+        <select
+          class="form-control"
+          formControlName="environment"
+          (change)="updateAutoFields()"
+        >
+          <option value="" disabled>Select environment</option>
+          <option value="dev">Development</option>
+          <option value="stg">Staging</option>
+          <option value="uat">UAT</option>
+          <option value="qa">QA</option>
+          <option value="prod">Production</option>
+        </select>
+        <div *ngIf="isFieldInvalid('environment')" class="text-danger mt-1">
+          <small>Environment is required.</small>
+        </div>
+      </div>
+
+      <!-- Other dynamic fields -->
+      <ng-container *ngFor="let field of ewsPackagingForm?.controls | keyvalue">
+        <div
+          class="col-md-6 mb-3"
+          *ngIf="field.key !== 'projectName' && field.key !== 'environment'"
+        >
+          <label class="form-label text-capitalize" [for]="field.key">
+            {{ field.key }}
+            <span class="text-danger">*</span>
+          </label>
+          <input
+            type="text"
+            class="form-control"
+            [formControlName]="field.key"
+            [id]="field.key"
+            [readonly]="readonlyFields.includes(field.key)"
+            [placeholder]="readonlyFields.includes(field.key) ? '' : 'Enter ' + field.key"
+            (input)="enforceLowercase(field.key)"
+          />
+
+          <!-- <div *ngIf="readonlyFields.includes(field.key)" class="form-text text-muted">
+            Auto-generated based on project/environment.
+          </div> -->
+
+          <div *ngIf="isFieldInvalid(field.key)" class="text-danger mt-1">
+            <small>{{ field.key }} is required.</small>
+          </div>
+        </div>
+      </ng-container>
     </div>
 
     <div class="text-center mt-4">

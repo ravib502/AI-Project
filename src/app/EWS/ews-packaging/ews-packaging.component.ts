@@ -19,30 +19,36 @@ export class EwsPackagingComponent implements OnInit {
   constructor(private fb: FormBuilder,private ewsService: EwsPackagingService,private loader: LoaderService) {
 
   }
+  readonlyFields: string[] = ['apiappServiceName', 'uiAppServiceName', 'keyVaultName',   'appServicePlanName',
+    'storageAccountName',
+  'serverInstance',
+  'database'];
 
   ngOnInit(): void {
     this.ewsPackagingForm = this.fb.group({
-      apiappServiceName: ['', Validators.required],
-      appServicePlanName: ['', Validators.required],
-      uiAppServiceName: ['', Validators.required],
-      keyVaultName: ['', Validators.required],
-      serverInstance: ['', Validators.required],
-      database: ['', Validators.required],
-      sqlUsername: ['', Validators.required],
-      sqlPassword: ['', Validators.required],
-      location: ['', Validators.required],
-      clientIDName: ['', Validators.required],
-      clientIDValue: ['', Validators.required],
-      tenantIdKey: ['', Validators.required],
-      clientSecretName: ['', Validators.required],
-      clientSecretValue: ['', Validators.required],
-      storageAccountName: ['', Validators.required],
-      emailApiKey: ['', Validators.required],
-      organizationName: ['', Validators.required],
-      sendEmailApiGrid: ['', Validators.required],
-      mcbAdmin: ['', Validators.required]
+      projectName: [{ value: '', disabled: false }, Validators.required],
+      environment: [{ value: '', disabled: false }, Validators.required],
+      apiappServiceName: [{ value: '', disabled: true }, Validators.required],
+      appServicePlanName: [{ value: '', disabled: true }, Validators.required],
+      uiAppServiceName: [{ value: '', disabled: true }, Validators.required],
+      keyVaultName: [{ value: '', disabled: true }, Validators.required],
+      serverInstance: [{ value: '', disabled: true }, Validators.required],
+      database: [{ value: '', disabled: true }, Validators.required],
+      sqlUsername: [{ value: '', disabled: false }, Validators.required],
+      sqlPassword: [{ value: '', disabled: false }, Validators.required],
+      location: [{ value: '', disabled: false }, Validators.required],
+      clientIDName: [{ value: '', disabled: false }, Validators.required],
+      clientIDValue: [{ value: '', disabled: false }, Validators.required],
+      tenantIdKey: [{ value: '', disabled: false }, Validators.required],
+      clientSecretName: [{ value: '', disabled: false }, Validators.required],
+      clientSecretValue: [{ value: '', disabled: false }, Validators.required],
+      storageAccountName: [{ value: '', disabled: true }, Validators.required],
+      emailApiKey: [{ value: '', disabled: false }, Validators.required],
+      organizationName: [{ value: '', disabled: false }, Validators.required],
+      sendEmailApiGrid: [{ value: '', disabled: false }, Validators.required],
+      mcbAdmin: [{ value: '', disabled: false }, Validators.required]
     });
-  }
+}
 
   isFieldInvalid(fieldName: string): boolean {
     const field = this.ewsPackagingForm.get(fieldName);
@@ -50,7 +56,14 @@ export class EwsPackagingComponent implements OnInit {
   }
 
   enforceLowercase(fieldKey: string): void {
-  const lowercaseFields = ['apiappServiceName', 'uiAppServiceName', 'keyVaultName'];
+  const lowercaseFields = ['apiappServiceName', 
+    'uiAppServiceName', 
+    'keyVaultName',
+    'appServicePlanName',
+    'storageAccountName',
+  'serverInstance',
+  'database'
+];
   if (lowercaseFields.includes(fieldKey)) {
     const control = this.ewsPackagingForm.get(fieldKey);
     if (control && control.value) {
@@ -59,9 +72,26 @@ export class EwsPackagingComponent implements OnInit {
   }
 }
 
+updateAutoFields(): void {
+  const projectName = this.ewsPackagingForm.get('projectName')?.value?.trim();
+  const env = this.ewsPackagingForm.get('environment')?.value?.trim();
+
+  if (projectName && env) {
+    this.ewsPackagingForm.patchValue({
+      apiappServiceName: `${projectName}-${env}-apiappsvc`.toLowerCase(),
+      uiAppServiceName: `${projectName}-${env}-uiappsvc`.toLowerCase(),
+      keyVaultName: `${projectName}${env}kv`.toLowerCase(),
+      storageAccountName: `${projectName}${env}sa`.toLowerCase(),
+      appServicePlanName: `${projectName}-${env}-asp`.toLowerCase(),
+      serverInstance : `${projectName}-${env}-si`.toLowerCase(),
+      database: `${projectName}${env}-db`.toLowerCase(),
+    });
+  }
+}
+
   submitForm(): void {
           this.loader.show();
-        const newformData = this.ewsPackagingForm.value;
+        const newformData = this.ewsPackagingForm.getRawValue();
     if (this.ewsPackagingForm.valid) {
       this.ewsService.generateEwsZip(newformData).subscribe(
         (response: Blob) => {
