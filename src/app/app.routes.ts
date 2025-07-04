@@ -16,6 +16,7 @@ import { ResetPasswordComponent } from './reset-password/reset-password.componen
 import { TestingComponent } from './testing/testing.component';
 import { UserDashboardComponent } from './user-dashboard/user-dashboard/user-dashboard.component';
 import { EwsPackagingComponent } from './EWS/ews-packaging/ews-packaging.component';
+import { authGuard } from './auth.guard';
 
 export const routes: Routes = [
     // Public routes
@@ -29,6 +30,7 @@ export const routes: Routes = [
     {
         path: '',
         component: MainLayoutComponent,
+        canActivate: [authGuard], // Add your auth guard here if needed
         children: [
             { path: '', redirectTo: 'home', pathMatch: 'full' },
             { path: 'home', component: HomeComponent },
