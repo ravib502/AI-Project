@@ -107,8 +107,20 @@ export class PreviewDownloadComponent implements OnInit {
     this.currentAnalyzedFileIndex = -1;
     this.showComparisonModal = true;
     this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
-      next: (data) => {
-        const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+       next: (response: any) => {
+    let contentList: string[] = [];
+
+    // If it's an array (multi-prompt case)
+    if (Array.isArray(response)) {
+      contentList = response.map(r => r?.choices?.[0]?.message?.content ?? '');
+    }
+    // If it's a single object (single-prompt case)
+    else if (response?.choices?.[0]?.message?.content) {
+      contentList = [response.choices[0].message.content];
+    }
+
+    // Join with separator or customize display logic
+    const rawMessage = contentList.join('<hr/>');
                 if (this.isautomated) {
 
           this.result = rawMessage;
@@ -322,8 +334,20 @@ async analyzeAllDocuments() {
 
     this.loadingText = 'Generating requirement document...';
     this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
-      next: (data) => {
-        const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+       next: (response: any) => {
+    let contentList: string[] = [];
+
+    // If it's an array (multi-prompt case)
+    if (Array.isArray(response)) {
+      contentList = response.map(r => r?.choices?.[0]?.message?.content ?? '');
+    }
+    // If it's a single object (single-prompt case)
+    else if (response?.choices?.[0]?.message?.content) {
+      contentList = [response.choices[0].message.content];
+    }
+
+    // Join with separator or customize display logic
+    const rawMessage = contentList.join('<hr/>');
         const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
         this.apiResponseForComparison = cleanMessage;
         this.messageContent = cleanMessage;
@@ -448,8 +472,20 @@ async analyzeSingleDocument(blobUrl: string) {
       this.loadingText = `Generating requirement document for ${fileName}...`;
 
       this.requirementService.generateRequirements(content, true, !isRequirementDoc).subscribe({
-        next: (data) => {
-          const rawMessage = data?.choices?.[0]?.message?.content || 'No content available.';
+  next: (response: any) => {
+    let contentList: string[] = [];
+
+    // If it's an array (multi-prompt case)
+    if (Array.isArray(response)) {
+      contentList = response.map(r => r?.choices?.[0]?.message?.content ?? '');
+    }
+    // If it's a single object (single-prompt case)
+    else if (response?.choices?.[0]?.message?.content) {
+      contentList = [response.choices[0].message.content];
+    }
+
+    // Join with separator or customize display logic
+    const rawMessage = contentList.join('<hr/>');
           const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
           this.apiResponseForComparison = cleanMessage;
           this.messageContent = cleanMessage;
