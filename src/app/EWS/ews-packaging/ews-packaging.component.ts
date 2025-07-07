@@ -19,35 +19,55 @@ export class EwsPackagingComponent implements OnInit {
   constructor(private fb: FormBuilder,private ewsService: EwsPackagingService,private loader: LoaderService) {
 
   }
-  readonlyFields: string[] = ['apiappServiceName', 'uiAppServiceName', 'keyVaultName',   'appServicePlanName',
+  readonlyFields: string[] = 
+  [ 'apiappServiceName', 
+    'uiappServicePlanName',
+    'subscriptionIDName',
+    'uiAppServiceName',
+    'keyVaultName', 
+    'apiappServicePlanName',
     'storageAccountName',
-  'serverInstance',
-  'database'];
+    'serverInstance',
+    'database',
+    'openAIName',
+    'tenantIDName', 
+    'clientIDName',
+    'managedIdentityName',
+    'resourceGroupName',
+    'searchServiceName',    
+  ];
 
   ngOnInit(): void {
-    this.ewsPackagingForm = this.fb.group({
-      projectName: [{ value: '', disabled: false }, Validators.required],
-      environment: [{ value: '', disabled: false }, Validators.required],
-      apiappServiceName: [{ value: '', disabled: true }, Validators.required],
-      appServicePlanName: [{ value: '', disabled: true }, Validators.required],
-      uiAppServiceName: [{ value: '', disabled: true }, Validators.required],
-      keyVaultName: [{ value: '', disabled: true }, Validators.required],
-      serverInstance: [{ value: '', disabled: true }, Validators.required],
-      database: [{ value: '', disabled: true }, Validators.required],
-      sqlUsername: [{ value: '', disabled: false }, Validators.required],
-      sqlPassword: [{ value: '', disabled: false }, Validators.required],
-      location: [{ value: '', disabled: false }, Validators.required],
-      clientIDName: [{ value: '', disabled: false }, Validators.required],
-      clientIDValue: [{ value: '', disabled: false }, Validators.required],
-      tenantIdKey: [{ value: '', disabled: false }, Validators.required],
-      clientSecretName: [{ value: '', disabled: false }, Validators.required],
-      clientSecretValue: [{ value: '', disabled: false }, Validators.required],
-      storageAccountName: [{ value: '', disabled: true }, Validators.required],
-      emailApiKey: [{ value: '', disabled: false }, Validators.required],
-      organizationName: [{ value: '', disabled: false }, Validators.required],
-      sendEmailApiGrid: [{ value: '', disabled: false }, Validators.required],
-      mcbAdmin: [{ value: '', disabled: false }, Validators.required]
-    });
+
+ this.ewsPackagingForm = this.fb.group({
+  projectName: [{ value: '', disabled: false }, Validators.required],
+  environment: [{ value: '', disabled: false }, Validators.required],
+  apiappServiceName: [{ value: '', disabled: false }, Validators.required],
+  subscriptionIDName: [{ value: '', disabled: false }, Validators.required],
+  subscriptionID: [{ value: '', disabled: false }, Validators.required],
+  tenantIDName: [{ value: '', disabled: false }, Validators.required],
+  clientName: [{ value: '', disabled: false }, Validators.required],
+  clientSecret: [{ value: '', disabled: false }, Validators.required],
+  clientIDName: [{ value: '', disabled: false }, Validators.required],
+  clientID: [{ value: '', disabled: false }, Validators.required],
+  tenantID: [{ value: '', disabled: false }, Validators.required],
+  managedIdentityName: [{ value: '', disabled: false }, Validators.required],
+  apiappServicePlanName: [{ value: '', disabled: false }, Validators.required],
+  uiappServicePlanName: [{ value: '', disabled: false }, Validators.required],
+  uiAppServiceName: [{ value: '', disabled: false }, Validators.required],
+  keyVaultName: [{ value: '', disabled: false }, Validators.required],
+  searchServiceName: [{ value: '', disabled: false }, Validators.required],
+  searchServiceAPIKey: [{ value: '', disabled: false }, Validators.required],
+  serverInstance: [{ value: '', disabled: false }, Validators.required],
+  database: [{ value: '', disabled: false }, Validators.required],
+  sqlUsername: [{ value: '', disabled: false }, Validators.required],
+  sqlPassword: [{ value: '', disabled: false }, Validators.required],
+  resourceGroupName: [{ value: '', disabled: false }, Validators.required],
+  storageAccountName: [{ value: '', disabled: false }, Validators.required],
+  location: [{ value: '', disabled: false }, Validators.required],
+  openAIName: [{ value: '', disabled: false }, Validators.required]
+});
+
 }
 
   isFieldInvalid(fieldName: string): boolean {
@@ -56,14 +76,23 @@ export class EwsPackagingComponent implements OnInit {
   }
 
   enforceLowercase(fieldKey: string): void {
-  const lowercaseFields = ['apiappServiceName', 
-    'uiAppServiceName', 
-    'keyVaultName',
-    'appServicePlanName',
+  const lowercaseFields = 
+ [ 'apiappServiceName', 
+    'uiappServicePlanName',
+    'subscriptionIDName',
+    'uiAppServiceName',
+    'keyVaultName', 
+    'apiappServicePlanName',
     'storageAccountName',
-  'serverInstance',
-  'database'
-];
+    'serverInstance',
+    'database',
+    'openAIName',
+    'tenantIDName', 
+    'clientIDName',
+    'managedIdentityName',
+    'resourceGroupName',
+    'searchServiceName',    
+  ];
   if (lowercaseFields.includes(fieldKey)) {
     const control = this.ewsPackagingForm.get(fieldKey);
     if (control && control.value) {
@@ -78,13 +107,23 @@ updateAutoFields(): void {
 
   if (projectName && env) {
     this.ewsPackagingForm.patchValue({
-      apiappServiceName: `${projectName}-${env}-apiappsvc`.toLowerCase(),
-      uiAppServiceName: `${projectName}-${env}-uiappsvc`.toLowerCase(),
-      keyVaultName: `${projectName}${env}kv`.toLowerCase(),
-      storageAccountName: `${projectName}${env}sa`.toLowerCase(),
-      appServicePlanName: `${projectName}-${env}-asp`.toLowerCase(),
-      serverInstance : `${projectName}-${env}-si`.toLowerCase(),
-      database: `${projectName}${env}-db`.toLowerCase(),
+      apiappServiceName: `${projectName}-apiappsvc`.toLowerCase(),
+      apiappServicePlanName: `${projectName}-apiappsvcpln`.toLowerCase(),
+      uiappServicePlanName: `${projectName}-uiappsvcpln`.toLowerCase(),
+      uiAppServiceName: `${projectName}-uiappsvc`.toLowerCase(),
+      keyVaultName: `${projectName}-kv`.toLowerCase(),
+      storageAccountName: `${projectName}-sa`.toLowerCase(),
+      appServicePlanName: `${projectName}-asp`.toLowerCase(),
+      serverInstance : `${projectName}-si`.toLowerCase(),
+      database: `${projectName}-db`.toLowerCase(),
+      openAIName: `${projectName}-openai`.toLowerCase(),
+      tenantIDName: `${projectName}-tenantid`.toLowerCase(),
+      clientIDName: `${projectName}-clientid`.toLowerCase(),
+      managedIdentityName: `${projectName}-mi`.toLowerCase(),
+      resourceGroupName: `${projectName}-rg`.toLowerCase(),
+      searchServiceName: `${projectName}-searchsvc`.toLowerCase(),
+      subscriptionIDName: `${projectName}-subid`.toLowerCase(),
+    
     });
   }
 }
