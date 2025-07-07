@@ -46,6 +46,7 @@ export class PreviewDownloadComponent implements OnInit {
   isLoading: boolean = false;
   currentAnalyzedFile: string = '';
   currentAnalyzedFileIndex: number = -1;
+  selection : string = '';
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -72,6 +73,7 @@ export class PreviewDownloadComponent implements OnInit {
     }
     this.selectedUseCase = this.requirementData.selectedUseCase || '';
     const useCaseInput = this.requirementData.manualInput;
+    this.selection = this.requirementData.selection || '';
     this.isautomated = this.requirementData.automatedTestCase;
     this.fromPage = this.requirementData.fromPage || null;
     this.blobUrls = this.requirementData.documents || [];
@@ -106,7 +108,7 @@ export class PreviewDownloadComponent implements OnInit {
     this.currentAnalyzedFile = '';
     this.currentAnalyzedFileIndex = -1;
     this.showComparisonModal = true;
-    this.requirementService.generateRequirements(input, isRequirements, isTestCases).subscribe({
+    this.requirementService.generateRequirements(input,this.selection,isRequirements, isTestCases).subscribe({
        next: (response: any) => {
     let contentList: string[] = [];
 
@@ -333,7 +335,7 @@ async analyzeAllDocuments() {
     this.showComparisonModal = true;
 
     this.loadingText = 'Generating requirement document...';
-    this.requirementService.generateRequirements(combinedInput, true, !isRequirementDoc).subscribe({
+    this.requirementService.generateRequirements(combinedInput,this.selection, true, !isRequirementDoc).subscribe({
        next: (response: any) => {
     let contentList: string[] = [];
 
@@ -471,7 +473,7 @@ async analyzeSingleDocument(blobUrl: string) {
     if (content) {
       this.loadingText = `Generating requirement document for ${fileName}...`;
 
-      this.requirementService.generateRequirements(content, true, !isRequirementDoc).subscribe({
+      this.requirementService.generateRequirements(content,this.selection, true, !isRequirementDoc).subscribe({
   next: (response: any) => {
     let contentList: string[] = [];
 

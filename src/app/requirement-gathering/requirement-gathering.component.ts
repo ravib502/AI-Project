@@ -60,6 +60,7 @@ export class RequirementGatheringComponent {
   requirementData: any = {
     documents: null,
     manualInput: '',
+    selection: '',
     selectedUseCase: [] as string[],
     fromPage: `requirement-gathering`
   };
@@ -330,15 +331,15 @@ export class RequirementGatheringComponent {
       }
 
       // Build summary text
-      const selectedSummary = [
-        selectedFunc.length ? `Functional Requirements include ${selectedFunc.join(', ')}` : '',
-        selectedNonFunc.length ? `Non-Functional Requirements include ${selectedNonFunc.join(', ')}` : '',
-        selectedContext.length ? `Project Context includes ${selectedContext.join(', ')}` : '',
-        selectedTech.length ? `Technical Details include ${selectedTech.join(', ')}` : '',
-        hasCustomText ? `Other Requirements: ${this.customRequirementText.trim()}` : ''
+      const selectedSummary = [ 
+        selectedFunc.length ? ` [Functional] Functional Requirements include ${selectedFunc.join(', ')}` : '',
+        selectedNonFunc.length ? `[NonFunctional] Non-Functional Requirements include ${selectedNonFunc.join(', ')}` : '',
+        selectedContext.length ? `[Context] Project Context includes ${selectedContext.join(', ')}` : '',
+        selectedTech.length ? `[Technical] Technical Details include ${selectedTech.join(', ')}` : '',
+        hasCustomText ? `[Custom] Other Requirements: ${this.customRequirementText.trim()}` : ''
       ].filter(Boolean).join('\n\n');
 
-      this.requirementData.manualInput += `\n\n${selectedSummary}`;
+      this.requirementData.selection = `\n\n${selectedSummary}`;
     }
     // Handle custom requirement for other use cases
     else if (
@@ -346,7 +347,7 @@ export class RequirementGatheringComponent {
       this.customRequirementEnabled &&
       this.customRequirementText?.trim().length > 0
     ) {
-      this.requirementData.manualInput += `\n\nCustom Requirement: ${this.customRequirementText.trim()}`;
+      this.requirementData.selection += `[Custom] \n\nCustom Requirement: ${this.customRequirementText.trim()}`;
     }
 
     // Save basic data and proceed

@@ -12,10 +12,11 @@ export class RequirementService {
 
   constructor(private http: HttpClient) {}
 
- generateRequirements(content: string, isRequirements: boolean, isTestCases: boolean): Observable<any> {
+ generateRequirements(content: string,selection:string, isRequirements: boolean, isTestCases: boolean): Observable<any> {
   const endpoint = `${this.apiUrl}GenerateRequirements`;
   const body = {
     content,
+    selection,
     isRequirements,
     isTestCases
   };
