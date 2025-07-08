@@ -72,7 +72,7 @@ export class RequirementGatheringComponent {
     // You can perform actions based on selectedTypes
     console.log('Selected Content Types:', this.selectedTypes);
   }
-  useCases: string[] = ['Generate Requirement Document', 'Generate User stories'];
+  useCases: string[] = ['Generate Requirement Document', 'Generate User stories', 'Generate RFP Document'];
   audios: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null; uploading?: boolean; progress?: number; intervalRef?: any }[] = [
   ];
 
@@ -148,8 +148,11 @@ export class RequirementGatheringComponent {
     if (selectedValue === 'Generate User stories') {
       this.requirementData.manualInput = 'Generate user stories for ';
     }
-    else {
+    else if (selectedValue === 'Generate Requirement Document') {
       this.requirementData.manualInput = 'Generate requirement document for ';
+    }
+    else if (selectedValue === 'Generate RFP Document') {
+      this.requirementData.manualInput = 'Generate RFP document for ';
     }
 
     // Clear checkbox selections if not "Generate Requirement Document"

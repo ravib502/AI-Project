@@ -83,11 +83,13 @@ export class PreviewDownloadComponent implements OnInit {
 
     if (this.blobUrls.length === 0) {
       if (this.selectedUseCase?.includes('Generate Test Cases for Use Case')) {
-        this.fetchMessageContent(useCaseInput, false, true);
+        this.fetchMessageContent(useCaseInput, false, true, false);
       } else if (this.selectedUseCase?.includes('Generate Requirement Document')) {
-        this.fetchMessageContent(useCaseInput, true, false);
+        this.fetchMessageContent(useCaseInput, true, false, false);
       } else if (this.selectedUseCase?.includes('Generate User stories')) {
-        this.fetchMessageContent(useCaseInput, false, false);
+        this.fetchMessageContent(useCaseInput, false, false, false);
+      } else if (this.selectedUseCase?.includes('Generate RFP Document')) {
+        this.fetchMessageContent(useCaseInput, false, false, true);
       }
     } else {
       // Files uploaded but not yet analyzed
@@ -100,7 +102,7 @@ export class PreviewDownloadComponent implements OnInit {
     this.isLoaded = true;
   }
 
-  fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean) {
+  fetchMessageContent(input: string, isRequirements: boolean, isTestCases: boolean, isRFP: boolean) {
     if (this.requirementData?.virtualTextDocument == null || this.requirementData?.virtualTextDocument == undefined) {
       input = input + " and " + this.requirementData.manualInput;
     }
@@ -108,7 +110,7 @@ export class PreviewDownloadComponent implements OnInit {
     this.currentAnalyzedFile = '';
     this.currentAnalyzedFileIndex = -1;
     this.showComparisonModal = true;
-    this.requirementService.generateRequirements(input,this.selection,isRequirements, isTestCases).subscribe({
+    this.requirementService.generateRequirements(input,this.selection, isRequirements, isTestCases, isRFP).subscribe({
        next: (response: any) => {
     let contentList: string[] = [];
 
@@ -269,6 +271,8 @@ async analyzeAllDocuments() {
     this.loadingText = 'Starting analysis...';
 
     const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+    const isRFPDoc = this.selectedUseCase.includes('Generate RFP Document');
+
     const allContents: string[] = [];
 
     for (let i = 0; i < this.blobUrls.length; i++) {
@@ -334,8 +338,15 @@ async analyzeAllDocuments() {
       this.currentAnalyzedFileIndex = -1;
     this.showComparisonModal = true;
 
-    this.loadingText = 'Generating requirement document...';
-    this.requirementService.generateRequirements(combinedInput,this.selection, true, !isRequirementDoc).subscribe({
+    if(isRequirementDoc && !isRFPDoc) {
+      this.loadingText = `Generating requirement document...`;
+    } else if (!isRequirementDoc && !isRFPDoc) {
+      this.loadingText = `Generating user stories document...`;
+    } else if (!isRequirementDoc && isRFPDoc) {
+      this.loadingText = `Generating RFP document...`;
+    }
+
+    this.requirementService.generateRequirements(combinedInput, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
        next: (response: any) => {
     let contentList: string[] = [];
 
@@ -464,16 +475,23 @@ async analyzeSingleDocument(blobUrl: string) {
       this.analyzedContents[idx] = analyzedContent;
     }
 
-      const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
-      this.userInputForComparison = content;
-      this.currentAnalyzedFile = blobUrl;
-      this.currentAnalyzedFileIndex = idx;
-      this.showComparisonModal = true;
+    const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+    const isRFPDoc = this.selectedUseCase.includes('Generate RFP Document');
+    this.userInputForComparison = content;
+    this.currentAnalyzedFile = blobUrl;
+    this.currentAnalyzedFileIndex = idx;
+    this.showComparisonModal = true;
 
     if (content) {
-      this.loadingText = `Generating requirement document for ${fileName}...`;
+      if(isRequirementDoc && !isRFPDoc) {
+        this.loadingText = `Generating requirement document for ${fileName}...`;
+      } else if (!isRequirementDoc && !isRFPDoc) {
+        this.loadingText = `Generating user stories document for ${fileName}...`;
+      } else if (!isRequirementDoc && isRFPDoc) {
+        this.loadingText = `Generating RFP document for ${fileName}...`;
+      }
 
-      this.requirementService.generateRequirements(content,this.selection, true, !isRequirementDoc).subscribe({
+      this.requirementService.generateRequirements(content, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
   next: (response: any) => {
     let contentList: string[] = [];
 

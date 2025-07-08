@@ -20,7 +20,9 @@
                             <td>{{ blob }}</td>
                             <td>
                                 <button type="submit" class="btn btn-primary" (click)="analyzeSingleDocument(blob)">
-                                    {{ selectedUseCase.includes('Generate Requirement Document') ? 'Analyze & Generate Requirements' : 'Analyze & Generate User Stories' }}
+                                  <ng-container *ngIf="selectedUseCase.includes('Generate Requirement Document')">Analyze & Generate Requirements</ng-container>
+                                  <ng-container *ngIf="selectedUseCase.includes('Generate User stories')">Analyze & Generate User Stories</ng-container>
+                                  <ng-container *ngIf="selectedUseCase.includes('Generate RFP Document')">Analyze & Generate RFP Document</ng-container>
                                 </button>
                             </td>
                         </tr>
