@@ -22,7 +22,6 @@ export class EwsPackagingComponent implements OnInit {
   readonlyFields: string[] = 
   [ 'apiappServiceName', 
     'uiappServicePlanName',
-    'subscriptionIDName',
     'uiAppServiceName',
     'keyVaultName', 
     'apiappServicePlanName',
@@ -30,8 +29,6 @@ export class EwsPackagingComponent implements OnInit {
     'serverInstance',
     'database',
     'openAIName',
-    'tenantIDName', 
-    'clientIDName',
     'managedIdentityName',
     'resourceGroupName',
     'searchServiceName',    
@@ -41,7 +38,6 @@ export class EwsPackagingComponent implements OnInit {
 
  this.ewsPackagingForm = this.fb.group({
   projectName: [{ value: '', disabled: false }, Validators.required],
-  environment: [{ value: '', disabled: false }, Validators.required],
   apiappServiceName: [{ value: '', disabled: false }, Validators.required],
   subscriptionIDName: [{ value: '', disabled: false }, Validators.required],
   subscriptionID: [{ value: '', disabled: false }, Validators.required],
@@ -57,7 +53,6 @@ export class EwsPackagingComponent implements OnInit {
   uiAppServiceName: [{ value: '', disabled: false }, Validators.required],
   keyVaultName: [{ value: '', disabled: false }, Validators.required],
   searchServiceName: [{ value: '', disabled: false }, Validators.required],
-  searchServiceAPIKey: [{ value: '', disabled: false }, Validators.required],
   serverInstance: [{ value: '', disabled: false }, Validators.required],
   database: [{ value: '', disabled: false }, Validators.required],
   sqlUsername: [{ value: '', disabled: false }, Validators.required],
@@ -79,7 +74,6 @@ export class EwsPackagingComponent implements OnInit {
   const lowercaseFields = 
  [ 'apiappServiceName', 
     'uiappServicePlanName',
-    'subscriptionIDName',
     'uiAppServiceName',
     'keyVaultName', 
     'apiappServicePlanName',
@@ -87,8 +81,6 @@ export class EwsPackagingComponent implements OnInit {
     'serverInstance',
     'database',
     'openAIName',
-    'tenantIDName', 
-    'clientIDName',
     'managedIdentityName',
     'resourceGroupName',
     'searchServiceName',    
@@ -103,9 +95,8 @@ export class EwsPackagingComponent implements OnInit {
 
 updateAutoFields(): void {
   const projectName = this.ewsPackagingForm.get('projectName')?.value?.trim();
-  const env = this.ewsPackagingForm.get('environment')?.value?.trim();
 
-  if (projectName && env) {
+  if (projectName) {
     this.ewsPackagingForm.patchValue({
       apiappServiceName: `${projectName}-apiappsvc`.toLowerCase(),
       apiappServicePlanName: `${projectName}-apiappsvcpln`.toLowerCase(),
@@ -117,14 +108,10 @@ updateAutoFields(): void {
       serverInstance : `${projectName}-si`.toLowerCase(),
       database: `${projectName}-db`.toLowerCase(),
       openAIName: `${projectName}-openai`.toLowerCase(),
-      tenantIDName: `${projectName}-tenantid`.toLowerCase(),
-      clientIDName: `${projectName}-clientid`.toLowerCase(),
       managedIdentityName: `${projectName}-mi`.toLowerCase(),
       resourceGroupName: `${projectName}-rg`.toLowerCase(),
-      searchServiceName: `${projectName}-searchsvc`.toLowerCase(),
-      subscriptionIDName: `${projectName}-subid`.toLowerCase(),
-    
-    });
+      searchServiceName: `${projectName}-searchsvc`.toLowerCase(),   
+    }); 
   }
 }
 
