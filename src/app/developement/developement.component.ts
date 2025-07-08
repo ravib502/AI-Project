@@ -74,7 +74,7 @@ hideSuggestionsWithDelay() {
     this.promptText = (document.getElementById('promptText') as HTMLInputElement)?.value || '';
       const selectedPrompt = `${this.selectedTech} - ${this.promptText}`;
 
-    this.reqService.generateRequirements(selectedPrompt,'', false, false).subscribe({
+    this.reqService.generateRequirements(selectedPrompt,'', false, false, false).subscribe({
       next: (res) => {
         this.result = res?.choices?.[0]?.message?.content;
         this.lastGeneratedSolution = this.result;

@@ -7,22 +7,22 @@ import { Observable } from 'rxjs';
 })
 
 export class RequirementService {
-   private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Requirement/'; // Update with your actual API URL
-   
-
+  private apiUrl = 'https://evoke-ai-framework-api-app.azurewebsites.net/api/Requirement/'; // Update with your actual API URL
+  
   constructor(private http: HttpClient) {}
 
- generateRequirements(content: string,selection:string, isRequirements: boolean, isTestCases: boolean): Observable<any> {
-  const endpoint = `${this.apiUrl}GenerateRequirements`;
-  const body = {
-    content,
-    selection,
-    isRequirements,
-    isTestCases
-  };
+  generateRequirements(content: string, selection:string, isRequirements: boolean, isTestCases: boolean, isRFP: boolean): Observable<any> {
+    const endpoint = `${this.apiUrl}GenerateRequirements`;
+    const body = {
+      content,
+      selection,
+      isRequirements,
+      isTestCases,
+      isRFP
+    };
 
-  return this.http.post<any>(endpoint, body, { responseType: 'json' });
-}
+    return this.http.post<any>(endpoint, body, { responseType: 'json' });
+  }
 
   getAzureBlobs(): Observable<any> {
     return this.http.get(`${this.apiUrl}AzureBlobs`);
@@ -39,15 +39,15 @@ export class RequirementService {
     }
     return this.http.post(`${this.apiUrl}UploadDocument`, formData);
   }
-getFileExtension(file: File): string {
-  const name = file.name;
-  const index = name.lastIndexOf('.');
-  return index !== -1 ? name.substring(index + 1).toLowerCase() : '';
-}
+
+  getFileExtension(file: File): string {
+    const name = file.name;
+    const index = name.lastIndexOf('.');
+    return index !== -1 ? name.substring(index + 1).toLowerCase() : '';
+  }
+
   analyzeDocument(blobFileUrl: string): Observable<any> {
     var params = new HttpParams().set('blobFileUrl', blobFileUrl);
     return this.http.post(`${this.apiUrl}AnalyzeDocumentUsingIntelligenceNew`, null, { params });
   }
-
-  
 }
