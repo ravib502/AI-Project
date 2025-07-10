@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, NgZone } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, NgZone, ViewChild } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { RequirementDataService } from '../services/requirement-data.service';
 import { RequirementService } from '../services/requirement.service';
@@ -15,6 +15,8 @@ import { AdminDashboardService } from '../services/admin-dashboard.service';
   styleUrls: ['./requirement-gathering.component.css']
 })
 export class RequirementGatheringComponent {
+  @ViewChild('form') form!: NgForm;
+  
   projects: string[] = [];
   contentTypes: string[] = ['Text', 'Audio', 'Documents'];
   selectedContentTypes: { [key: string]: boolean } = {
@@ -71,6 +73,7 @@ export class RequirementGatheringComponent {
   onContentTypeChange() {
     // You can perform actions based on selectedTypes
     console.log('Selected Content Types:', this.selectedTypes);
+    this.onFormChange();
   }
   useCases: string[] = ['Generate Requirement Document', 'Generate User stories', 'Generate RFP Document'];
   audios: { fileName: string; url: string; isStatic: boolean; isActive: boolean; file: File | null; uploading?: boolean; progress?: number; intervalRef?: any }[] = [
@@ -297,6 +300,10 @@ export class RequirementGatheringComponent {
   }
 
   async submitForm(): Promise<void> {
+    // Validate form before submission
+    if (!this.validateForm()) {
+      return;
+    }
     const selectedUseCase = this.requirementData.selectedUseCase?.[0];
     const uploadedUrls: string[] = [];
 
@@ -497,6 +504,139 @@ export class RequirementGatheringComponent {
     if (!this.selectedTypes) return false;
     const nonTextTypes = this.selectedTypes.filter(type => type === 'Audio' || type === 'Documents');
     return nonTextTypes.length > 1;
+  }
+
+  // Validation methods
+  hasSelectedContentType(): boolean {
+    return Object.values(this.selectedContentTypes).some(selected => selected);
+  }
+
+  hasRequiredFiles(): boolean {
+    if (!this.selectedTypes) return true;
+    
+    // If Audio or Documents are selected, check if files are uploaded
+    if (this.selectedTypes.includes('Audio') && this.audios.length === 0) {
+      return false;
+    }
+    if (this.selectedTypes.includes('Documents') && this.documents.length === 0) {
+      return false;
+    }
+    return true;
+  }
+
+  hasSelectedRequirementSections(): boolean {
+    if (this.requirementData.selectedUseCase?.[0] !== 'Generate Requirement Document') {
+      return true; // Not required for other use cases
+    }
+    
+    const hasFunctional = Object.values(this.selectedFunctional).some(selected => selected);
+    const hasNonFunctional = Object.values(this.selectedNonFunctional).some(selected => selected);
+    const hasProjectContext = Object.values(this.selectedProjectContext).some(selected => selected);
+    const hasTechnical = Object.values(this.selectTechnicalDetails).some(selected => selected);
+    const hasCustom = this.customRequirementEnabled && this.customRequirementText.trim().length > 0;
+    
+    return hasFunctional || hasNonFunctional || hasProjectContext || hasTechnical || hasCustom;
+  }
+
+  validateForm(): boolean {
+    let isValid = true;
+    
+    // Reset previous errors
+    this.selectionError = false;
+    
+    // Validate project name
+    if (!this.requirementData.projectName) {
+      isValid = false;
+    }
+    
+    // Validate output type
+    if (!this.requirementData.selectedUseCase || this.requirementData.selectedUseCase.length === 0) {
+      isValid = false;
+    }
+    
+    // Validate content type selection
+    if (!this.hasSelectedContentType()) {
+      isValid = false;
+    }
+    
+    // Validate text input if Text content type is selected
+    if (this.selectedTypes?.includes('Text') && !this.requirementData.manualInput?.trim()) {
+      isValid = false;
+    }
+    
+    // Validate file uploads if Audio or Documents are selected
+    if (!this.hasRequiredFiles()) {
+      isValid = false;
+    }
+    
+    // Validate requirement sections for document generation
+    if (!this.hasSelectedRequirementSections()) {
+      this.selectionError = true;
+      isValid = false;
+    }
+    
+    return isValid;
+  }
+
+  isFormValidForSubmission(): boolean {
+    // Check basic form validity
+    if (!this.requirementData.projectName || 
+        !this.requirementData.selectedUseCase || 
+        this.requirementData.selectedUseCase.length === 0) {
+      return false;
+    }
+
+    // Check content type selection
+    if (!this.hasSelectedContentType()) {
+      return false;
+    }
+
+    // Check text input if Text is selected
+    if (this.selectedTypes?.includes('Text') && !this.requirementData.manualInput?.trim()) {
+      return false;
+    }
+
+    // Check file uploads if Audio or Documents are selected
+    if (!this.hasRequiredFiles()) {
+      return false;
+    }
+
+    // Check requirement sections for document generation
+    if (!this.hasSelectedRequirementSections()) {
+      return false;
+    }
+
+    return true;
+  }
+
+  getSubmitButtonTitle(): string {
+    if (!this.requirementData.projectName) {
+      return 'Please select a project name';
+    }
+    if (!this.requirementData.selectedUseCase || this.requirementData.selectedUseCase.length === 0) {
+      return 'Please select an output type';
+    }
+    if (!this.hasSelectedContentType()) {
+      return 'Please select at least one content type';
+    }
+    if (this.selectedTypes?.includes('Text') && !this.requirementData.manualInput?.trim()) {
+      return 'Please provide text input';
+    }
+    if (!this.hasRequiredFiles()) {
+      return 'Please upload required files';
+    }
+    if (!this.hasSelectedRequirementSections()) {
+      return 'Please select at least one requirement category';
+    }
+    return 'Submit your requirements';
+  }
+
+  // Clear validation errors when user makes changes
+  onFormChange(): void {
+    if (this.form?.submitted) {
+      // Reset validation state when user starts making changes
+      this.selectionError = false;
+    }
   }
 
 }
