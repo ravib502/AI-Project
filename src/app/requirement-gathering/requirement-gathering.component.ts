@@ -342,11 +342,11 @@ export class RequirementGatheringComponent {
 
       // Build summary text
       const selectedSummary = [ 
-        selectedFunc.length ? ` [Functional] Functional Requirements include ${selectedFunc.join(', ')}` : '',
-        selectedNonFunc.length ? `[NonFunctional] Non-Functional Requirements include ${selectedNonFunc.join(', ')}` : '',
-        selectedContext.length ? `[Context] Project Context includes ${selectedContext.join(', ')}` : '',
-        selectedTech.length ? `[Technical] Technical Details include ${selectedTech.join(', ')}` : '',
-        hasCustomText ? `[Custom] Other Requirements: ${this.customRequirementText.trim()}` : ''
+        selectedFunc.length ? ` [Functional] ${selectedFunc.join(', ')}` : '',
+        selectedNonFunc.length ? `[NonFunctional] ${selectedNonFunc.join(', ')}` : '',
+        selectedContext.length ? `[Context] ${selectedContext.join(', ')}` : '',
+        selectedTech.length ? `[Technical]  ${selectedTech.join(', ')}` : '',
+        hasCustomText ? `[Custom] ${this.customRequirementText.trim()}` : ''
       ].filter(Boolean).join('\n\n');
 
       this.requirementData.selection = `\n\n${selectedSummary}`;
