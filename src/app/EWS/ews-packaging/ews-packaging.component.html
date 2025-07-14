@@ -4,16 +4,11 @@
 
   <form [formGroup]="ewsPackagingForm" (ngSubmit)="submitForm()">
     <div class="row">
+
       <!-- Project Name -->
       <div class="col-md-6 mb-3">
         <label class="form-label">Project Name <span class="text-danger">*</span></label>
-        <input
-          type="text"
-          class="form-control"
-          formControlName="projectName"
-          placeholder="e.g., evoke-AI"
-          (input)="updateAutoFields()"
-        />
+        <input type="text" class="form-control" formControlName="projectName" (input)="updateAutoFields()" />
         <div *ngIf="isFieldInvalid('projectName')" class="text-danger mt-1">
           <small>Project Name is required.</small>
         </div>
@@ -21,53 +16,238 @@
 
       <!-- Environment -->
       <div class="col-md-6 mb-3">
-        <label class="form-label">Environment <span class="text-danger">*</span></label>
-        <select
-          class="form-control"
-          formControlName="environment"
-          (change)="updateAutoFields()"
-        >
+        <label class="form-label">Location <span class="text-danger">*</span></label>
+        <!-- <select class="form-control" formControlName="environment" (change)="updateAutoFields()">
           <option value="" disabled>Select environment</option>
           <option value="dev">Development</option>
           <option value="stg">Staging</option>
           <option value="uat">UAT</option>
           <option value="qa">QA</option>
           <option value="prod">Production</option>
-        </select>
-        <div *ngIf="isFieldInvalid('environment')" class="text-danger mt-1">
-          <small>Environment is required.</small>
+        </select> -->
+         <select class="form-control" formControlName="location" (change)="updateAutoFields()">
+            <option value="" disabled>Select Location</option>
+                  <option value="eastus">East US</option>
+                  <option value="centralus">Central US</option>
+                  <option value="westus">West US</option>
+                  <option value="westus2">West US 2</option>
+                  <option value="westus3">West US 3</option>
+                  <option value="southcentralus">South Central US</option>
+                  <option value="northcentralus">North Central US</option>
+                  <option value="canadacentral">Canada Central</option>
+                  <option value="canadaeast">Canada East</option>
+                  <option value="uksouth">UK South</option>
+                  <option value="ukwest">UK West</option>
+                  <option value="westeurope">West Europe</option>
+                  <option value="northeurope">North Europe</option>
+                  <option value="francecentral">France Central</option>
+                  <option value="germanywestcentral">Germany West Central</option>
+                  <option value="norwayeast">Norway East</option>
+                  <option value="switzerlandnorth">Switzerland North</option>
+                  <option value="southeastasia">Southeast Asia</option>
+                  <option value="eastasia">East Asia</option>
+                  <option value="japaneast">Japan East</option>
+                  <option value="japanwest">Japan West</option>
+                  <option value="australiaeast">Australia East</option>
+                  <option value="australiasoutheast">Australia Southeast</option>
+                  <option value="centralindia">Central India</option>
+                  <option value="southindia">South India</option>
+                  <option value="westindia">West India</option>
+                  <option value="koreacentral">Korea Central</option>
+                  <option value="uaenorth">UAE North</option>
+                  <option value="brazilsouth">Brazil South</option>
+                  <option value="southafricanorth">South Africa North</option>
+                </select>
+        <div *ngIf="isFieldInvalid('location')" class="text-danger mt-1">
+          <small>Location is required.</small>
         </div>
       </div>
 
-      <!-- Other dynamic fields -->
-      <ng-container *ngFor="let field of ewsPackagingForm?.controls | keyvalue">
-        <div
-          class="col-md-6 mb-3"
-          *ngIf="field.key !== 'projectName' && field.key !== 'environment'"
-        >
-          <label class="form-label text-capitalize" [for]="field.key">
-            {{ field.key }}
-            <span class="text-danger">*</span>
-          </label>
-          <input
-            type="text"
-            class="form-control"
-            [formControlName]="field.key"
-            [id]="field.key"
-            [readonly]="readonlyFields.includes(field.key)"
-            [placeholder]="readonlyFields.includes(field.key) ? '' : 'Enter ' + field.key"
-            (input)="enforceLowercase(field.key)"
-          />
-
-          <!-- <div *ngIf="readonlyFields.includes(field.key)" class="form-text text-muted">
-            Auto-generated based on project/environment.
-          </div> -->
-
-          <div *ngIf="isFieldInvalid(field.key)" class="text-danger mt-1">
-            <small>{{ field.key }} is required.</small>
-          </div>
+      <!-- Individual Inputs -->
+      <div class="col-md-6 mb-3">
+        <label class="form-label">API App Service Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="apiappServiceName" (input)="enforceLowercase('apiappServiceName')" />
+        <div *ngIf="isFieldInvalid('apiappServiceName')" class="text-danger mt-1">
+          <small>apiappServiceName is required.</small>
         </div>
-      </ng-container>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Subscription ID Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="subscriptionIDName" (input)="enforceLowercase('subscriptionIDName')" />
+        <div *ngIf="isFieldInvalid('subscriptionIDName')" class="text-danger mt-1">
+          <small>subscriptionIDName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Subscription ID <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="subscriptionID" (input)="enforceLowercase('subscriptionID')" />
+        <div *ngIf="isFieldInvalid('subscriptionID')" class="text-danger mt-1">
+          <small>subscriptionID is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Tenant ID Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="tenantIDName" (input)="enforceLowercase('tenantIDName')" />
+        <div *ngIf="isFieldInvalid('tenantIDName')" class="text-danger mt-1">
+          <small>tenantIDName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Client Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="clientName" />
+        <div *ngIf="isFieldInvalid('clientName')" class="text-danger mt-1">
+          <small>clientName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Client Secret <span class="text-danger">*</span></label>
+        <input type="password" class="form-control" formControlName="clientSecret" />
+        <div *ngIf="isFieldInvalid('clientSecret')" class="text-danger mt-1">
+          <small>clientSecret is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Client ID Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="clientIDName" (input)="enforceLowercase('clientIDName')" />
+        <div *ngIf="isFieldInvalid('clientIDName')" class="text-danger mt-1">
+          <small>clientIDName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Client ID <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="clientID" (input)="enforceLowercase('clientID')" />
+        <div *ngIf="isFieldInvalid('clientID')" class="text-danger mt-1">
+          <small>clientID is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Tenant ID <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="tenantID" (input)="enforceLowercase('tenantID')" />
+        <div *ngIf="isFieldInvalid('tenantID')" class="text-danger mt-1">
+          <small>tenantID is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Managed Identity Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="managedIdentityName" (input)="enforceLowercase('managedIdentityName')" />
+        <div *ngIf="isFieldInvalid('managedIdentityName')" class="text-danger mt-1">
+          <small>managedIdentityName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">API App Service Plan Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="apiappServicePlanName" (input)="enforceLowercase('apiappServicePlanName')" />
+        <div *ngIf="isFieldInvalid('apiappServicePlanName')" class="text-danger mt-1">
+          <small>apiappServicePlanName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">UI App Service Plan Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="uiappServicePlanName" (input)="enforceLowercase('uiappServicePlanName')" />
+        <div *ngIf="isFieldInvalid('uiappServicePlanName')" class="text-danger mt-1">
+          <small>uiappServicePlanName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">UI App Service Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="uiAppServiceName" (input)="enforceLowercase('uiAppServiceName')" />
+        <div *ngIf="isFieldInvalid('uiAppServiceName')" class="text-danger mt-1">
+          <small>uiAppServiceName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Key Vault Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="keyVaultName" (input)="enforceLowercase('keyVaultName')" />
+        <div *ngIf="isFieldInvalid('keyVaultName')" class="text-danger mt-1">
+          <small>keyVaultName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Search Service Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="searchServiceName" />
+        <div *ngIf="isFieldInvalid('searchServiceName')" class="text-danger mt-1">
+          <small>searchServiceName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Server Instance <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="serverInstance" />
+        <div *ngIf="isFieldInvalid('serverInstance')" class="text-danger mt-1">
+          <small>serverInstance is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Database <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="database" />
+        <div *ngIf="isFieldInvalid('database')" class="text-danger mt-1">
+          <small>database is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">SQL Username <span class="text-danger">*</span></label>
+        <input type="text" class="form-control"  formControlName="sqlUsername" />
+        <div *ngIf="isFieldInvalid('sqlUsername')" class="text-danger mt-1">
+          <small>sqlUsername is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">SQL Password <span class="text-danger">*</span></label>
+        <input type="password" class="form-control" formControlName="sqlPassword" />
+        <div *ngIf="isFieldInvalid('sqlPassword')" class="text-danger mt-1">
+          <small>sqlPassword is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Resource Group Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="resourceGroupName" (input)="enforceLowercase('resourceGroupName')" />
+        <div *ngIf="isFieldInvalid('resourceGroupName')" class="text-danger mt-1">
+          <small>resourceGroupName is required.</small>
+        </div>
+      </div>
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Storage Account Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="storageAccountName" (input)="enforceLowercase('storageAccountName')" />
+        <div *ngIf="isFieldInvalid('storageAccountName')" class="text-danger mt-1">
+          <small>storageAccountName is required.</small>
+        </div>
+      </div>
+
+      <!-- <div class="col-md-6 mb-3">
+        <label class="form-label">Location <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" formControlName="location" />
+        <div *ngIf="isFieldInvalid('location')" class="text-danger mt-1">
+          <small>location is required.</small>
+        </div>
+      </div> -->
+
+      <div class="col-md-6 mb-3">
+        <label class="form-label">OpenAI Name <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" readonly formControlName="openAIName" />
+        <div *ngIf="isFieldInvalid('openAIName')" class="text-danger mt-1">
+          <small>openAIName is required.</small>
+        </div>
+      </div>
+
     </div>
 
     <div class="text-center mt-4">

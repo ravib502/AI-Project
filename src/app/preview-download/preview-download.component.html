@@ -118,9 +118,13 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="modal-footer">
-                            <button class="btn btn-primary" (click)="confirmComparison()">Confirm & Continue</button>
-                        </div>
+                   <div class="modal-footer d-flex justify-content-between align-items-center">
+    <div class="text-start d-flex align-items-center">
+        <i class="bi bi-record-circle me-2 text-primary"></i>
+        Similarity Score: {{ this.similarityScore }}
+    </div>
+    <button class="btn btn-primary" (click)="confirmComparison()">Confirm & Continue</button>
+</div>
                     </div>
                 </div>
             </div>

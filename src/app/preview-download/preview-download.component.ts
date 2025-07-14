@@ -47,6 +47,7 @@ export class PreviewDownloadComponent implements OnInit {
   currentAnalyzedFile: string = '';
   currentAnalyzedFileIndex: number = -1;
   selection : string = '';
+  similarityScore: number = 0;
   reportFileName: string = '';
 
   constructor(
@@ -114,14 +115,15 @@ export class PreviewDownloadComponent implements OnInit {
     this.requirementService.generateRequirements(input,this.selection, isRequirements, isTestCases, isRFP).subscribe({
        next: (response: any) => {
     let contentList: string[] = [];
+    this.similarityScore = response?.SimilarityScore || 0;
 
     // If it's an array (multi-prompt case)
-    if (Array.isArray(response)) {
-      contentList = response.map(r => r?.choices?.[0]?.message?.content ?? '');
+    if (Array.isArray(response.GeneratedHtml)) {
+        contentList = response.GeneratedHtml.map((r: any) => r?.choices?.[0]?.message?.content ?? '');
     }
     // If it's a single object (single-prompt case)
-    else if (response?.choices?.[0]?.message?.content) {
-      contentList = [response.choices[0].message.content];
+    else if (response?.GeneratedHtml?.choices?.[0]?.message?.content) {
+      contentList = [response?.GeneratedHtml.choices[0].message.content];
     }
 
     // Join with separator or customize display logic
@@ -350,14 +352,15 @@ async analyzeAllDocuments() {
     this.requirementService.generateRequirements(combinedInput, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
        next: (response: any) => {
     let contentList: string[] = [];
+    this.similarityScore = response?.SimilarityScore || 0;
 
     // If it's an array (multi-prompt case)
-    if (Array.isArray(response)) {
-      contentList = response.map(r => r?.choices?.[0]?.message?.content ?? '');
+  if (Array.isArray(response.GeneratedHtml)) {
+        contentList = response.GeneratedHtml.map((r:any) => r?.choices?.[0]?.message?.content ?? '');
     }
     // If it's a single object (single-prompt case)
-    else if (response?.choices?.[0]?.message?.content) {
-      contentList = [response.choices[0].message.content];
+    else if (response?.GeneratedHtml.choices?.[0]?.message?.content) {
+      contentList = [response.GeneratedHtml.choices[0].message.content];
     }
 
     // Join with separator or customize display logic
@@ -498,14 +501,15 @@ async analyzeSingleDocument(blobUrl: string) {
       this.requirementService.generateRequirements(content, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
   next: (response: any) => {
     let contentList: string[] = [];
+    this.similarityScore = response?.SimilarityScore || 0;
 
     // If it's an array (multi-prompt case)
-    if (Array.isArray(response)) {
-      contentList = response.map(r => r?.choices?.[0]?.message?.content ?? '');
+    if (Array.isArray(response.GeneratedHtml)) {
+      contentList = response.GeneratedHtml.map((r:any) => r?.choices?.[0]?.message?.content ?? '');
     }
     // If it's a single object (single-prompt case)
-    else if (response?.choices?.[0]?.message?.content) {
-      contentList = [response.choices[0].message.content];
+    else if (response?.GeneratedHtml.choices?.[0]?.message?.content) {
+      contentList = [response.GeneratedHtml.choices[0].message.content];
     }
 
     // Join with separator or customize display logic

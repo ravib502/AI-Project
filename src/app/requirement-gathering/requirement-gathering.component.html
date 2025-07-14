@@ -6,28 +6,110 @@
   <div class="main-layout">
     <div class="form-card">
       <h2>Add Details</h2>
-      <form #form="ngForm" (ngSubmit)="submitForm()" [ngClass]="{ 'was-validated': form.submitted }">
+      <form #form="ngForm" (ngSubmit)="submitForm()" [ngClass]="{ 'was-validated': form.submitted }" novalidate>
 
         <div class="form-group mt-2">
-          <label for="projectName" class="form-label">Project Name</label>
-          <select id="projectName" class="form-control" [(ngModel)]="requirementData.projectName" name="projectName">
-            <option *ngFor="let project of projects" [value]="project">{{ project }}</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label">Content Type</label>
-          <div class="form-check" *ngFor="let type of contentTypes">
-            <input type="checkbox" class="form-check-input" [id]="type" [(ngModel)]="selectedContentTypes[type]"
-              name="contentType_{{ type }}" (change)="onContentTypeChange()" />
-            <label class="form-check-label" [for]="type">{{ type }}</label>
+          <div class="row">
+            <div class="col-md-6">
+              <label for="projectName" class="form-label">Project Name<span class="required-star">*</span></label>
+              <select id="projectName" 
+                      class="form-control" 
+                      [(ngModel)]="requirementData.projectName"
+                      name="projectName"
+                      required
+                      (change)="onFormChange()"
+                      #projectNameControl="ngModel">
+                <option value="" disabled>Select a project</option>
+                <option *ngFor="let project of projects" [value]="project">{{ project }}</option>
+              </select>
+              <div class="error-message" *ngIf="projectNameControl.invalid && (projectNameControl.dirty || projectNameControl.touched || form.submitted)">
+                <div *ngIf="projectNameControl.errors?.['required']">
+                  Please select a project name.
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Choose Output Type<span class="required-star">*</span></label>
+              <select class="form-control" 
+                      [(ngModel)]="requirementData.selectedUseCase" 
+                      name="selectedUseCase"
+                      (change)="onUseCaseChange($event); onFormChange()" 
+                      title="Select output type"
+                      required
+                      #useCaseControl="ngModel">
+                <option value="" disabled>Select output type</option>
+                <option *ngFor="let useCase of useCases" [value]="useCase">{{ useCase }}</option>
+              </select>
+              <div class="error-message" *ngIf="useCaseControl.invalid && (useCaseControl.dirty || useCaseControl.touched || form.submitted)">
+                <div *ngIf="useCaseControl.errors?.['required']">
+                  Please select an output type.
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-
+   <div class="form-group mt-2">
+      <label class="form-label">Choose Content Type<span class="required-star">*</span></label>
+          <div class="content-options" role="group" aria-labelledby="content-section-title">
+            <div class="content-option" *ngFor="let type of contentTypes">
+              <input type="checkbox" 
+                     class="content-checkbox" 
+                     [id]="'content-' + type"
+                     [(ngModel)]="selectedContentTypes[type]" 
+                     name="contentType_{{ type }}"
+                     (change)="onContentTypeChange()" />
+              <label class="content-label" [for]="'content-' + type">
+                <div class="content-icon">
+                  <span *ngIf="type === 'Text'">✏️</span>
+                  <span *ngIf="type === 'Audio'">🎤</span>
+                  <span *ngIf="type === 'Documents'">📄</span>
+                </div>
+                <div class="content-info">
+                  <span class="content-name">{{ type }}</span>
+                </div>
+                <div class="content-check">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M13.5 4.5L6 12L2.5 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                      stroke-linejoin="round" />
+                  </svg>
+                </div>
+              </label>
+            </div>
+          </div>
+          <div class="error-message" *ngIf="!hasSelectedContentType() && (form.submitted)">
+            Please select at least one content type.
+          </div>
+        </div>
+        <div *ngIf="selectedTypes?.includes('Text')" class="form-group mt-2">
+          <label for="manualInput" class="form-label">Write Context<span class="required-star">*</span></label>
+          <div class="input-group">
+            <textarea id="manualInput" 
+                      class="form-control" 
+                      [(ngModel)]="requirementData.manualInput" 
+                      name="manualInput"
+                      rows="3" 
+                      placeholder="Enter your input" 
+                      required 
+                      (input)="onFormChange()"
+                      #manualInputTextareaControl="ngModel"></textarea>
+            <button class="btn btn-outline-secondary" 
+                    type="button" 
+                    (click)="startListening()"
+                    title="Start voice input">
+              <i class="bi bi-mic"></i>
+            </button>
+          </div>
+          <div class="error-message"
+            *ngIf="manualInputTextareaControl.invalid && (manualInputTextareaControl.dirty || manualInputTextareaControl.touched || form.submitted)">
+            <div *ngIf="manualInputTextareaControl.errors?.['required']">
+              Please provide your project requirements and context.
+            </div>
+          </div>
+        </div>
         <div class="upload-section-margin"
           *ngIf="selectedTypes?.includes('Audio') || selectedTypes?.includes('Documents')">
           <div class="upload-section mt-4">
-            <label class="form-label">Upload Files:</label>
+            <label class="form-label">Upload Files:<span class="required-star">*</span></label>
             <!-- Unified Dropzone -->
             <div class="upload-dropzone" (drop)="onUnifiedFileDrop($event)" (dragover)="onDragOver($event)"
               (dragleave)="onDragLeave($event)">
@@ -37,12 +119,22 @@
                   stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg><br>
               Drag & drop files here or <span class="upload-link" (click)="unifiedFileInput.click()">browse</span>
-                <div class="text-muted upload-accept-info">
+              <div class="text-muted upload-accept-info">
                 Accepted formats:
                 <b>{{ getUnifiedAcceptTypes()}}</b>
-                </div>
+              </div>
               <input #unifiedFileInput type="file" [attr.accept]="getUnifiedAcceptTypes()"
                 (change)="onUnifiedUploadSelected($event)" multiple hidden>
+            </div>
+            
+            <!-- File Upload Validation Error -->
+            <div class="error-message" *ngIf="!hasRequiredFiles() && form.submitted">
+              <div *ngIf="selectedTypes?.includes('Audio') && audios.length === 0">
+                Please upload at least one audio file.
+              </div>
+              <div *ngIf="selectedTypes?.includes('Documents') && documents.length === 0">
+                Please upload at least one document.
+              </div>
             </div>
 
             <!-- Uploaded Files List (Documents & Audio) -->
@@ -65,14 +157,6 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="form-group mt-2">
-          <label class="form-label">Choose Output Type<span class="required-star">*</span></label>
-          <select class="form-control" [(ngModel)]="requirementData.selectedUseCase" name="selectedUseCase"
-            (change)="onUseCaseChange($event)" title="Select output type">
-            <option *ngFor="let useCase of useCases" [value]="useCase">{{ useCase }}</option>
-          </select>
         </div>
 
         <div *ngIf="requirementData.selectedUseCase?.[0] === 'Generate Requirement Document'" class="form-group mt-3">
@@ -144,33 +228,30 @@
               </div>
 
             </div>
-            <div class="text-danger mt-2" *ngIf="selectionError">
-              Please select at least one requirement type (functional or non-functional).
+            <div class="error-message mt-2" *ngIf="selectionError || (!hasSelectedRequirementSections() && form.submitted)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                <path d="M7.002 11a1 1 0 1 1 2 0 1 1 0 0 1-2 0zM7.1 4.995a.905.905 0 1 1 1.8 0l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 4.995z"/>
+              </svg>
+              Please select at least one requirement category to generate your document.
             </div>
           </div>
         </div>
-        <div *ngIf="selectedTypes?.includes('Text')" class="form-group mt-2">
-          <label for="manualInput" class="form-label">Write Context</label>
-          <div class="input-group">
-            <textarea id="manualInput" class="form-control" [(ngModel)]="requirementData.manualInput" name="manualInput"
-              rows="3" placeholder="Enter your input" required #manualInputTextareaControl="ngModel"></textarea>
-            <button class="btn btn-outline-secondary" type="button" (click)="startListening()" title="Start voice input">
-              <i class="bi bi-mic"></i>
-            </button>
-          </div>
-          <div
-            *ngIf="manualInputTextareaControl.invalid && (manualInputTextareaControl.dirty || manualInputTextareaControl.touched)">
-            <div *ngIf="manualInputTextareaControl.errors?.['required']" class="error-message">
-              Provide input value is required.
-            </div>
-          </div>
-        </div>
+
         <div class="button-group button-group-margin">
           <button type="button" class="btn-cancel" (click)="redirectToHome()">Cancel</button>
-          <button type="submit" [disabled]="form.invalid" class="btn-submit">Submit</button>
+          <button type="submit" 
+                  [disabled]="form.invalid || !isFormValidForSubmission()" 
+                  class="btn-submit"
+                  [title]="getSubmitButtonTitle()">
+            <span *ngIf="!form.pending">Submit</span>
+            <span *ngIf="form.pending">
+              <i class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></i>
+              Processing...
+            </span>
+          </button>
         </div>
       </form>
     </div>
   </div>
 </div>
-
