@@ -48,6 +48,7 @@ export class PreviewDownloadComponent implements OnInit {
   currentAnalyzedFileIndex: number = -1;
   selection : string = '';
   similarityScore: number = 0;
+  reportFileName: string = '';
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -484,14 +485,17 @@ async analyzeSingleDocument(blobUrl: string) {
     this.currentAnalyzedFile = blobUrl;
     this.currentAnalyzedFileIndex = idx;
     this.showComparisonModal = true;
-
+    
     if (content) {
       if(isRequirementDoc && !isRFPDoc) {
         this.loadingText = `Generating requirement document for ${fileName}...`;
+        this.reportFileName = 'Requirements Document';
       } else if (!isRequirementDoc && !isRFPDoc) {
         this.loadingText = `Generating user stories document for ${fileName}...`;
+        this.reportFileName = 'User Stories Document';
       } else if (!isRequirementDoc && isRFPDoc) {
         this.loadingText = `Generating RFP document for ${fileName}...`;
+        this.reportFileName = 'RFP Document';
       }
 
       this.requirementService.generateRequirements(content, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
@@ -574,7 +578,22 @@ async analyzeSingleDocument(blobUrl: string) {
       const tempDiv = document.createElement('div');
       tempDiv.innerHTML = this.messageContent;
       
-      let titleText = 'Requirements Document';
+      let titleText = '';
+
+      if (this.selectedUseCase?.includes('Generate Test Cases for Use Case')) {
+        titleText = 'Test Cases Document';
+        this.reportFileName = 'Test Cases Document';
+      } else if (this.selectedUseCase?.includes('Generate Requirement Document')) {
+        titleText = 'Requirements Document';
+        this.reportFileName = 'Requirements Document';
+      } else if (this.selectedUseCase?.includes('Generate User stories')) {
+        titleText = 'User Stories Document';
+        this.reportFileName = 'User Stories Document';
+      } else if (this.selectedUseCase?.includes('Generate RFP Document')) {
+        titleText = 'RFP Document';
+        this.reportFileName = 'RFP Document';
+      }
+
       let remainingContent = this.messageContent;
       
       // Try to extract title from first heading
@@ -968,7 +987,7 @@ async analyzeSingleDocument(blobUrl: string) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'Requirements_Document.docx';
+      a.download = `${this.reportFileName.replace(' ', '_')}.docx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1193,8 +1212,23 @@ async analyzeSingleDocument(blobUrl: string) {
     // Extract title from content (assume first h1 or h2 is the title)
     const tempContentDiv = document.createElement('div');
     tempContentDiv.innerHTML = contentHtml;
+
+    let titleText = '';
     
-    let titleText = 'Requirements Document';
+    if (this.selectedUseCase?.includes('Generate Test Cases for Use Case')) {
+      titleText = 'Test Cases Document';
+      this.reportFileName = 'Test Cases Document';
+    } else if (this.selectedUseCase?.includes('Generate Requirement Document')) {
+      titleText = 'Requirements Document';
+      this.reportFileName = 'Requirements Document';
+    } else if (this.selectedUseCase?.includes('Generate User stories')) {
+      titleText = 'User Stories Document';
+      this.reportFileName = 'User Stories Document';
+    } else if (this.selectedUseCase?.includes('Generate RFP Document')) {
+      titleText = 'RFP Document';
+      this.reportFileName = 'RFP Document';
+    }
+
     let remainingContent = contentHtml;
     
     // Try to extract title from first heading
@@ -1249,7 +1283,7 @@ async analyzeSingleDocument(blobUrl: string) {
     import('html2pdf.js').then((html2pdf) => {
       const opt = {
         margin: [0.8, 0.5, 0.8, 0.5], // top, left, bottom, right
-        filename: 'Requirements_Document.pdf',
+        filename:  `${this.reportFileName.replace(' ', '_')}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
         html2canvas: { 
           scale: 2,
