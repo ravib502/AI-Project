@@ -74,7 +74,7 @@
 
       <div class="col-md-6 mb-3">
         <label class="form-label">Client Secret <span class="text-danger">*</span></label>
-        <input type="password" class="form-control" formControlName="clientSecret" />
+        <input type="password" class="form-control" formControlName="clientSecret"/>
         <div *ngIf="isFieldInvalid('clientSecret')" class="text-danger mt-1">
           <small>clientSecret is required.</small>
         </div>
@@ -147,7 +147,7 @@
 
       <div class="col-md-6 mb-3">
         <label class="form-label">Database <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" readonly formControlName="database" />
+        <input type="text" class="form-control" readonly formControlName="database"  />
         <div *ngIf="isFieldInvalid('database')" class="text-danger mt-1">
           <small>database is required.</small>
         </div>
@@ -155,7 +155,7 @@
 
       <div class="col-md-6 mb-3">
         <label class="form-label">SQL Username <span class="text-danger">*</span></label>
-        <input type="text" class="form-control"  formControlName="sqlUsername" />
+        <input type="text" class="form-control"  formControlName="sqlUsername"	/>
         <div *ngIf="isFieldInvalid('sqlUsername')" class="text-danger mt-1">
           <small>sqlUsername is required.</small>
         </div>
