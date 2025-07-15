@@ -29,25 +29,19 @@ export class EwsPackagingComponent implements OnInit {
     'serverInstance',
     'database',
     'openAIName',
-    'managedIdentityName',
     'resourceGroupName',
     'searchServiceName',    
   ];
 
   ngOnInit(): void {
 
- this.ewsPackagingForm = this.fb.group({
+this.ewsPackagingForm = this.fb.group({
   projectName: [{ value: '', disabled: false }, Validators.required],
   apiappServiceName: [{ value: '', disabled: false }, Validators.required],
-  subscriptionIDName: [{ value: '', disabled: false }, Validators.required],
   subscriptionID: [{ value: '', disabled: false }, Validators.required],
-  tenantIDName: [{ value: '', disabled: false }, Validators.required],
-  clientName: [{ value: '', disabled: false }, Validators.required],
   clientSecret: [{ value: '', disabled: false }, Validators.required],
-  clientIDName: [{ value: '', disabled: false }, Validators.required],
   clientID: [{ value: '', disabled: false }, Validators.required],
   tenantID: [{ value: '', disabled: false }, Validators.required],
-  managedIdentityName: [{ value: '', disabled: false }, Validators.required],
   apiappServicePlanName: [{ value: '', disabled: false }, Validators.required],
   uiappServicePlanName: [{ value: '', disabled: false }, Validators.required],
   uiAppServiceName: [{ value: '', disabled: false }, Validators.required],
@@ -81,7 +75,6 @@ export class EwsPackagingComponent implements OnInit {
     'serverInstance',
     'database',
     'openAIName',
-    'managedIdentityName',
     'resourceGroupName',
     'searchServiceName',    
   ];
@@ -103,12 +96,11 @@ updateAutoFields(): void {
       uiappServicePlanName: `${projectName}-uiappsvcpln`.toLowerCase(),
       uiAppServiceName: `${projectName}-uiappsvc`.toLowerCase(),
       keyVaultName: `${projectName}-kv`.toLowerCase(),
-      storageAccountName: `${projectName}-sa`.toLowerCase(),
+      storageAccountName: `${projectName}sa`.toLowerCase(),
       appServicePlanName: `${projectName}-asp`.toLowerCase(),
       serverInstance : `${projectName}-si`.toLowerCase(),
       database: `${projectName}-db`.toLowerCase(),
       openAIName: `${projectName}-openai`.toLowerCase(),
-      managedIdentityName: `${projectName}-mi`.toLowerCase(),
       resourceGroupName: `${projectName}-rg`.toLowerCase(),
       searchServiceName: `${projectName}-searchsvc`.toLowerCase(),   
     }); 
