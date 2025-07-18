@@ -18,7 +18,7 @@ declare const Prism: any;
 @Component({
   selector: 'app-preview-download',
   standalone: true,
-  imports: [CommonModule, StripHtmlPipe,LoaderComponent],
+  imports: [CommonModule, StripHtmlPipe, LoaderComponent],
   templateUrl: './preview-download.component.html',
   styleUrls: ['./preview-download.component.css']
 })
@@ -46,7 +46,7 @@ export class PreviewDownloadComponent implements OnInit {
   isLoading: boolean = false;
   currentAnalyzedFile: string = '';
   currentAnalyzedFileIndex: number = -1;
-  selection : string = '';
+  selection: string = '';
   similarityScore: number = 0;
   reportFileName: string = '';
 
@@ -112,23 +112,23 @@ export class PreviewDownloadComponent implements OnInit {
     this.currentAnalyzedFile = '';
     this.currentAnalyzedFileIndex = -1;
     this.showComparisonModal = true;
-    this.requirementService.generateRequirements(input,this.selection, isRequirements, isTestCases, isRFP).subscribe({
-       next: (response: any) => {
-    let contentList: string[] = [];
-    this.similarityScore = response?.SimilarityScore || 0;
+    this.requirementService.generateRequirements(input, this.selection, isRequirements, isTestCases, isRFP).subscribe({
+      next: (response: any) => {
+        let contentList: string[] = [];
+        this.similarityScore = response?.SimilarityScore || 0;
 
-    // If it's an array (multi-prompt case)
-    if (Array.isArray(response.GeneratedHtml)) {
-        contentList = response.GeneratedHtml.map((r: any) => r?.choices?.[0]?.message?.content ?? '');
-    }
-    // If it's a single object (single-prompt case)
-    else if (response?.GeneratedHtml?.choices?.[0]?.message?.content) {
-      contentList = [response?.GeneratedHtml.choices[0].message.content];
-    }
+        // If it's an array (multi-prompt case)
+        if (Array.isArray(response.GeneratedHtml)) {
+          contentList = response.GeneratedHtml.map((r: any) => r?.choices?.[0]?.message?.content ?? '');
+        }
+        // If it's a single object (single-prompt case)
+        else if (response?.GeneratedHtml?.choices?.[0]?.message?.content) {
+          contentList = [response?.GeneratedHtml.choices[0].message.content];
+        }
 
-    // Join with separator or customize display logic
-    const rawMessage = contentList.join('<hr/>');
-                if (this.isautomated) {
+        // Join with separator or customize display logic
+        const rawMessage = contentList.join('<hr/>');
+        if (this.isautomated) {
 
           this.result = rawMessage;
 
@@ -137,10 +137,10 @@ export class PreviewDownloadComponent implements OnInit {
 
         }
         else {
-        const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
-        this.apiResponseForComparison = cleanMessage;
-        this.messageContent = cleanMessage;
-        const previewHTML = `
+          const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+          this.apiResponseForComparison = cleanMessage;
+          this.messageContent = cleanMessage;
+          const previewHTML = `
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -267,46 +267,46 @@ export class PreviewDownloadComponent implements OnInit {
     return this.sanitizer.bypassSecurityTrustHtml(enhancedHtml);
   }
 
-async analyzeAllDocuments() {
-  try {
-    this.isLoaded = false;
-    this.isLoading = true;
-    this.loadingText = 'Starting analysis...';
+  async analyzeAllDocuments() {
+    try {
+      this.isLoaded = false;
+      this.isLoading = true;
+      this.loadingText = 'Starting analysis...';
 
-    const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
-    const isRFPDoc = this.selectedUseCase.includes('Generate RFP Document');
+      const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+      const isRFPDoc = this.selectedUseCase.includes('Generate RFP Document');
 
-    const allContents: string[] = [];
+      const allContents: string[] = [];
 
-    for (let i = 0; i < this.blobUrls.length; i++) {
-      const blobUrl = this.blobUrls[i];
-      const fileName = blobUrl.split('/').pop() || `File ${i + 1}`;
-      const fileExtension = this.getFileExtension(blobUrl);
+      for (let i = 0; i < this.blobUrls.length; i++) {
+        const blobUrl = this.blobUrls[i];
+        const fileName = blobUrl.split('/').pop() || `File ${i + 1}`;
+        const fileExtension = this.getFileExtension(blobUrl);
 
-      this.loadingText = `Analyzing ${fileName} (${i + 1} of ${this.blobUrls.length})...`;
+        this.loadingText = `Analyzing ${fileName} (${i + 1} of ${this.blobUrls.length})...`;
 
-      let content: string = '';
-      let analyzedContent: string = '';
+        let content: string = '';
+        let analyzedContent: string = '';
 
-      switch (fileExtension) {
-        case 'wav':
-        case 'mp3':
-          this.loadingText = `Extracting audio content from ${fileName}...`;
-          content = this.documentText || '';
-          analyzedContent = content;
-          break;
+        switch (fileExtension) {
+          case 'wav':
+          case 'mp3':
+            this.loadingText = `Extracting audio content from ${fileName}...`;
+            content = this.documentText || '';
+            analyzedContent = content;
+            break;
 
-        case 'txt':
-          this.loadingText = `Reading text from ${fileName}...`;
-          content = this.textContent || '';
-          analyzedContent = content;
-          break;
+          case 'txt':
+            this.loadingText = `Reading text from ${fileName}...`;
+            content = this.textContent || '';
+            analyzedContent = content;
+            break;
 
-        case 'docx':
-        case 'pdf':
-          this.loadingText = `Starting ${fileName} analysis...`;
-          const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-          let extractedContent = '';
+          case 'docx':
+          case 'pdf':
+            this.loadingText = `Starting ${fileName} analysis...`;
+            const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+            let extractedContent = '';
 
           if (Array.isArray(message)) {
             extractedContent = message
@@ -320,18 +320,18 @@ async analyzeAllDocuments() {
             extractedContent = JSON.stringify(message);
           }
 
-          content = extractedContent || '';
-          analyzedContent = content;
-          break;
+            content = extractedContent || '';
+            analyzedContent = content;
+            break;
 
-        default:
-          console.warn(`Unsupported file extension: ${fileExtension}`);
-          continue;
+          default:
+            console.warn(`Unsupported file extension: ${fileExtension}`);
+            continue;
+        }
+
+        this.analyzedContents[i] = analyzedContent;
+        allContents.push(content);
       }
-
-      this.analyzedContents[i] = analyzedContent;
-      allContents.push(content);
-    }
 
     // Combine and append manual input
     this.loadingText = 'Finalizing input and preparing requirement document...';
@@ -339,37 +339,37 @@ async analyzeAllDocuments() {
     this.userInputForComparison = combinedInput;
       this.currentAnalyzedFile = '';
       this.currentAnalyzedFileIndex = -1;
-    this.showComparisonModal = true;
+      this.showComparisonModal = true;
 
-    if(isRequirementDoc && !isRFPDoc) {
-      this.loadingText = `Generating requirement document...`;
-    } else if (!isRequirementDoc && !isRFPDoc) {
-      this.loadingText = `Generating user stories document...`;
-    } else if (!isRequirementDoc && isRFPDoc) {
-      this.loadingText = `Generating RFP document...`;
-    }
+      if (isRequirementDoc && !isRFPDoc) {
+        this.loadingText = `Generating requirement document...`;
+      } else if (!isRequirementDoc && !isRFPDoc) {
+        this.loadingText = `Generating user stories document...`;
+      } else if (!isRequirementDoc && isRFPDoc) {
+        this.loadingText = `Generating RFP document...`;
+      }
 
-    this.requirementService.generateRequirements(combinedInput, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
-       next: (response: any) => {
-    let contentList: string[] = [];
-    this.similarityScore = response?.SimilarityScore || 0;
+      this.requirementService.generateRequirements(combinedInput, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
+        next: (response: any) => {
+          let contentList: string[] = [];
+          this.similarityScore = response?.SimilarityScore || 0;
 
-    // If it's an array (multi-prompt case)
-  if (Array.isArray(response.GeneratedHtml)) {
-        contentList = response.GeneratedHtml.map((r:any) => r?.choices?.[0]?.message?.content ?? '');
-    }
-    // If it's a single object (single-prompt case)
-    else if (response?.GeneratedHtml.choices?.[0]?.message?.content) {
-      contentList = [response.GeneratedHtml.choices[0].message.content];
-    }
+          // If it's an array (multi-prompt case)
+          if (Array.isArray(response.GeneratedHtml)) {
+            contentList = response.GeneratedHtml.map((r: any) => r?.choices?.[0]?.message?.content ?? '');
+          }
+          // If it's a single object (single-prompt case)
+          else if (response?.GeneratedHtml.choices?.[0]?.message?.content) {
+            contentList = [response.GeneratedHtml.choices[0].message.content];
+          }
 
-    // Join with separator or customize display logic
-    const rawMessage = contentList.join('<hr/>');
-        const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
-        this.apiResponseForComparison = cleanMessage;
-        this.messageContent = cleanMessage;
+          // Join with separator or customize display logic
+          const rawMessage = contentList.join('<hr/>');
+          const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+          this.apiResponseForComparison = cleanMessage;
+          this.messageContent = cleanMessage;
 
-        const fullHtml = `
+          const fullHtml = `
           <!DOCTYPE html>
           <html>
           <head>
@@ -387,138 +387,138 @@ async analyzeAllDocuments() {
           </html>
         `;
 
-        const blob = new Blob([fullHtml], { type: 'text/html' });
-        const url = URL.createObjectURL(blob);
+          const blob = new Blob([fullHtml], { type: 'text/html' });
+          const url = URL.createObjectURL(blob);
 
-        this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-        this.isDocumentsPreview = false;
-        this.isLoaded = true;
-        this.isLoading = false;
-        this.loadingText = '';
-      },
-      error: (error) => {
-        console.error('Error generating combined requirements:', error);
-        this.isLoaded = true;
-        this.isLoading = false;
-        this.loadingText = 'Error generating requirement document.';
+          this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+          this.isDocumentsPreview = false;
+          this.isLoaded = true;
+          this.isLoading = false;
+          this.loadingText = '';
+        },
+        error: (error) => {
+          console.error('Error generating combined requirements:', error);
+          this.isLoaded = true;
+          this.isLoading = false;
+          this.loadingText = 'Error generating requirement document.';
+        }
+      });
+
+    } catch (error) {
+      console.error('Error analyzing all documents:', error);
+      this.isLoaded = true;
+      this.isLoading = false;
+      this.loadingText = 'Error analyzing documents.';
+    }
+  }
+
+  async analyzeSingleDocument(blobUrl: string) {
+    if (!blobUrl) {
+      console.error('Blob URL is required to analyze the document.');
+      this.loadingText = 'No document selected for analysis.';
+      return;
+    }
+
+    try {
+      this.isLoaded = false;
+      this.isLoading = true;
+      const fileName = blobUrl.split('/').pop() || 'Selected file';
+      const fileExtension = this.getFileExtension(blobUrl);
+      let content: string = '';
+      let analyzedContent: string = '';
+
+      this.loadingText = `Analyzing ${fileName} (${fileExtension.toUpperCase()})...`;
+
+      switch (fileExtension) {
+        case 'wav':
+        case 'mp3':
+          this.loadingText = `Extracting audio content from ${fileName}...`;
+          content = this.documentText || '';
+          analyzedContent = content;
+          break;
+
+        case 'txt':
+          this.loadingText = `Reading text content from ${fileName}...`;
+          content = this.textContent || '';
+          analyzedContent = content;
+          break;
+
+        case 'docx':
+        case 'pdf':
+          this.loadingText = `Starting ${fileName} document analysis...`;
+          const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
+          let extractedContent = '';
+
+          if (Array.isArray(message)) {
+            extractedContent = message
+              .map(section =>
+                section?.sentences?.map((s: any) => s.content).join(' ')
+              )
+              .join('\n\n');
+          } else if (message && typeof message === 'object' && 'content' in message) {
+            extractedContent = message.content || '';
+          } else {
+            extractedContent = JSON.stringify(message);
+          }
+
+          content = extractedContent + '\n\nand\n\n' + this.requirementData.manualInput || '';
+          analyzedContent = content;
+          break;
+
+        default:
+          console.warn(`Unsupported file extension: ${fileExtension}`);
+          this.loadingText = `Unsupported file type: ${fileExtension}`;
+          this.isLoaded = true;
+          this.isLoading = false;
+          return;
       }
-    });
 
-  } catch (error) {
-    console.error('Error analyzing all documents:', error);
-    this.isLoaded = true;
-    this.isLoading = false;
-    this.loadingText = 'Error analyzing documents.';
-  }
-}
+      // Store analyzed content by index
+      const idx = this.blobUrls.indexOf(blobUrl);
+      if (idx !== -1) {
+        this.analyzedContents[idx] = analyzedContent;
+      }
 
-async analyzeSingleDocument(blobUrl: string) {
-  if (!blobUrl) {
-    console.error('Blob URL is required to analyze the document.');
-    this.loadingText = 'No document selected for analysis.';
-    return;
-  }
+      const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
+      const isRFPDoc = this.selectedUseCase.includes('Generate RFP Document');
+      this.userInputForComparison = content;
+      this.currentAnalyzedFile = blobUrl;
+      this.currentAnalyzedFileIndex = idx;
+      this.showComparisonModal = true;
 
-  try {
-    this.isLoaded = false;
-    this.isLoading = true;
-    const fileName = blobUrl.split('/').pop() || 'Selected file';
-    const fileExtension = this.getFileExtension(blobUrl);
-    let content: string = '';
-    let analyzedContent: string = '';
-
-    this.loadingText = `Analyzing ${fileName} (${fileExtension.toUpperCase()})...`;
-
-    switch (fileExtension) {
-      case 'wav':
-      case 'mp3':
-        this.loadingText = `Extracting audio content from ${fileName}...`;
-        content = this.documentText || '';
-        analyzedContent = content;
-        break;
-
-      case 'txt':
-        this.loadingText = `Reading text content from ${fileName}...`;
-        content = this.textContent || '';
-        analyzedContent = content;
-        break;
-
-      case 'docx':
-      case 'pdf':
-        this.loadingText = `Starting ${fileName} document analysis...`;
-        const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
-        let extractedContent = '';
-
-        if (Array.isArray(message)) {
-          extractedContent = message
-            .map(section =>
-              section?.sentences?.map((s: any) => s.content).join(' ')
-            )
-            .join('\n\n');
-        } else if (message && typeof message === 'object' && 'content' in message) {
-          extractedContent = message.content || '';
-        } else {
-          extractedContent = JSON.stringify(message);
+      if (content) {
+        if (isRequirementDoc && !isRFPDoc) {
+          this.loadingText = `Generating requirement document for ${fileName}...`;
+          this.reportFileName = 'Requirements Document';
+        } else if (!isRequirementDoc && !isRFPDoc) {
+          this.loadingText = `Generating user stories document for ${fileName}...`;
+          this.reportFileName = 'User Stories Document';
+        } else if (!isRequirementDoc && isRFPDoc) {
+          this.loadingText = `Generating RFP document for ${fileName}...`;
+          this.reportFileName = 'RFP Document';
         }
 
-        content = extractedContent + '\n\nand\n\n' + this.requirementData.manualInput || '';
-        analyzedContent = content;
-        break;
+        this.requirementService.generateRequirements(content, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
+          next: (response: any) => {
+            let contentList: string[] = [];
+            this.similarityScore = response?.SimilarityScore || 0;
 
-      default:
-        console.warn(`Unsupported file extension: ${fileExtension}`);
-        this.loadingText = `Unsupported file type: ${fileExtension}`;
-        this.isLoaded = true;
-        this.isLoading = false;
-        return;
-    }
+            // If it's an array (multi-prompt case)
+            if (Array.isArray(response.GeneratedHtml)) {
+              contentList = response.GeneratedHtml.map((r: any) => r?.choices?.[0]?.message?.content ?? '');
+            }
+            // If it's a single object (single-prompt case)
+            else if (response?.GeneratedHtml.choices?.[0]?.message?.content) {
+              contentList = [response.GeneratedHtml.choices[0].message.content];
+            }
 
-    // Store analyzed content by index
-    const idx = this.blobUrls.indexOf(blobUrl);
-    if (idx !== -1) {
-      this.analyzedContents[idx] = analyzedContent;
-    }
+            // Join with separator or customize display logic
+            const rawMessage = contentList.join('<hr/>');
+            const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
+            this.apiResponseForComparison = cleanMessage;
+            this.messageContent = cleanMessage;
 
-    const isRequirementDoc = this.selectedUseCase.includes('Generate Requirement Document');
-    const isRFPDoc = this.selectedUseCase.includes('Generate RFP Document');
-    this.userInputForComparison = content;
-    this.currentAnalyzedFile = blobUrl;
-    this.currentAnalyzedFileIndex = idx;
-    this.showComparisonModal = true;
-    
-    if (content) {
-      if(isRequirementDoc && !isRFPDoc) {
-        this.loadingText = `Generating requirement document for ${fileName}...`;
-        this.reportFileName = 'Requirements Document';
-      } else if (!isRequirementDoc && !isRFPDoc) {
-        this.loadingText = `Generating user stories document for ${fileName}...`;
-        this.reportFileName = 'User Stories Document';
-      } else if (!isRequirementDoc && isRFPDoc) {
-        this.loadingText = `Generating RFP document for ${fileName}...`;
-        this.reportFileName = 'RFP Document';
-      }
-
-      this.requirementService.generateRequirements(content, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
-  next: (response: any) => {
-    let contentList: string[] = [];
-    this.similarityScore = response?.SimilarityScore || 0;
-
-    // If it's an array (multi-prompt case)
-    if (Array.isArray(response.GeneratedHtml)) {
-      contentList = response.GeneratedHtml.map((r:any) => r?.choices?.[0]?.message?.content ?? '');
-    }
-    // If it's a single object (single-prompt case)
-    else if (response?.GeneratedHtml.choices?.[0]?.message?.content) {
-      contentList = [response.GeneratedHtml.choices[0].message.content];
-    }
-
-    // Join with separator or customize display logic
-    const rawMessage = contentList.join('<hr/>');
-          const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
-          this.apiResponseForComparison = cleanMessage;
-          this.messageContent = cleanMessage;
-
-          const fullHtml = `
+            const fullHtml = `
             <!DOCTYPE html>
             <html>
             <head>
@@ -536,35 +536,35 @@ async analyzeSingleDocument(blobUrl: string) {
             </html>
           `;
 
-          const blob = new Blob([fullHtml], { type: 'text/html' });
-          const url = URL.createObjectURL(blob);
+            const blob = new Blob([fullHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
 
-          this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
-          this.isDocumentsPreview = false;
-          this.loadingText = '';
-          this.isLoaded = true;
-          this.isLoading = false;
-        },
-        error: (error) => {
-          console.error('Error fetching requirements:', error);
-          this.loadingText = 'An error occurred while generating the document.';
-          this.isLoaded = true;
-          this.isLoading = false;
-        }
-      });
-    } else {
-      console.error('Content is empty, cannot analyze document.');
-      this.loadingText = 'Document content was empty. Nothing to analyze.';
+            this.previewContent = this.sanitizer.bypassSecurityTrustResourceUrl(url);
+            this.isDocumentsPreview = false;
+            this.loadingText = '';
+            this.isLoaded = true;
+            this.isLoading = false;
+          },
+          error: (error) => {
+            console.error('Error fetching requirements:', error);
+            this.loadingText = 'An error occurred while generating the document.';
+            this.isLoaded = true;
+            this.isLoading = false;
+          }
+        });
+      } else {
+        console.error('Content is empty, cannot analyze document.');
+        this.loadingText = 'Document content was empty. Nothing to analyze.';
+        this.isLoaded = true;
+        this.isLoading = false;
+      }
+    } catch (error) {
+      console.error('Error analyzing document:', error);
+      this.loadingText = 'An unexpected error occurred during document analysis.';
       this.isLoaded = true;
       this.isLoading = false;
     }
-  } catch (error) {
-    console.error('Error analyzing document:', error);
-    this.loadingText = 'An unexpected error occurred during document analysis.';
-    this.isLoaded = true;
-    this.isLoading = false;
   }
-}
 
 
   async downloadDocument() {
@@ -577,7 +577,7 @@ async analyzeSingleDocument(blobUrl: string) {
       // Extract title from content (assume first h1 or h2 is the title)
       const tempDiv = document.createElement('div');
       tempDiv.innerHTML = this.messageContent;
-      
+
       let titleText = '';
 
       if (this.selectedUseCase?.includes('Generate Test Cases for Use Case')) {
@@ -595,11 +595,11 @@ async analyzeSingleDocument(blobUrl: string) {
       }
 
       let remainingContent = this.messageContent;
-      
+
       // Try to extract title from first heading
       const firstH1 = tempDiv.querySelector('h1');
       const firstH2 = tempDiv.querySelector('h2');
-      
+
       if (firstH1) {
         titleText = firstH1.textContent || titleText;
         firstH1.remove();
@@ -784,6 +784,14 @@ async analyzeSingleDocument(blobUrl: string) {
                 style: 'MyContentStyle',
               });
               break;
+            case 'p':
+              paragraph = new Paragraph({
+                children: [new TextRun({ text: normalizedText, bold: false, size: 24, color: '34495e' })],
+                spacing: { before: 300, after: 150 },
+                alignment: AlignmentType.LEFT,
+                style: 'MyContentStyle',
+              });
+              break;
             case 'ul':
               el.querySelectorAll('li').forEach(li => {
                 const liText = (li.textContent?.trim() || '').replace(/([.,:])(\s)*/g, '$1 ');
@@ -848,7 +856,19 @@ async analyzeSingleDocument(blobUrl: string) {
         }
       };
 
-      Array.from(contentDiv.children).forEach(processNode);
+      Array.from(contentDiv.children).forEach(x => {
+        if (x.className.includes('section') || x.tagName.toLowerCase() == 'section' || x.tagName.toLowerCase() == 'div') {
+          sectionChildren.push(new Paragraph({
+            text: '',
+            pageBreakBefore: x.children.length > 4,
+            spacing: { before: 400, after: 200 },
+          }));
+
+          Array.from(x.children).forEach(y => processNode(y));
+        } else {
+          processNode(x)
+        }
+      });
 
       // Add padding to the bottom of the content
       sectionChildren.push(new Paragraph({
@@ -1053,7 +1073,7 @@ async analyzeSingleDocument(blobUrl: string) {
         @page {
           margin: 1in 0.5in 1in 0.5in;
           size: A4;
-          
+
           @top-left {
             content: "For Internal Use Only";
             font-weight: bold;
@@ -1061,14 +1081,14 @@ async analyzeSingleDocument(blobUrl: string) {
             font-size: 12px;
             margin-top: 0.3in;
           }
-          
+
           @top-right {
             content: url('assets/logos/logo2.png');
             margin-top: 0.2in;
             width: 40px;
             height: 40px;
           }
-          
+
           @bottom-center {
             content: "© ${new Date().getFullYear()} Evoke Technologies. All rights reserved.";
             font-size: 10px;
@@ -1076,51 +1096,51 @@ async analyzeSingleDocument(blobUrl: string) {
             margin-bottom: 0.3in;
           }
         }
-        
+
         /* Hide headers/footers on title page */
         @page :first {
           @top-left { content: none; }
           @top-right { content: none; }
           @bottom-center { content: none; }
         }
-        
+
         .title-page {
           page-break-after: always;
         }
-        
+
         .content-area {
           margin-top: 80px;
           margin-bottom: 60px;
           padding: 20px;
         }
-        
+
         .page-break {
           page-break-before: always;
         }
-        
+
         /* Section styling */
         h1 {
           page-break-before: auto;
           page-break-after: avoid;
           page-break-inside: avoid;
         }
-        
+
         h2, h3, h4 {
           page-break-after: avoid;
           page-break-inside: avoid;
         }
-        
+
         p, li {
           page-break-inside: avoid;
           orphans: 3;
           widows: 3;
         }
-        
+
         table {
           page-break-inside: avoid;
         }
       }
-      
+
       .pdf-container {
         max-width: 8.5in;
         margin: 0 auto;
@@ -1128,18 +1148,18 @@ async analyzeSingleDocument(blobUrl: string) {
         position: relative;
         font-family: 'Arial', sans-serif;
       }
-      
+
       .title-page {
         page-break-after: always;
         margin: 0;
         padding: 0;
       }
-      
+
       .content-area {
         padding: 0 20px;
         line-height: 1.6;
       }
-      
+
       /* Enhanced content styling */
       .content-area h1 {
         color: #2c3e50;
@@ -1150,7 +1170,7 @@ async analyzeSingleDocument(blobUrl: string) {
         padding-bottom: 10px;
         page-break-before: always;
       }
-      
+
       .content-area h2 {
         color: #34495e;
         font-size: 20px;
@@ -1159,7 +1179,7 @@ async analyzeSingleDocument(blobUrl: string) {
         border-bottom: 1px solid #bdc3c7;
         padding-bottom: 8px;
       }
-      
+
       .content-area h3 {
         color: #34495e;
         font-size: 18px;
@@ -1167,54 +1187,54 @@ async analyzeSingleDocument(blobUrl: string) {
         margin-bottom: 12px;
         font-weight: bold;
       }
-      
+
       .content-area p {
         margin-bottom: 12px;
         text-align: justify;
         line-height: 1.6;
       }
-      
+
       .content-area ul, .content-area ol {
         margin: 15px 0;
         padding-left: 25px;
       }
-      
+
       .content-area li {
         margin-bottom: 8px;
         line-height: 1.5;
       }
-      
+
       .content-area table {
         width: 100%;
         border-collapse: collapse;
         margin: 20px 0;
         border: 1px solid #ddd;
       }
-      
+
       .content-area th, .content-area td {
         border: 1px solid #ddd;
         padding: 12px;
         text-align: left;
       }
-      
+
       .content-area th {
         background-color: #f2f2f2;
         font-weight: bold;
       }
     `;
-    
+
     // Add the style to the document head temporarily
     document.head.appendChild(styleElement);
 
     // Create the PDF container with proper structure
     tempDiv.className = 'pdf-container';
-    
+
     // Extract title from content (assume first h1 or h2 is the title)
     const tempContentDiv = document.createElement('div');
     tempContentDiv.innerHTML = contentHtml;
 
     let titleText = '';
-    
+
     if (this.selectedUseCase?.includes('Generate Test Cases for Use Case')) {
       titleText = 'Test Cases Document';
       this.reportFileName = 'Test Cases Document';
@@ -1230,11 +1250,11 @@ async analyzeSingleDocument(blobUrl: string) {
     }
 
     let remainingContent = contentHtml;
-    
+
     // Try to extract title from first heading
     const firstH1 = tempContentDiv.querySelector('h1');
     const firstH2 = tempContentDiv.querySelector('h2');
-    
+
     if (firstH1) {
       titleText = firstH1.textContent || titleText;
       firstH1.remove();
@@ -1244,7 +1264,7 @@ async analyzeSingleDocument(blobUrl: string) {
       firstH2.remove();
       remainingContent = tempContentDiv.innerHTML;
     }
-    
+
     // Format remaining content with proper section styling
     const formattedContent = remainingContent
       .replace(/<h1([^>]*)>/g, '<h1$1 style="page-break-before: always; margin-top: 40px; margin-bottom: 20px; color: #2c3e50; font-size: 24px; font-weight: bold; border-bottom: 2px solid #3498db; padding-bottom: 10px;">')
@@ -1270,7 +1290,7 @@ async analyzeSingleDocument(blobUrl: string) {
           <p style="font-size: 16px; color: #95a5a6; margin-top: 40px;">Evoke Technologies</p>
         </div>
       </div>
-      
+
       <!-- Content Pages -->
       <div class="content-area" style="padding: 40px 30px; line-height: 1.6;">
         ${formattedContent}
@@ -1283,21 +1303,21 @@ async analyzeSingleDocument(blobUrl: string) {
     import('html2pdf.js').then((html2pdf) => {
       const opt = {
         margin: [0.8, 0.5, 0.8, 0.5], // top, left, bottom, right
-        filename:  `${this.reportFileName.replace(' ', '_')}.pdf`,
+        filename: `${this.reportFileName.replace(' ', '_')}.pdf`,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { 
+        html2canvas: {
           scale: 2,
           useCORS: true,
           letterRendering: true,
           logging: false
         },
-        jsPDF: { 
-          unit: 'in', 
-          format: 'a4', 
+        jsPDF: {
+          unit: 'in',
+          format: 'a4',
           orientation: 'portrait',
           putOnlyUsedFonts: true
         },
-        pagebreak: { 
+        pagebreak: {
           mode: ['avoid-all', 'css', 'legacy'],
           before: '.page-break',
           after: '.page-break',
@@ -1312,7 +1332,7 @@ async analyzeSingleDocument(blobUrl: string) {
         .get('pdf')
         .then(async (pdf: any) => {
           const totalPages = pdf.internal.getNumberOfPages();
-          
+
           // Load and convert logo to base64 for PDF
           let logoData: string | null = null;
           try {
@@ -1327,21 +1347,21 @@ async analyzeSingleDocument(blobUrl: string) {
           } catch (error) {
             console.warn('Could not load logo for PDF headers:', error);
           }
-          
+
           // Add header and footer to each page (skip title page)
           for (let i = 1; i <= totalPages; i++) {
             pdf.setPage(i);
-            
+
             // Skip headers/footers on the first page (title page)
             if (i === 1) {
               continue;
             }
-            
+
             // Header - Left side text
             pdf.setFontSize(10);
             pdf.setTextColor(153, 153, 153);
             pdf.text('For Internal Use Only', 0.5, 0.5);
-            
+
             // Header - Right side logo
             if (logoData) {
               try {
@@ -1351,7 +1371,7 @@ async analyzeSingleDocument(blobUrl: string) {
                 console.warn('Error adding logo to page', i, ':', logoError);
               }
             }
-            
+
             // Footer with adjusted page numbering (exclude title page)
             pdf.setFontSize(8);
             pdf.setTextColor(102, 102, 102);
@@ -1360,7 +1380,7 @@ async analyzeSingleDocument(blobUrl: string) {
             const textWidth = pdf.getStringUnitWidth(footerText) * 8 / pdf.internal.scaleFactor;
             const x = (pageWidth - textWidth) / 2;
             pdf.text(footerText, x, pdf.internal.pageSize.getHeight() - 0.3);
-            
+
             // Page number (content pages only, starting from 1)
             pdf.setFontSize(8);
             pdf.setTextColor(102, 102, 102);
@@ -1368,7 +1388,7 @@ async analyzeSingleDocument(blobUrl: string) {
             const totalContentPages = totalPages - 1;
             pdf.text(`Page ${contentPageNumber} of ${totalContentPages}`, pageWidth - 1.5, pdf.internal.pageSize.getHeight() - 0.3);
           }
-          
+
           return pdf;
         })
         .save()
