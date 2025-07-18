@@ -308,17 +308,17 @@ export class PreviewDownloadComponent implements OnInit {
             const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
             let extractedContent = '';
 
-            if (Array.isArray(message)) {
-              extractedContent = message
-                .map(section =>
-                  section?.sentences?.map((s: any) => s.content).join(' ')
-                )
-                .join('\n\n');
-            } else if (message && typeof message === 'object' && 'content' in message) {
-              extractedContent = message.content || '';
-            } else {
-              extractedContent = JSON.stringify(message);
-            }
+          if (Array.isArray(message)) {
+            extractedContent = message
+              .map(section =>
+                section?.sentences?.map((s: any) => s.content).join(' !!! ')
+              )
+              .join('\n\n');
+          } else if (message && typeof message === 'object' && 'content' in message) {
+            extractedContent = message.content || '';
+          } else {
+            extractedContent = JSON.stringify(message);
+          }
 
             content = extractedContent || '';
             analyzedContent = content;
@@ -333,10 +333,10 @@ export class PreviewDownloadComponent implements OnInit {
         allContents.push(content);
       }
 
-      // Combine and append manual input
-      this.loadingText = 'Finalizing input and preparing requirement document...';
-      const combinedInput = allContents.join('\n\n') + '\n\nand\n\n' + this.requirementData.manualInput;
-      this.userInputForComparison = combinedInput;
+    // Combine and append manual input
+    this.loadingText = 'Finalizing input and preparing requirement document...';
+    const combinedInput = allContents.join('\n\n !!! ') + '\n\nand  !!!  \n\n' + this.requirementData.manualInput;
+    this.userInputForComparison = combinedInput;
       this.currentAnalyzedFile = '';
       this.currentAnalyzedFileIndex = -1;
       this.showComparisonModal = true;

@@ -76,7 +76,7 @@ hideSuggestionsWithDelay() {
 
     this.reqService.generateRequirements(selectedPrompt,'', false, false, false).subscribe({
       next: (res) => {
-        this.result = res?.choices?.[0]?.message?.content;
+        this.result = res.GeneratedHtml[0]?.choices?.[0]?.message?.content;
         this.lastGeneratedSolution = this.result;
         this.highlightPending = true;
         this.loading = false;

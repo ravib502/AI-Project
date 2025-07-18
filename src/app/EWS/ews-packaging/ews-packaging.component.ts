@@ -29,25 +29,19 @@ export class EwsPackagingComponent implements OnInit {
     'serverInstance',
     'database',
     'openAIName',
-    'managedIdentityName',
     'resourceGroupName',
     'searchServiceName',    
   ];
 
   ngOnInit(): void {
 
- this.ewsPackagingForm = this.fb.group({
+this.ewsPackagingForm = this.fb.group({
   projectName: [{ value: '', disabled: false }, Validators.required],
   apiappServiceName: [{ value: '', disabled: false }, Validators.required],
-  subscriptionIDName: [{ value: '', disabled: false }, Validators.required],
   subscriptionID: [{ value: '', disabled: false }, Validators.required],
-  tenantIDName: [{ value: '', disabled: false }, Validators.required],
-  clientName: [{ value: '', disabled: false }, Validators.required],
   clientSecret: [{ value: '', disabled: false }, Validators.required],
-  clientIDName: [{ value: '', disabled: false }, Validators.required],
   clientID: [{ value: '', disabled: false }, Validators.required],
   tenantID: [{ value: '', disabled: false }, Validators.required],
-  managedIdentityName: [{ value: '', disabled: false }, Validators.required],
   apiappServicePlanName: [{ value: '', disabled: false }, Validators.required],
   uiappServicePlanName: [{ value: '', disabled: false }, Validators.required],
   uiAppServiceName: [{ value: '', disabled: false }, Validators.required],
@@ -65,6 +59,7 @@ export class EwsPackagingComponent implements OnInit {
 
 }
 
+
   isFieldInvalid(fieldName: string): boolean {
     const field = this.ewsPackagingForm.get(fieldName);
     return !!(field && field.invalid && (field.touched || field.dirty));
@@ -81,13 +76,19 @@ export class EwsPackagingComponent implements OnInit {
     'serverInstance',
     'database',
     'openAIName',
-    'managedIdentityName',
     'resourceGroupName',
     'searchServiceName',    
   ];
   if (lowercaseFields.includes(fieldKey)) {
     const control = this.ewsPackagingForm.get(fieldKey);
     if (control && control.value) {
+    let sanitizedValue = control.value.toLowerCase();
+
+    if (fieldKey === 'storageAccountName') {
+      // Remove anything that is not a-z or 0-9
+      sanitizedValue = sanitizedValue.replace(/[^a-z0-9]/g, '');
+    }
+ 
       control.setValue(control.value.toLowerCase(), { emitEvent: false });
     }
   }
@@ -98,19 +99,18 @@ updateAutoFields(): void {
 
   if (projectName) {
     this.ewsPackagingForm.patchValue({
-      apiappServiceName: `${projectName}-apiappsvc`.toLowerCase(),
-      apiappServicePlanName: `${projectName}-apiappsvcpln`.toLowerCase(),
-      uiappServicePlanName: `${projectName}-uiappsvcpln`.toLowerCase(),
-      uiAppServiceName: `${projectName}-uiappsvc`.toLowerCase(),
-      keyVaultName: `${projectName}-kv`.toLowerCase(),
-      storageAccountName: `${projectName}-sa`.toLowerCase(),
-      appServicePlanName: `${projectName}-asp`.toLowerCase(),
-      serverInstance : `${projectName}-si`.toLowerCase(),
-      database: `${projectName}-db`.toLowerCase(),
-      openAIName: `${projectName}-openai`.toLowerCase(),
-      managedIdentityName: `${projectName}-mi`.toLowerCase(),
-      resourceGroupName: `${projectName}-rg`.toLowerCase(),
-      searchServiceName: `${projectName}-searchsvc`.toLowerCase(),   
+      searchServiceName: `${projectName}searchsvc`.toLowerCase().replace(/[^a-z0-9]/g, ''),
+       apiappServiceName: `${projectName}-apiappsvc`.replace(/[^a-z0-9-]/g, '').substring(0, 60),
+       apiappServicePlanName: `${projectName}-apiappsvcpln`.replace(/[^a-z0-9-]/g, '').substring(0, 40),
+       uiappServicePlanName: `${projectName}-uiappsvcpln`.replace(/[^a-z0-9-]/g, '').substring(0, 40),
+       uiAppServiceName: `${projectName}-uiappsvc`.replace(/[^a-z0-9-]/g, '').substring(0, 60),
+       keyVaultName: `${projectName}-kv`.toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/^-+/, '').replace(/-+$/, '').substring(0, 24),
+       storageAccountName: `${projectName}sa`.toLowerCase().replace(/[^a-z0-9]/g, '').substring(0, 24),
+       serverInstance : `${projectName}-si`.toLowerCase(),
+       database: `${projectName}-db`.toLowerCase(),
+       resourceGroupName: `${projectName}-rg`.replace(/[^a-z0-9._-]/g, '').substring(0, 90),
+       openAIName: `${projectName}-openai`.toLowerCase(),
+
     }); 
   }
 }
