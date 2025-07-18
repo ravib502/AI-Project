@@ -311,7 +311,7 @@ async analyzeAllDocuments() {
           if (Array.isArray(message)) {
             extractedContent = message
               .map(section =>
-                section?.sentences?.map((s: any) => s.content).join(' ')
+                section?.sentences?.map((s: any) => s.content).join(' !!! ')
               )
               .join('\n\n');
           } else if (message && typeof message === 'object' && 'content' in message) {
@@ -335,7 +335,7 @@ async analyzeAllDocuments() {
 
     // Combine and append manual input
     this.loadingText = 'Finalizing input and preparing requirement document...';
-    const combinedInput = allContents.join('\n\n') + '\n\nand\n\n' + this.requirementData.manualInput;
+    const combinedInput = allContents.join('\n\n !!! ') + '\n\nand  !!!  \n\n' + this.requirementData.manualInput;
     this.userInputForComparison = combinedInput;
       this.currentAnalyzedFile = '';
       this.currentAnalyzedFileIndex = -1;
