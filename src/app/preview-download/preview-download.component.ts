@@ -304,6 +304,7 @@ export class PreviewDownloadComponent implements OnInit {
 
           case 'docx':
           case 'pdf':
+          case 'pptx':
             this.loadingText = `Starting ${fileName} analysis...`;
             const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
             let extractedContent = '';
@@ -445,6 +446,7 @@ export class PreviewDownloadComponent implements OnInit {
 
         case 'docx':
         case 'pdf':
+        case 'pptx':
           this.loadingText = `Starting ${fileName} document analysis...`;
           const message = await firstValueFrom(this.requirementService.analyzeDocument(blobUrl));
           let extractedContent = '';
@@ -1412,7 +1414,7 @@ export class PreviewDownloadComponent implements OnInit {
     if (ext === 'txt') {
       return this.textContent || '';
     }
-    if (ext === 'docx' || ext === 'pdf') {
+    if (ext === 'docx' || ext === 'pdf' || ext === 'pptx') {
       if (this.analyzedContents && this.analyzedContents[index]) {
         try {
           const parsed = JSON.parse(this.analyzedContents[index]);

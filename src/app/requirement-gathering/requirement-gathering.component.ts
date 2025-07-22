@@ -24,8 +24,13 @@ export class RequirementGatheringComponent {
     Audio: false,
     Documents: false
   };
-  acceptedDocTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
-  acceptedDocExtensions = ['.pdf', '.docx', '.txt'];
+  acceptedDocTypes = [
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation', // pptx MIME type
+    'text/plain'
+  ];
+  acceptedDocExtensions = ['.pdf', '.docx', '.txt','.pptx'];
   recognition: any;
   constructor(private adminService: AdminDashboardService, private dataService: RequirementDataService, private router: Router,
     private requirementService: RequirementService,
@@ -191,17 +196,17 @@ export class RequirementGatheringComponent {
   getUnifiedAcceptTypes(): string {
     const types = this.selectedTypes;
     if (types.length === 1 && types[0] === 'Documents') {
-      return '.pdf,.docx,.txt';
+      return '.pdf,.docx,.txt,.pptx';
     } else if (types.length === 1 && types[0] === 'Audio') {
       return '.wav,.mp3';
     } else if (types.includes('Documents') && types.includes('Audio')) {
-      return '.pdf,.docx,.txt,.wav,.mp3';
+      return '.pdf,.docx,.txt,.pptx,.wav,.mp3';
     } else if (types.length === 1 && types[0] === 'Text') {
       return '';
     } else if (types.length === 2 && types.includes('Text') && types.includes('Audio')) {
       return '.wav,.mp3';
     } else if (types.length === 2 && types.includes('Text') && types.includes('Documents')) {
-      return '.pdf,.docx,.txt';
+      return '.pdf,.docx,.txt,.pptx';
     }
     return '';
   }
