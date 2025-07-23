@@ -159,7 +159,27 @@
           </div>
         </div>
 
-        <div *ngIf="requirementData.selectedUseCase?.[0] === 'Generate Requirement Document'" class="form-group mt-3">
+        
+         <div class="d-flex align-items-center gap-3" *ngIf="requirementData.selectedUseCase?.[0] === 'Generate Requirement Document'">
+    <label class="form-label mb-0 m-0" for="autoToggle">Would you like the document sections to be auto-generated</label>
+    <div class="form-check form-switch m-0">
+      <input
+        type="checkbox"
+        id="autoToggle"
+        class="form-check-input"
+        [(ngModel)]="requirementData.autoSections"
+         (change)="onAutoSectionToggle($event)"
+        name="autoSections"
+      />
+      <label for="autoToggle" class="form-check-label mb-0 ms-2">
+        {{ requirementData.autoSections ? 'Yes' : 'No' }}
+      </label>
+    </div>
+  </div>
+
+
+
+        <div *ngIf="requirementData.selectedUseCase?.[0] === 'Generate Requirement Document' && !requirementData.autoSections" class="form-group mt-3">
           <label class="form-label">Document Sections to Include <span class="text-danger">*</span></label>
           <div class="row cat-border">
             <div class="row">

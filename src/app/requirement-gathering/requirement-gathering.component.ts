@@ -69,7 +69,8 @@ export class RequirementGatheringComponent {
     manualInput: '',
     selection: '',
     selectedUseCase: [] as string[],
-    fromPage: `requirement-gathering`
+    fromPage: `requirement-gathering`,
+    autoSections: false,
   };
   isDragOver = false;
   get selectedTypes(): string[] {
@@ -312,7 +313,7 @@ export class RequirementGatheringComponent {
     const selectedUseCase = this.requirementData.selectedUseCase?.[0];
     const uploadedUrls: string[] = [];
 
-    if (selectedUseCase === 'Generate Requirement Document') {
+    if (selectedUseCase === 'Generate Requirement Document' && !this.requirementData.autoSections) {
       const selectedFunc = Object.keys(this.selectedFunctional).filter(k => this.selectedFunctional[k]);
       const selectedNonFunc = Object.keys(this.selectedNonFunctional).filter(k => this.selectedNonFunctional[k]);
       const selectedContext = Object.keys(this.selectedProjectContext).filter(k => this.selectedProjectContext[k]);
@@ -575,44 +576,49 @@ export class RequirementGatheringComponent {
     }
     
     // Validate requirement sections for document generation
+    if(!this.requirementData.autoSections) {
     if (!this.hasSelectedRequirementSections()) {
       this.selectionError = true;
       isValid = false;
     }
+  }
     
     return isValid;
   }
 
-  isFormValidForSubmission(): boolean {
-    // Check basic form validity
-    if (!this.requirementData.projectName || 
-        !this.requirementData.selectedUseCase || 
-        this.requirementData.selectedUseCase.length === 0) {
-      return false;
-    }
+ isFormValidForSubmission(): boolean {
+  if (!this.requirementData.projectName) {
+    return false;
+  }
 
-    // Check content type selection
-    if (!this.hasSelectedContentType()) {
-      return false;
-    }
 
-    // Check text input if Text is selected
-    if (this.selectedTypes?.includes('Text') && !this.requirementData.manualInput?.trim()) {
-      return false;
-    }
 
-    // Check file uploads if Audio or Documents are selected
-    if (!this.hasRequiredFiles()) {
-      return false;
-    }
+  if (!this.requirementData.selectedUseCase || this.requirementData.selectedUseCase.length === 0) {
+    return false;
+  }
 
-    // Check requirement sections for document generation
-    if (!this.hasSelectedRequirementSections()) {
-      return false;
-    }
+  if (!this.hasSelectedContentType()) {
+    return false;
+  }
 
+  if (this.selectedTypes?.includes('Text') && !this.requirementData.manualInput?.trim()) {
+    return false;
+  }
+
+  if (!this.hasRequiredFiles()) {
+    return false;
+  }
+    if (this.requirementData.autoSections) {
+    // If autoSections is true, no further validation needed
     return true;
   }
+
+  if (!this.hasSelectedRequirementSections()) {
+    return false;
+  }
+
+  return true;
+}
 
   getSubmitButtonTitle(): string {
     if (!this.requirementData.projectName) {
@@ -643,5 +649,8 @@ export class RequirementGatheringComponent {
       this.selectionError = false;
     }
   }
+  onAutoSectionToggle(event: Event): void {
+  this.requirementData.autoSections = (event.target as HTMLInputElement).checked;
+}
 
 }
