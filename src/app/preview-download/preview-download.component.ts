@@ -1,15 +1,15 @@
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { RequirementService } from '../services/requirement.service';
 import { RequirementDataService } from '../services/requirement-data.service';
 import { firstValueFrom } from 'rxjs';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, Header, Table, TableRow, TableCell, Footer, AlignmentType, WidthType } from 'docx';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import 'prismjs';
 import 'prismjs/components/prism-typescript';
 import 'prismjs/components/prism-javascript';
-import { StripHtmlPipe } from '../strip-html.pipe';
 import { LoaderComponent } from "../loader/loader.component";
 
 declare const Prism: any;
@@ -18,11 +18,13 @@ declare const Prism: any;
 @Component({
   selector: 'app-preview-download',
   standalone: true,
-  imports: [CommonModule, StripHtmlPipe, LoaderComponent],
+  imports: [CommonModule, FormsModule, LoaderComponent],
   templateUrl: './preview-download.component.html',
   styleUrls: ['./preview-download.component.css']
 })
 export class PreviewDownloadComponent implements OnInit {
+  @ViewChild('outputContainer', { static: false }) outputContainer!: ElementRef;
+  
   fromPage: string | null = null;
   @Output() documentDownloaded = new EventEmitter<void>();
   isLoaded: boolean = false;
@@ -50,11 +52,21 @@ export class PreviewDownloadComponent implements OnInit {
   similarityScore: number = 0;
   reportFileName: string = '';
 
+  // Search functionality properties
+  searchText: string = '';
+  searchResults: { start: number; end: number }[] = [];
+  currentSearchIndex: number = 0;
+  hasSearchResults: boolean = false;
+  private cachedHighlightedText: string = '';
+  private lastSearchText: string = '';
+  private lastSearchIndex: number = -1;
+
   constructor(
     private sanitizer: DomSanitizer,
     private requirementService: RequirementService,
     private dataService: RequirementDataService,
-    private router: Router
+    private router: Router,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -1445,5 +1457,209 @@ export class PreviewDownloadComponent implements OnInit {
       return input;
     }
     return input;
+  }
+
+  // Search functionality methods
+  onSearchInput(): void {
+    if (this.searchText.trim()) {
+      this.performSearch();
+    } else {
+      this.clearSearchResults();
+    }
+    this.cdr.detectChanges();
+  }
+
+  private stripHtmlContent(text: string): string {
+    if (!text) return '';
+    text = text.replace(/<style[\s\S]*?<\/style>/gi, '');
+    text = text.replace(/<script[\s\S]*?<\/script>/gi, '');
+    text = text.replace(/<[^>]+>/g, '');
+    return text;
+  }
+
+  performSearch(): void {
+    this.searchResults = [];
+    this.currentSearchIndex = 0;
+    
+    if (!this.searchText.trim()) {
+      this.hasSearchResults = false;
+      this.clearCachedHighlightedText();
+      return;
+    }
+    const content = this.stripHtmlContent(this.apiResponseForComparison || '');
+    const searchTerm = this.searchText.trim().toLowerCase();
+    const contentLower = content.toLowerCase();
+    
+    let index = 0;
+    while (index < content.length) {
+      const foundIndex = contentLower.indexOf(searchTerm, index);
+      if (foundIndex === -1) break;
+      
+      this.searchResults.push({
+        start: foundIndex,
+        end: foundIndex + searchTerm.length
+      });
+      
+      index = foundIndex + 1;
+    }
+    
+    this.hasSearchResults = this.searchResults.length > 0;
+    this.clearCachedHighlightedText(); 
+    this.cdr.detectChanges(); 
+    
+    if (this.hasSearchResults) {
+      setTimeout(() => this.scrollToCurrentMatch(), 200);
+    }
+  }
+
+  searchNext(): void {
+    if (this.searchResults.length === 0) return;
+    
+    const oldIndex = this.currentSearchIndex;
+    this.currentSearchIndex = (this.currentSearchIndex + 1) % this.searchResults.length;
+    console.log(`Search Next: ${oldIndex} -> ${this.currentSearchIndex} of ${this.searchResults.length}`);
+    
+    this.clearCachedHighlightedText(); 
+    this.cdr.detectChanges();
+    
+    setTimeout(() => {
+      this.scrollToCurrentMatch();
+    }, 200);
+  }
+
+  searchPrevious(): void {
+    if (this.searchResults.length === 0) return;
+    
+    const oldIndex = this.currentSearchIndex;
+    this.currentSearchIndex = this.currentSearchIndex === 0 
+      ? this.searchResults.length - 1 
+      : this.currentSearchIndex - 1;
+    console.log(`Search Previous: ${oldIndex} -> ${this.currentSearchIndex} of ${this.searchResults.length}`);
+    
+    this.clearCachedHighlightedText(); 
+    this.cdr.detectChanges();
+    
+    setTimeout(() => {
+      this.scrollToCurrentMatch();
+    }, 200);
+  }
+
+  clearSearch(): void {
+    this.searchText = '';
+    this.clearSearchResults();
+  }
+
+  clearSearchResults(): void {
+    this.searchResults = [];
+    this.currentSearchIndex = 0;
+    this.hasSearchResults = false;
+    this.clearCachedHighlightedText();
+  }
+
+  private clearCachedHighlightedText(): void {
+    this.lastSearchText = '';
+    this.lastSearchIndex = -1;
+    this.cachedHighlightedText = '';
+  }
+
+  getHighlightedText(): string {
+    // Check if we need to regenerate the highlighted text
+    if (this.lastSearchText !== this.searchText || this.lastSearchIndex !== this.currentSearchIndex) {
+      this.generateHighlightedText();
+      this.lastSearchText = this.searchText;
+      this.lastSearchIndex = this.currentSearchIndex;
+    }
+    
+    return this.cachedHighlightedText;
+  }
+
+  private generateHighlightedText(): void {
+    // First strip HTML from the original content
+    const text = this.stripHtmlContent(this.apiResponseForComparison || '');
+
+    if (!this.searchText.trim() || !text) {
+      this.cachedHighlightedText = text;
+      return;
+    }
+    
+    const searchTerm = this.searchText.trim();
+    
+    const searchRegex = new RegExp(this.escapeRegExp(searchTerm), 'gi');
+    let matchCount = 0;
+    
+    const result = text.replace(searchRegex, (match) => {
+      const isCurrentMatch = matchCount === this.currentSearchIndex;
+      const bgColor = isCurrentMatch ? '#ff6600' : '#ffeb3b';  // Orange for current, Yellow for others
+      const textColor = isCurrentMatch ? 'white' : 'black';
+      const fontWeight = isCurrentMatch ? 'bold' : 'normal';
+      const border = isCurrentMatch ? '2px solid #cc5200' : 'none';
+      
+      console.log(`Match ${matchCount}: "${match}" - Current: ${isCurrentMatch} (Index: ${this.currentSearchIndex})`);
+      
+      const currentClass = isCurrentMatch ? 'current-search-match' : 'search-match';
+      matchCount++;
+      
+      return `<mark class="${currentClass}" data-match-index="${matchCount - 1}" style="background-color: ${bgColor}; color: ${textColor}; padding: 2px 4px; border-radius: 3px; font-weight: ${fontWeight}; border: ${border};">${match}</mark>`;
+    });
+    
+    this.cachedHighlightedText = result;
+  }
+
+  escapeRegExp(string: string): string {
+    return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  scrollToCurrentMatch(): void {
+    setTimeout(() => {
+      console.log(`Trying to scroll to match index: ${this.currentSearchIndex}`);
+      
+      // First try to find by class
+      let currentMatch = document.querySelector('.current-search-match') as HTMLElement;
+      
+      if (!currentMatch) {
+        // Fallback: find by data attribute
+        currentMatch = document.querySelector(`mark[data-match-index="${this.currentSearchIndex}"]`) as HTMLElement;
+      }
+      
+      if (!currentMatch) {
+        // Last fallback: find all marks and use index
+        const allMatches = document.querySelectorAll('mark[data-match-index]');
+        console.log(`Found ${allMatches.length} total matches with data attributes`);
+        
+        if (allMatches.length > 0 && this.currentSearchIndex < allMatches.length) {
+          currentMatch = allMatches[this.currentSearchIndex] as HTMLElement;
+        }
+      }
+      
+      if (currentMatch) {
+        console.log('Found current match element, scrolling to it');
+        
+       
+        currentMatch.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center',
+          inline: 'nearest'
+        });
+        
+    
+        if (this.outputContainer?.nativeElement) {
+          const container = this.outputContainer.nativeElement;
+          const containerRect = container.getBoundingClientRect();
+          const elementRect = currentMatch.getBoundingClientRect();
+          
+       
+          if (elementRect.top < containerRect.top || elementRect.bottom > containerRect.bottom) {
+            const scrollTop = container.scrollTop + (elementRect.top - containerRect.top) - (containerRect.height / 2);
+            
+            container.scrollTo({
+              top: Math.max(0, scrollTop),
+              behavior: 'smooth'
+            });
+          }
+        }
+      } else {
+        console.log('No current match element found for scrolling');
+      }
+    }, 500); 
   }
 }

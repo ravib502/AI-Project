@@ -79,6 +79,44 @@
                                 (click)="closeComparisonModal()"></button>
                         </div>
                         <div class="modal-body" style="overflow-y: auto; flex: 1;">
+                            <!-- Search Bar -->
+                            <div class="row mb-3">
+                                <div class="col-md-6"></div>
+                                <div class="col-md-6">
+                                    <div class="input-group">
+                                        <input type="text" 
+                                               class="form-control" 
+                                               placeholder="Search in generated output..." 
+                                               [(ngModel)]="searchText"
+                                               (input)="onSearchInput()"
+                                               #searchInput>
+                                        <button class="btn btn-outline-secondary" 
+                                                type="button" 
+                                                (click)="searchPrevious()" 
+                                                [disabled]="!hasSearchResults">
+                                            <i class="bi bi-chevron-up"></i>
+                                        </button>
+                                        <button class="btn btn-outline-secondary" 
+                                                type="button" 
+                                                (click)="searchNext()" 
+                                                [disabled]="!hasSearchResults">
+                                            <i class="bi bi-chevron-down"></i>
+                                        </button>
+                                        <button class="btn btn-outline-secondary" 
+                                                type="button" 
+                                                (click)="clearSearch()">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </div>
+                                    <small class="text-muted" *ngIf="searchText && searchResults.length > 0">
+                                        {{ currentSearchIndex + 1 }} of {{ searchResults.length }} matches
+                                    </small>
+                                    <small class="text-muted" *ngIf="searchText && searchResults.length === 0">
+                                        No matches found
+                                    </small>
+                                </div>
+                            </div>
+                            
                             <div class="row h-100">
                                 <div class="col-md-6 d-flex flex-column">
                                     <h6 class="mb-3">Your Input</h6>
@@ -113,8 +151,11 @@
                                     <h6 class="mb-3">Generated Output</h6>
                                     <div class="flex-fill d-flex flex-column" style="overflow-y: auto;">
                                         <strong class="text-primary d-block mb-1">Generating {{ reportFileName }}</strong>
-                                        <div class="border rounded p-3 h-100" style="background: #f8f9fa; overflow-y: auto;">
-                                            <pre class="mb-0 h-100" style="white-space: pre-wrap; word-break: break-word; background: transparent; padding: 0; border: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; line-height: 1.5; overflow-y: auto;">{{ apiResponseForComparison | stripHtml }}</pre>
+                                        <div class="border rounded p-3 h-100" style="background: #f8f9fa; overflow-y: auto;" #outputContainer id="outputContainer">
+                                            <div class="mb-0 h-100" 
+                                                 style="white-space: pre-wrap; word-break: break-word; background: transparent; padding: 0; border: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; line-height: 1.5; overflow-y: auto;"
+                                                 [innerHTML]="getHighlightedText()">
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
