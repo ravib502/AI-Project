@@ -78,9 +78,10 @@
                             <button type="button" class="btn-close" aria-label="Close"
                                 (click)="closeComparisonModal()"></button>
                         </div>
-                        <div class="modal-body" style="overflow-y: auto; flex: 1;">
-                            <!-- Search Bar -->
-                            <div class="row mb-3">
+                        
+                        <!-- Fixed Search Bar -->
+                        <div class="modal-search-bar border-bottom" style="padding: 15px 20px; background: #fff; position: sticky; top: 0; z-index: 10;">
+                            <div class="row">
                                 <div class="col-md-6"></div>
                                 <div class="col-md-6">
                                     <div class="input-group">
@@ -116,8 +117,10 @@
                                     </small>
                                 </div>
                             </div>
-                            
-                            <div class="row h-100">
+                        </div>
+                        
+                        <div class="modal-body" style="overflow-y: auto; flex: 1; padding-top: 0;">
+                            <div class="row h-100" style="padding: 20px;">
                                 <div class="col-md-6 d-flex flex-column">
                                     <h6 class="mb-3">Your Input</h6>
                                     <div class="flex-fill d-flex flex-column" style="overflow-y: auto;">

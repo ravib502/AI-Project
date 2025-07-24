@@ -100,16 +100,38 @@
   transition: all 0.3s ease;
 }
 
-.input-group .btn {
+/* Fixed search bar styles */
+.modal-search-bar {
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-bottom: 1px solid #dee2e6 !important;
+}
+
+.modal-search-bar .input-group {
+  max-width: 100%;
+}
+
+.modal-search-bar .btn {
   border-left: none;
 }
 
-.input-group .btn:not(:last-child) {
+.modal-search-bar .btn:not(:last-child) {
   border-right: none;
 }
 
-.input-group .form-control:focus {
+.modal-search-bar .form-control:focus {
   border-color: #86b7fe;
   outline: 0;
   box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Ensure modal content flows properly */
+.modal-content {
+  display: flex;
+  flex-direction: column;
+  height: 90vh;
+}
+
+.modal-body {
+  flex: 1;
+  overflow: hidden;
 }
