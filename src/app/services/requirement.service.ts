@@ -50,4 +50,14 @@ export class RequirementService {
     var params = new HttpParams().set('blobFileUrl', blobFileUrl);
     return this.http.post(`${this.apiUrl}AnalyzeDocumentUsingIntelligenceNew`, null, { params });
   }
+
+  calculateSimilarityScore(inputText: string, outputText: string): Observable<any> {
+    const endpoint = `${this.apiUrl}CalculateSimilarityScore`;
+    const body = {
+      inputText,
+      outputText
+    };
+
+    return this.http.post<any>(endpoint, body, { responseType: 'json' });
+  }
 }

@@ -11,8 +11,13 @@ import 'prismjs';
 import 'prismjs/components/prism-typescript';
 import 'prismjs/components/prism-javascript';
 import { LoaderComponent } from "../loader/loader.component";
+import { BaseChartDirective } from 'ng2-charts';
+import { Chart, ChartConfiguration, ChartType, registerables } from 'chart.js';
 
 declare const Prism: any;
+
+// Register Chart.js components
+Chart.register(...registerables);
 
 
 @Component({
@@ -60,6 +65,19 @@ export class PreviewDownloadComponent implements OnInit {
   private cachedHighlightedText: string = '';
   private lastSearchText: string = '';
   private lastSearchIndex: number = -1;
+
+  // Similarity Score Modal properties
+  showSimilarityModal: boolean = false;
+  similarityScoreData: any = null;
+  isLoadingSimilarity: boolean = false;
+  showDetailedMetrics: boolean = false;
+  selectedChunkDetails: any = null;
+
+  // Chart properties
+  public chartType: ChartType = 'doughnut';
+  public chartData: any;
+  public chartOptions: ChartConfiguration['options'];
+  private chart: Chart | null = null;
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -124,10 +142,11 @@ export class PreviewDownloadComponent implements OnInit {
     this.currentAnalyzedFile = '';
     this.currentAnalyzedFileIndex = -1;
     this.showComparisonModal = true;
-    this.requirementService.generateRequirements(input, this.selection, isRequirements, isTestCases, isRFP).subscribe({
+        this.requirementService.generateRequirements(input, this.selection, isRequirements, isTestCases, isRFP).subscribe({
       next: (response: any) => {
         let contentList: string[] = [];
-        this.similarityScore = response?.SimilarityScore || 0;
+        // Remove the old similarity score assignment
+        // this.similarityScore = response?.SimilarityScore || 0;
 
         // If it's an array (multi-prompt case)
         if (Array.isArray(response.GeneratedHtml)) {
@@ -136,9 +155,7 @@ export class PreviewDownloadComponent implements OnInit {
         // If it's a single object (single-prompt case)
         else if (response?.GeneratedHtml?.choices?.[0]?.message?.content) {
           contentList = [response?.GeneratedHtml.choices[0].message.content];
-        }
-
-        // Join with separator or customize display logic
+        }        // Join with separator or customize display logic
         const rawMessage = contentList.join('<hr/>');
         if (this.isautomated) {
 
@@ -362,10 +379,11 @@ export class PreviewDownloadComponent implements OnInit {
         this.loadingText = `Generating RFP document...`;
       }
 
-      this.requirementService.generateRequirements(combinedInput, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
+        this.requirementService.generateRequirements(combinedInput, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
         next: (response: any) => {
           let contentList: string[] = [];
-          this.similarityScore = response?.SimilarityScore || 0;
+          // Remove the old similarity score assignment
+          // this.similarityScore = response?.SimilarityScore || 0;
 
           // If it's an array (multi-prompt case)
           if (Array.isArray(response.GeneratedHtml)) {
@@ -374,9 +392,7 @@ export class PreviewDownloadComponent implements OnInit {
           // If it's a single object (single-prompt case)
           else if (response?.GeneratedHtml.choices?.[0]?.message?.content) {
             contentList = [response.GeneratedHtml.choices[0].message.content];
-          }
-
-          // Join with separator or customize display logic
+          }          // Join with separator or customize display logic
           const rawMessage = contentList.join('<hr/>');
           const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
           this.apiResponseForComparison = cleanMessage;
@@ -515,7 +531,8 @@ export class PreviewDownloadComponent implements OnInit {
         this.requirementService.generateRequirements(content, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
           next: (response: any) => {
             let contentList: string[] = [];
-            this.similarityScore = response?.SimilarityScore || 0;
+            // Remove the old similarity score assignment
+            // this.similarityScore = response?.SimilarityScore || 0;
 
             // If it's an array (multi-prompt case)
             if (Array.isArray(response.GeneratedHtml)) {
@@ -1661,5 +1678,195 @@ export class PreviewDownloadComponent implements OnInit {
         console.log('No current match element found for scrolling');
       }
     }, 500); 
+  }
+
+  // Similarity Score Methods
+  calculateSimilarityScore(): void {
+    if (!this.userInputForComparison || !this.apiResponseForComparison) {
+      console.error('Input or output text is missing for similarity calculation');
+      return;
+    }
+
+    this.isLoadingSimilarity = true;
+    
+    // Clean the output text by stripping HTML
+    const cleanOutput = this.stripHtmlContent(this.apiResponseForComparison);
+    
+    this.requirementService.calculateSimilarityScore(this.userInputForComparison, cleanOutput)
+      .subscribe({
+        next: (response: any) => {
+          console.log('Similarity Score Response:', response);
+          
+          // Handle the new response format with SimilarityScores array
+          if (response && response.SimilarityScores && Array.isArray(response.SimilarityScores)) {
+            // Calculate average cosine similarity from the array
+            const totalCosineSimilarity = response.SimilarityScores.reduce((sum: number, score: any) => {
+              return sum + (score.CosineSimilarity || 0);
+            }, 0);
+            const averageCosineSimilarity = response.SimilarityScores.length > 0 
+              ? totalCosineSimilarity / response.SimilarityScores.length 
+              : 0;
+            
+            // Transform the response to match our expected format
+            this.similarityScoreData = {
+              SimilarityScores: response.SimilarityScores,
+              AverageCosineSimilarity: averageCosineSimilarity,
+              InputText: this.userInputForComparison,
+              OutputText: cleanOutput
+            };
+          } else {
+            // Fallback for old format
+            this.similarityScoreData = response;
+          }
+          
+          this.showSimilarityModal = true;
+          this.isLoadingSimilarity = false;
+          
+          // Create chart after a short delay to ensure DOM is rendered
+          setTimeout(() => {
+            this.createSimilarityChart((this.similarityScoreData.AverageCosineSimilarity * 100) || 0);
+          }, 100);
+        },
+        error: (error) => {
+          console.error('Error calculating similarity score:', error);
+          this.isLoadingSimilarity = false;
+        }
+      });
+  }
+
+  showChunkDetails(chunk: any): void {
+    this.selectedChunkDetails = chunk;
+    this.showDetailedMetrics = true;
+    
+    // Create detail chart after a short delay to ensure DOM is rendered
+    setTimeout(() => {
+      this.createDetailSimilarityChart((chunk.CosineSimilarity * 100) || 0);
+    }, 100);
+  }
+
+  closeDetailedMetrics(): void {
+    this.showDetailedMetrics = false;
+    this.selectedChunkDetails = null;
+    
+    // Destroy detail chart if it exists
+    const canvas = document.getElementById('detailSimilarityChart') as HTMLCanvasElement;
+    if (canvas) {
+      const existingChart = Chart.getChart(canvas);
+      if (existingChart) {
+        existingChart.destroy();
+      }
+    }
+  }
+
+  closeSimilarityModal(): void {
+    this.showSimilarityModal = false;
+    this.similarityScoreData = null;
+    this.showDetailedMetrics = false;
+    this.selectedChunkDetails = null;
+    if (this.chart) {
+      this.chart.destroy();
+      this.chart = null;
+    }
+  }
+
+  // Chart methods
+  createSimilarityChart(percentage: number): void {
+    const canvas = document.getElementById('similarityChart') as HTMLCanvasElement;
+    if (!canvas) return;
+
+    // Destroy existing chart if it exists
+    const existingChart = Chart.getChart(canvas);
+    if (existingChart) {
+      existingChart.destroy();
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const remaining = 100 - percentage;
+
+    this.chart = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        datasets: [{
+          data: [percentage, remaining],
+          backgroundColor: [
+            percentage >= 80 ? '#28a745' : percentage >= 60 ? '#ffc107' : '#dc3545',
+            '#e9ecef'
+          ],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            enabled: false
+          }
+        },
+        animation: {
+          duration: 1000,
+          easing: 'easeOutCubic'
+        }
+      }
+    });
+  }
+
+  getSimilarityColor(percentage: number): string {
+    if (percentage >= 80) return '#28a745'; // Green
+    if (percentage >= 60) return '#ffc107'; // Yellow
+    return '#dc3545'; // Red
+  }
+
+  createDetailSimilarityChart(percentage: number): void {
+    const canvas = document.getElementById('detailSimilarityChart') as HTMLCanvasElement;
+    if (!canvas) return;
+
+    // Destroy existing detail chart if it exists
+    const existingChart = Chart.getChart(canvas);
+    if (existingChart) {
+      existingChart.destroy();
+    }
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const remaining = 100 - percentage;
+
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        datasets: [{
+          data: [percentage, remaining],
+          backgroundColor: [
+            percentage >= 80 ? '#28a745' : percentage >= 60 ? '#ffc107' : '#dc3545',
+            '#e9ecef'
+          ],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '70%',
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            enabled: false
+          }
+        },
+        animation: {
+          duration: 800,
+          easing: 'easeOutCubic'
+        }
+      }
+    });
   }
 }

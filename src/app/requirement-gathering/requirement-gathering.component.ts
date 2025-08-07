@@ -70,7 +70,7 @@ export class RequirementGatheringComponent {
     selection: '',
     selectedUseCase: [] as string[],
     fromPage: `requirement-gathering`,
-    autoSections: false,
+    autoSections: true,
   };
   isDragOver = false;
   get selectedTypes(): string[] {

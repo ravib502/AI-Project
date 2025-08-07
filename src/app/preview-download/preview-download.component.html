@@ -1,11 +1,10 @@
+
 <div class="container"
     style="background-color: #f8f9fa; font-family: 'Arial', sans-serif; padding: 20px; border-radius: 8px; min-height: 600px;">
     <div class="row">
         <div class="col-lg-12">
-
             <!-- Loading Spinner -->
                     <app-loader *ngIf="isLoading" [message]="loadingText"></app-loader>
-
             <div *ngIf="isDocumentsPreview && isLoaded && !showComparisonModal">
                 <h5>Uploaded Files:</h5>
                 <table class="table table-bordered">
@@ -37,7 +36,6 @@
                                   <ng-container *ngIf="selectedUseCase.includes('Generate RFP Document')">Analyze All & Generate RFP Document</ng-container>
                     </button>
                 </div>
-
             </div>
             <!-- Preview Requirements Section (After Analyze or Manual Input) -->
             <div *ngIf="!isDocumentsPreview && isLoaded && !showComparisonModal">
@@ -67,7 +65,6 @@
                     </div>
                 </div>
             </div>
-
             <!-- Comparison Modal -->
             <div *ngIf="showComparisonModal && isLoaded" class="modal fade show d-block" tabindex="-1"
                 style="background: rgba(0,0,0,0.4);">
@@ -166,8 +163,16 @@
                         </div>
                    <div class="modal-footer d-flex justify-content-between align-items-center">
     <div class="text-start d-flex align-items-center">
-        <i class="bi bi-record-circle me-2 text-primary"></i>
-        Similarity Score: {{ (similarityScore * 100) | number:'1.0-2' }}%
+        <button class="btn btn-outline-primary" 
+                (click)="calculateSimilarityScore()" 
+                [disabled]="isLoadingSimilarity || !userInputForComparison || !apiResponseForComparison">
+            <i class="bi bi-bar-chart me-2"></i>
+            <span *ngIf="!isLoadingSimilarity">Calculate Similarity Score</span>
+            <span *ngIf="isLoadingSimilarity">
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                Calculating...
+            </span>
+        </button>
     </div>
     <button class="btn btn-primary" (click)="confirmComparison()">Confirm & Continue</button>
 </div>
@@ -175,6 +180,225 @@
                 </div>
             </div>
             <!-- End Comparison Modal -->
+            <!-- Similarity Score Modal -->
+            <div *ngIf="showSimilarityModal" class="modal fade show d-block" tabindex="-1" 
+                 style="background-color: rgba(0,0,0,0.5);">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-bar-chart me-2"></i>
+                                Similarity Analysis
+                            </h5>
+                            <button type="button" class="btn-close" 
+                                    (click)="closeSimilarityModal()"></button>
+                        </div>
+                        <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                            <div *ngIf="similarityScoreData" class="container-fluid">
+                                
+                                <!-- Average Cosine Similarity Score -->
+                                <div class="card mb-4">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Overall Similarity Score</h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-6">
+                                                <div class="position-relative d-flex justify-content-center align-items-center" style="height: 200px;">
+                                                    <canvas 
+                                                        id="similarityChart" 
+                                                        width="200" 
+                                                        height="200">
+                                                    </canvas>
+                                                    <div class="position-absolute d-flex flex-column justify-content-center align-items-center" 
+                                                         style="top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                                        <div class="h2 fw-bold mb-0" 
+                                                             [style.color]="getSimilarityColor((similarityScoreData.AverageCosineSimilarity * 100) || 0)">
+                                                            {{ (similarityScoreData.AverageCosineSimilarity * 100 | number:'1.0-0') || 0 }}/100
+                                                        </div>
+                                                        <small class="text-muted">Similarity</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="text-start">
+                                                    <h5 class="text-primary mb-2">
+                                                        {{ (similarityScoreData.AverageCosineSimilarity * 100 | number:'1.2-2') || 0 }}%
+                                                    </h5>
+                                                    <p class="text-muted mb-3">
+                                                        This score indicates how similar your input and the generated output are based on semantic meaning.
+                                                    </p>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <div class="me-2" style="width: 12px; height: 12px; background-color: #28a745; border-radius: 50%;"></div>
+                                                        <small class="text-muted">Excellent (80-100%)</small>
+                                                    </div>
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <div class="me-2" style="width: 12px; height: 12px; background-color: #ffc107; border-radius: 50%;"></div>
+                                                        <small class="text-muted">Good (60-79%)</small>
+                                                    </div>
+                                                    <div class="d-flex align-items-center">
+                                                        <div class="me-2" style="width: 12px; height: 12px; background-color: #dc3545; border-radius: 50%;"></div>
+                                                        <small class="text-muted">Needs Review (0-59%)</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Input Chunks with Cosine Similarity Scores -->
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Similarity Scores by Input Chunk</h6>
+                                        <small class="text-muted">Click on a score to view detailed comparison metrics</small>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-striped table-hover">
+                                                <thead class="table-dark">
+                                                    <tr>
+                                                        <th style="width: 70%;">Input Chunk</th>
+                                                        <th style="width: 30%;">Cosine Similarity</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let score of similarityScoreData.SimilarityScores; let i = index">
+                                                        <td>
+                                                            <div class="small">{{ score.InputChunk | slice:0:200 }}{{ score.InputChunk?.length > 200 ? '...' : '' }}</div>
+                                                        </td>
+                                                        <td>
+                                                            <button class="btn btn-outline-primary btn-sm" 
+                                                                    (click)="showChunkDetails(score)"
+                                                                    style="cursor: pointer;">
+                                                                {{ (score.CosineSimilarity * 100 | number:'1.2-2') || 0 }}%
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" (click)="closeSimilarityModal()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End Similarity Score Modal -->
+            <!-- Detailed Metrics Modal -->
+            <div *ngIf="showDetailedMetrics" class="modal fade show d-block" tabindex="-1" 
+                 style="background-color: rgba(0,0,0,0.7); z-index: 1060;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">
+                                <i class="bi bi-graph-up me-2"></i>
+                                Detailed Comparison Metrics
+                            </h5>
+                            <button type="button" class="btn-close" 
+                                    (click)="closeDetailedMetrics()"></button>
+                        </div>
+                        <div class="modal-body" style="max-height: 70vh; overflow-y: auto;">
+                            <div *ngIf="selectedChunkDetails" class="container-fluid">
+                                
+                                <!-- Input Chunk Preview -->
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Input Chunk</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="small text-muted">{{ selectedChunkDetails.details?.inputChunkFull || selectedChunkDetails.InputChunk }}</div>
+                                    </div>
+                                </div>
+                                <!-- Output Text Preview -->
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Corresponding Output</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="small text-muted">{{ selectedChunkDetails.details?.outputTextFull | slice:0:300 }}{{ (selectedChunkDetails.details?.outputTextFull?.length > 300) ? '...' : '' }}</div>
+                                    </div>
+                                </div>
+                                <!-- Cosine Similarity Details -->
+                                <div class="card mb-3">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Cosine Similarity Score</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-4">
+                                                <div class="position-relative d-flex justify-content-center align-items-center" style="height: 120px;">
+                                                    <canvas 
+                                                        id="detailSimilarityChart" 
+                                                        width="120" 
+                                                        height="120">
+                                                    </canvas>
+                                                    <div class="position-absolute d-flex flex-column justify-content-center align-items-center" 
+                                                         style="top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                                                        <div class="h4 fw-bold mb-0" 
+                                                             [style.color]="getSimilarityColor((selectedChunkDetails.CosineSimilarity * 100) || 0)">
+                                                            {{ (selectedChunkDetails.CosineSimilarity * 100 | number:'1.0-0') || 0 }}/100
+                                                        </div>
+                                                        <small class="text-muted">Score</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-8">
+                                                <div class="text-start">
+                                                    <h5 class="text-primary mb-2">
+                                                        {{ (selectedChunkDetails.CosineSimilarity * 100 | number:'1.2-2') }}%
+                                                    </h5>
+                                                    <small class="text-muted">
+                                                        Cosine similarity measures the cosine of the angle between two vectors in a multi-dimensional space. 
+                                                        Values closer to 100% indicate higher semantic similarity.
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Embedding Vectors Visualization (if available) -->
+                                <div *ngIf="selectedChunkDetails.details?.cosineEmbedding" class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Vector Embedding Comparison</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <h6 class="text-muted">Input Vector Sample</h6>
+                                                <div class="small font-monospace bg-light p-2 rounded">
+                                                    <span *ngFor="let vector of selectedChunkDetails.details.cosineEmbedding.slice(0, 5); let i = index">
+                                                        [{{ vector.input | number:'1.4-4' }}]{{ i < 4 ? ', ' : '...' }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <h6 class="text-muted">Output Vector Sample</h6>
+                                                <div class="small font-monospace bg-light p-2 rounded">
+                                                    <span *ngFor="let vector of selectedChunkDetails.details.cosineEmbedding.slice(0, 5); let i = index">
+                                                        [{{ vector.output | number:'1.4-4' }}]{{ i < 4 ? ', ' : '...' }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2">
+                                            <small class="text-muted">
+                                                Showing first 5 dimensions of {{ selectedChunkDetails.details.cosineEmbedding.length }} total vector dimensions used in the similarity calculation.
+                                            </small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" (click)="closeDetailedMetrics()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- End Detailed Metrics Modal -->
         </div>
     </div>
 </div>
