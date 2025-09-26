@@ -96,7 +96,10 @@ stages:
                 - task: AzureWebApp@1
                   displayName: 'Deploy Angular Zip to Azure Web App'
                   inputs:
-                     azureSubscription: 'evoke-ai-framework-sc'
-                     appType: 'webAppLinux'
-                     appName: 'evoke-ai-framework-ui-app'
-                     package: '$(Pipeline.Workspace)/$(artifactName)/$(artifactName).zip'
+                    azureSubscription: 'evoke-ai-framework-sc'
+                    appType: 'webAppLinux'
+                    appName: 'evoke-ai-framework-ui-app'
+                    deployToSlotOrASE: true
+                    resourceGroupName: 'evoke-ai-framework-rg'
+                    slotName: 'production'
+                    package: '$(Pipeline.Workspace)/$(artifactName)/$(artifactName).zip'
