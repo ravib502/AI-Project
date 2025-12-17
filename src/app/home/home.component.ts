@@ -96,7 +96,8 @@ background: any;
 image: any; title: string; description: string; action: () => void; 
 }[] = [];
   currentIndex = 0;
-  visibleCount = 3; 
+  visibleCount = 3;
+  filteredCatalogues: any[] = []; 
   projectStatusCounts: { [key: string]: number } = {};
 
    pieChartType: 'pie' = 'pie';
@@ -179,13 +180,18 @@ userProjectDonutChartOptions = {
   }
 
 updateVisibleCatalogues(): void {
-  const filteredCatalogues = this.catalogues.filter(catalogue =>
+  this.filteredCatalogues = this.catalogues.filter(catalogue =>
     Array.isArray(catalogue.allowedRoles) && catalogue.allowedRoles.includes(Number(this.role))
   );
 
-  this.visibleCatalogues = filteredCatalogues.slice(
+  // Ensure currentIndex doesn't exceed filtered catalogue bounds
+  if (this.currentIndex >= this.filteredCatalogues.length) {
+    this.currentIndex = Math.max(0, this.filteredCatalogues.length - this.visibleCount);
+  }
+
+  this.visibleCatalogues = this.filteredCatalogues.slice(
     this.currentIndex,
-    Math.min(this.currentIndex + this.visibleCount, filteredCatalogues.length)
+    Math.min(this.currentIndex + this.visibleCount, this.filteredCatalogues.length)
   );
 }
 
@@ -197,20 +203,12 @@ updateVisibleCatalogues(): void {
   }
  
   scrollRight(): void {
-    const nextIndex = this.currentIndex + this.visibleCount;
-
-    if (nextIndex < this.catalogues.length) {
-      this.currentIndex = nextIndex;
-    } else if (this.currentIndex + this.visibleCount < this.catalogues.length) {
-      this.currentIndex = this.catalogues.length - (this.catalogues.length % this.visibleCount);
+    const maxIndex = Math.max(0, this.filteredCatalogues.length - this.visibleCount);
+    
+    if (this.currentIndex < maxIndex) {
+      this.currentIndex = Math.min(this.currentIndex + this.visibleCount, maxIndex);
+      this.updateVisibleCatalogues();
     }
-
-    // Adjust if fewer than visibleCount cards remain
-    if (this.currentIndex >= this.catalogues.length) {
-      this.currentIndex = this.catalogues.length - this.visibleCount;
-    }
-
-    this.updateVisibleCatalogues();
   }
 
   getEmptySlots(): any[] {
