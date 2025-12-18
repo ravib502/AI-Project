@@ -1,10 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../services/auth.service'; 
 import { CommonModule } from '@angular/common'; // Import CommonModule if needed
 import { AdminDashboardService } from '../services/admin-dashboard.service';
 import { NgChartsModule } from 'ng2-charts';
 import { ChartData, ChartOptions, ChartTypeRegistry, ChartType  } from 'chart.js';
+import { Subject, takeUntil } from 'rxjs';
 @Component({
   selector: 'app-home',
   standalone: true,
@@ -12,7 +13,8 @@ import { ChartData, ChartOptions, ChartTypeRegistry, ChartType  } from 'chart.js
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'] // Corrected property name
 })
-export class HomeComponent implements OnInit {
+export class HomeComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
   catalogues = [
     {
       title: 'Requirements',
@@ -217,15 +219,20 @@ updateVisibleCatalogues(): void {
   }
 
   ngOnInit(): void {
-    this.authService.userRole$.subscribe((role) => {
+    this.authService.userRole$.pipe(takeUntil(this.destroy$)).subscribe((role) => {
       this.role = role;
       this.updateVisibleCatalogues();
       this.loadProjectStatusData();
     });
 
-    this.authService.username$.subscribe((username) => {
+    this.authService.username$.pipe(takeUntil(this.destroy$)).subscribe((username) => {
       this.username = username;
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
   isAdminRole(): boolean {
     return Number(this.role) === 1;
@@ -290,7 +297,7 @@ updateVisibleCatalogues(): void {
   // }
 
   loadProjectStatusData() {
-    this.adminService.getProjects().subscribe((response: any) => {
+    this.adminService.getProjects().pipe(takeUntil(this.destroy$)).subscribe((response: any) => {
       const projects = response.data;
 
       // Count projects per status

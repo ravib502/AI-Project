@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, ElementRef, OnInit, ViewChild, computed, inject } from '@angular/core';
+import { Component, ElementRef, OnInit, OnDestroy, ViewChild, computed, inject } from '@angular/core';
+import { Subject, takeUntil } from 'rxjs';
 import { FormArray, FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router,ActivatedRoute, Route } from '@angular/router';
 import { ProvisionService } from '../services/provision.service';
@@ -15,7 +16,8 @@ import { LoaderComponent } from '../loader/loader.component';
   templateUrl: './provisioning-category.component.html',
   styleUrl: './provisioning-category.component.css'
 })
-export class ProvisioningCategoryComponent implements OnInit {
+export class ProvisioningCategoryComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
   @ViewChild('top') top!: ElementRef;
 
   category: string | null = null;
@@ -40,7 +42,7 @@ export class ProvisioningCategoryComponent implements OnInit {
   ngOnInit(): void {
     
     // Retrieve the category from query parameters
-    this.route.queryParams.subscribe(params => {
+    this.route.queryParams.pipe(takeUntil(this.destroy$)).subscribe(params => {
       this.category = params['category'];
       this.isDisabled = true;
       // Set the download link based on the category
@@ -83,6 +85,23 @@ export class ProvisioningCategoryComponent implements OnInit {
     //New form 
     this.provisioningForm = this.createProvisioningForm();
 
+    // Initialize logic that was previously in makeReadonly
+    this.provisioningForm.get('projectDetails.projectName')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((value: any) => {
+        const env = this.environmentSelected();
+        const resourceGroupControl = this.provisioningForm.get('resourceGroup.name');
+        if (value && value.trim() !== '') {
+          resourceGroupControl?.setValue(`${value}-${env}-rg`);
+        } else {
+          resourceGroupControl?.setValue('');
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
   
 
@@ -121,15 +140,6 @@ export class ProvisioningCategoryComponent implements OnInit {
 
   //Resource Grop Name creation
   makeReadonly(): boolean {
-    var env = this.environmentSelected();
-        this.provisioningForm.get('projectDetails.projectName')?.valueChanges.subscribe((value: any) => {
-          const resourceGroupControl = this.provisioningForm.get('resourceGroup.name');
-          if (value && value.trim() !== '') {
-            resourceGroupControl?.setValue(`${value}-${env}-rg`);
-          } else {
-            resourceGroupControl?.setValue('');
-          }
-        });
       return !!this.provisioningForm.get('projectDetails.projectName')?.value;
   }
 
@@ -216,7 +226,7 @@ export class ProvisioningCategoryComponent implements OnInit {
     console.log("converted Json data ", JSON.stringify(newformData))
     if (this.downloadLink) {
       this.loader.show();
-      this.provision.generateZip(newformData).subscribe(
+      this.provision.generateZip(newformData).pipe(takeUntil(this.destroy$)).subscribe(
         (response: Blob) => {
           console.log("Response from BackEnd APi", response);
           const url = window.URL.createObjectURL(response);

@@ -1,4 +1,5 @@
-import { Component, ElementRef, ViewChild,QueryList, ViewChildren,HostListener, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, ViewChild,QueryList, ViewChildren,HostListener, OnInit, OnDestroy, inject } from '@angular/core';
+import { Subject, takeUntil } from 'rxjs';
 import { AdminDashboardService } from '../services/admin-dashboard.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -14,7 +15,8 @@ import Swal from 'sweetalert2';
 })
 
 
-export class AdminDashboardComponent implements OnInit {
+export class AdminDashboardComponent implements OnInit, OnDestroy { 
+  private destroy$ = new Subject<void>();
   projects: any[] = [];
   showProjectDialog = false; // Flag for popup visibility
   showUserDialog = false; 
@@ -100,8 +102,11 @@ export class AdminDashboardComponent implements OnInit {
   ngOnInit(): void {
     this.loadProjects();
     this.initializeForm();
-  
+  }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
   toggleDropdown(event: Event, index: number): void {
     event.stopPropagation();
@@ -141,7 +146,7 @@ export class AdminDashboardComponent implements OnInit {
   
   // Projects
   loadProjects(userId: number = 0): void {
-    this.adminService.getProjects().subscribe((response:any) => {
+    this.adminService.getProjects().pipe(takeUntil(this.destroy$)).subscribe((response:any) => {
       this.projects = response.data; 
       this.totalRecords = response.data.length;
       this.countProjectStatuses(this.projects);
@@ -174,7 +179,7 @@ exportTableToExcel(): void {
   saveAs(blob, 'Project-data.xlsx');
 }
   addProject(): void {
-    this.adminService.addProject(this.projectForm).subscribe((project) => {
+    this.adminService.addProject(this.projectForm).pipe(takeUntil(this.destroy$)).subscribe((project) => {
       this.projects.push(project);
       console.log('Added project:', project);
     });
@@ -214,7 +219,7 @@ exportTableToExcel(): void {
     this.showProjectDialog = true;
     this.isEditMode = true; // Set mode to Edit
     this.editingProjectId = projectId; // Store project ID   
-     this.adminService.getProjectDetailsById(this.editingProjectId).subscribe((response:any) => {
+     this.adminService.getProjectDetailsById(this.editingProjectId).pipe(takeUntil(this.destroy$)).subscribe((response:any) => {
       this.project = response; 
       this.projectForm.patchValue({
         project_name: this.project.project_name,
@@ -271,14 +276,14 @@ exportTableToExcel(): void {
 
       if (this.isEditMode) {
         // Update existing project
-        this.adminService.updateProject(this.editingProjectId, projectData).subscribe((response) => {
+        this.adminService.updateProject(this.editingProjectId, projectData).pipe(takeUntil(this.destroy$)).subscribe((response) => {
           this.loadProjects(); // Reload projects
           this.closeProjectDialog(); // Close popup
           this.triggerAlert(response.message);
         });
       } else {
         // Add new project
-        this.adminService.addProject(projectData).subscribe((response) => {
+        this.adminService.addProject(projectData).pipe(takeUntil(this.destroy$)).subscribe((response) => {
           this.closeProjectDialog(); // Close popup
           this.loadProjects(); // Reload projects
           this.triggerAlert(response.message);
@@ -290,7 +295,7 @@ exportTableToExcel(): void {
   }
 
   deleteProject(projectId: number): void {
-    this.adminService.deleteProject(projectId).subscribe({
+    this.adminService.deleteProject(projectId).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.projects = this.projects.filter((p) => p.id !== projectId);
         this.triggerAlert("Deleted project success");

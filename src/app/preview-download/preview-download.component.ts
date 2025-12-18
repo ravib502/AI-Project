@@ -1,8 +1,8 @@
-import { Component, EventEmitter, OnInit, Output, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, EventEmitter, OnInit, OnDestroy, Output, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { DomSanitizer, SafeHtml, SafeResourceUrl } from '@angular/platform-browser';
 import { RequirementService } from '../services/requirement.service';
 import { RequirementDataService } from '../services/requirement-data.service';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, Header, Table, TableRow, TableCell, Footer, AlignmentType, WidthType } from 'docx';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +27,8 @@ Chart.register(...registerables);
   templateUrl: './preview-download.component.html',
   styleUrls: ['./preview-download.component.css']
 })
-export class PreviewDownloadComponent implements OnInit {
+export class PreviewDownloadComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
   @ViewChild('outputContainer', { static: false }) outputContainer!: ElementRef;
   
   fromPage: string | null = null;
@@ -129,6 +130,11 @@ export class PreviewDownloadComponent implements OnInit {
     }
   }
 
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
   onIframeLoad(): void {
     console.log('Iframe has loaded successfully.');
     this.isLoaded = true;
@@ -142,7 +148,7 @@ export class PreviewDownloadComponent implements OnInit {
     this.currentAnalyzedFile = '';
     this.currentAnalyzedFileIndex = -1;
     this.showComparisonModal = true;
-        this.requirementService.generateRequirements(input, this.selection, isRequirements, isTestCases, isRFP).subscribe({
+        this.requirementService.generateRequirements(input, this.selection, isRequirements, isTestCases, isRFP).pipe(takeUntil(this.destroy$)).subscribe({
       next: (response: any) => {
         let contentList: string[] = [];
         // Remove the old similarity score assignment
@@ -378,8 +384,7 @@ export class PreviewDownloadComponent implements OnInit {
       } else if (!isRequirementDoc && isRFPDoc) {
         this.loadingText = `Generating RFP document...`;
       }
-
-        this.requirementService.generateRequirements(combinedInput, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
+        this.requirementService.generateRequirements(combinedInput, this.selection, true, !isRequirementDoc, isRFPDoc).pipe(takeUntil(this.destroy$)).subscribe({
         next: (response: any) => {
           let contentList: string[] = [];
           // Remove the old similarity score assignment
@@ -528,7 +533,7 @@ export class PreviewDownloadComponent implements OnInit {
           this.reportFileName = 'RFP Document';
         }
 
-        this.requirementService.generateRequirements(content, this.selection, true, !isRequirementDoc, isRFPDoc).subscribe({
+        this.requirementService.generateRequirements(content, this.selection, true, !isRequirementDoc, isRFPDoc).pipe(takeUntil(this.destroy$)).subscribe({
           next: (response: any) => {
             let contentList: string[] = [];
             // Remove the old similarity score assignment
@@ -1433,6 +1438,50 @@ export class PreviewDownloadComponent implements OnInit {
           document.head.removeChild(styleElement);
         });
     });
+  }
+
+  downloadTxt() {
+    let contentHtml = '';
+    if (this.result) {
+      contentHtml = this.result;
+    } else if (this.messageContent) {
+      contentHtml = this.messageContent;
+    } else {
+      alert('No content available to download as TXT.');
+      return;
+    }
+
+    // Determine filename if not set (logic copied from downloadPdf)
+    if (!this.reportFileName) {
+        if (this.selectedUseCase?.includes('Generate Test Cases for Use Case')) {
+            this.reportFileName = 'Test Cases Document';
+        } else if (this.selectedUseCase?.includes('Generate Requirement Document')) {
+            this.reportFileName = 'Requirements Document';
+        } else if (this.selectedUseCase?.includes('Generate User stories')) {
+            this.reportFileName = 'User Stories Document';
+        } else if (this.selectedUseCase?.includes('Generate RFP Document')) {
+            this.reportFileName = 'RFP Document';
+        } else {
+            this.reportFileName = 'Document';
+        }
+    }
+
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = contentHtml;
+    
+    // enhance readability by adding newlines for block elements before getting text
+    // (innerText usually handles this, but being explicit helps with some html structures)
+    const textContent = tempDiv.innerText; 
+
+    const blob = new Blob([textContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${this.reportFileName.replace(/\s+/g, '_')}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   public getTextContentForBlob(blob: string, index: number): string {
