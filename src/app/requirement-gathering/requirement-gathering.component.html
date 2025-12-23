@@ -261,11 +261,11 @@
         <div class="button-group button-group-margin">
           <button type="button" class="btn-cancel" (click)="redirectToHome()">Cancel</button>
           <button type="submit" 
-                  [disabled]="form.invalid || !isFormValidForSubmission()" 
+                  [disabled]="form.invalid || !isFormValidForSubmission() || isSubmitting" 
                   class="btn-submit"
                   [title]="getSubmitButtonTitle()">
-            <span *ngIf="!form.pending">Submit</span>
-            <span *ngIf="form.pending">
+            <span *ngIf="!isSubmitting">Submit</span>
+            <span *ngIf="isSubmitting">
               <i class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></i>
               Processing...
             </span>

@@ -157,10 +157,12 @@ export class PreviewDownloadComponent implements OnInit, OnDestroy {
         // If it's an array (multi-prompt case)
         if (Array.isArray(response.GeneratedHtml)) {
           contentList = response.GeneratedHtml.map((r: any) => r?.choices?.[0]?.message?.content ?? '');
-        }
-        // If it's a single object (single-prompt case)
-        else if (response?.GeneratedHtml?.choices?.[0]?.message?.content) {
-          contentList = [response?.GeneratedHtml.choices[0].message.content];
+        } else if (response?.GeneratedHtml?.choices?.[0]?.message?.content) {
+          contentList = [response.GeneratedHtml.choices[0].message.content];
+        } else if (typeof response?.GeneratedHtml === 'string') {
+          contentList = [response.GeneratedHtml];
+        } else if (response?.content) {
+          contentList = [response.content];
         }        // Join with separator or customize display logic
         const rawMessage = contentList.join('<hr/>');
         if (this.isautomated) {
@@ -174,6 +176,7 @@ export class PreviewDownloadComponent implements OnInit, OnDestroy {
         else {
           const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
           this.apiResponseForComparison = cleanMessage;
+          this.clearCachedHighlightedText();
           this.messageContent = cleanMessage;
           const previewHTML = `
         <!DOCTYPE html>
@@ -332,9 +335,26 @@ export class PreviewDownloadComponent implements OnInit, OnDestroy {
             break;
 
           case 'txt':
-            this.loadingText = `Reading text from ${fileName}...`;
-            content = this.textContent || '';
-            analyzedContent = content;
+            if (fileName === 'manual-text-input.txt') {
+              this.loadingText = `Reading text from ${fileName}...`;
+              content = this.textContent || '';
+              analyzedContent = content;
+            } else {
+              this.loadingText = `Reading text from ${fileName}...`;
+              // Try to get content from local cache first (avoiding CORS/Backend issues)
+              if (this.requirementData.uploadedFileContents && this.requirementData.uploadedFileContents[fileName]) {
+                   content = this.requirementData.uploadedFileContents[fileName];
+              } else {
+                  // Fallback to fetch if not in cache (may fail if CORS is issue)
+                  try {
+                    content = await firstValueFrom(this.requirementService.getTextFileContent(blobUrl));
+                  } catch (e) {
+                    console.error(`Failed to download text file ${fileName}`, e);
+                    content = '';
+                  }
+              }
+              analyzedContent = content;
+            }
             break;
 
           case 'docx':
@@ -391,16 +411,26 @@ export class PreviewDownloadComponent implements OnInit, OnDestroy {
           // this.similarityScore = response?.SimilarityScore || 0;
 
           // If it's an array (multi-prompt case)
+          // If it's an array (multi-prompt case)
           if (Array.isArray(response.GeneratedHtml)) {
             contentList = response.GeneratedHtml.map((r: any) => r?.choices?.[0]?.message?.content ?? '');
           }
           // If it's a single object (single-prompt case)
-          else if (response?.GeneratedHtml.choices?.[0]?.message?.content) {
+          else if (response?.GeneratedHtml?.choices?.[0]?.message?.content) {
             contentList = [response.GeneratedHtml.choices[0].message.content];
+          }
+          // If GeneratedHtml is directly a string
+          else if (typeof response?.GeneratedHtml === 'string') {
+            contentList = [response.GeneratedHtml];
+          }
+          // Fallback if content is directly in response
+          else if (response?.content) {
+            contentList = [response.content];
           }          // Join with separator or customize display logic
           const rawMessage = contentList.join('<hr/>');
           const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
           this.apiResponseForComparison = cleanMessage;
+          this.clearCachedHighlightedText();
           this.messageContent = cleanMessage;
 
           const fullHtml = `
@@ -472,9 +502,29 @@ export class PreviewDownloadComponent implements OnInit, OnDestroy {
           break;
 
         case 'txt':
-          this.loadingText = `Reading text content from ${fileName}...`;
-          content = this.textContent || '';
-          analyzedContent = content;
+          if (fileName === 'manual-text-input.txt') {
+            this.loadingText = `Reading text content from ${fileName}...`;
+            content = this.textContent || '';
+            analyzedContent = content;
+          } else {
+            this.loadingText = `Reading text content from ${fileName}...`;
+            let extractedContent = '';
+            
+            // Try local cache first
+            if (this.requirementData.uploadedFileContents && this.requirementData.uploadedFileContents[fileName]) {
+                extractedContent = this.requirementData.uploadedFileContents[fileName];
+            } else {
+                try {
+                  extractedContent = await firstValueFrom(this.requirementService.getTextFileContent(blobUrl));
+                } catch (e) {
+                  console.error(`Failed to download text file ${fileName}`, e);
+                  extractedContent = '';
+                }
+            }
+            
+            content = extractedContent + '\n\nand\n\n' + this.requirementData.manualInput || '';
+            analyzedContent = extractedContent || ''; // Store just the file content for consistency
+          }
           break;
 
         case 'docx':
@@ -540,18 +590,28 @@ export class PreviewDownloadComponent implements OnInit, OnDestroy {
             // this.similarityScore = response?.SimilarityScore || 0;
 
             // If it's an array (multi-prompt case)
+            // If it's an array (multi-prompt case)
             if (Array.isArray(response.GeneratedHtml)) {
               contentList = response.GeneratedHtml.map((r: any) => r?.choices?.[0]?.message?.content ?? '');
             }
             // If it's a single object (single-prompt case)
-            else if (response?.GeneratedHtml.choices?.[0]?.message?.content) {
+            else if (response?.GeneratedHtml?.choices?.[0]?.message?.content) {
               contentList = [response.GeneratedHtml.choices[0].message.content];
+            }
+            // If GeneratedHtml is directly a string
+            else if (typeof response?.GeneratedHtml === 'string') {
+              contentList = [response.GeneratedHtml];
+            }
+            // Fallback if content is directly in response
+            else if (response?.content) {
+              contentList = [response.content];
             }
 
             // Join with separator or customize display logic
             const rawMessage = contentList.join('<hr/>');
             const cleanMessage = rawMessage.replace(/```(?:html)?|```/g, '').trim();
             this.apiResponseForComparison = cleanMessage;
+            this.clearCachedHighlightedText();
             this.messageContent = cleanMessage;
 
             const fullHtml = `

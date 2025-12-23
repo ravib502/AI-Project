@@ -7,7 +7,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
   const token = authService.getToken();
 
-  if (token) {
+  // Skip adding the token for Azure Blob Storage URLs
+  if (token && !req.url.includes('blob.core.windows.net')) {
     const clonedRequest = req.clone({
       setHeaders: {
         Authorization: `Bearer ${token}`, // Add the JWT token to the request header

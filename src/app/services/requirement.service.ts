@@ -60,4 +60,8 @@ export class RequirementService {
 
     return this.http.post<any>(endpoint, body, { responseType: 'json' });
   }
+
+  getTextFileContent(url: string): Observable<string> {
+    return this.http.get(url, { responseType: 'text' });
+  }
 }
